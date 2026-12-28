@@ -1,0 +1,268 @@
+[
+  {
+    "text": "Contents",
+    "link": "/en/",
+    "items": [
+      {
+        "text": "Effective Modern C++",
+        "link": "/en/cover"
+      },
+      {
+        "text": "Praise for Effective Modern C++",
+        "link": "/en/praise"
+      },
+      {
+        "text": "Title Page and Copyright",
+        "link": "/en/title-page"
+      },
+      {
+        "text": "Table of Contents",
+        "link": "/en/contents"
+      },
+      {
+        "text": "From the Publisher",
+        "link": "/en/publisher"
+      },
+      {
+        "text": "Acknowledgments",
+        "link": "/en/acknowledgments"
+      },
+      {
+        "text": "Introduction",
+        "link": "/en/introduction"
+      },
+      {
+        "text": "Chapter 1. Deducing Types",
+        "link": "/en/chapter-01",
+        "items": [
+          {
+            "text": "Item 1: Understand template type deduction.",
+            "link": "/en/item-01"
+          },
+          {
+            "text": "Item 2: Understand auto type deduction.",
+            "link": "/en/item-02"
+          },
+          {
+            "text": "Item 3: Understand decltype.",
+            "link": "/en/item-03"
+          },
+          {
+            "text": "Item 4: Know how to view deduced types.",
+            "link": "/en/item-04"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 2. auto",
+        "link": "/en/chapter-02",
+        "items": [
+          {
+            "text": "Item 5: Prefer auto to explicit type declarations.",
+            "link": "/en/item-05"
+          },
+          {
+            "text": "Item 6: Use the explicitly typed initializer idiom when auto deduces undesired types.",
+            "link": "/en/item-06"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 3. Moving to Modern C++",
+        "link": "/en/chapter-03",
+        "items": [
+          {
+            "text": "Item 7: Distinguish between () and {} when creating objects.",
+            "link": "/en/item-07"
+          },
+          {
+            "text": "Item 8: Prefer nullptr to 0 and NULL.",
+            "link": "/en/item-08"
+          },
+          {
+            "text": "Item 9: Prefer alias declarations to typedefs.",
+            "link": "/en/item-09"
+          },
+          {
+            "text": "Item 10: Prefer scoped enums to unscoped enums.",
+            "link": "/en/item-10"
+          },
+          {
+            "text": "Item 11: Prefer deleted functions to private undefined ones.",
+            "link": "/en/item-11"
+          },
+          {
+            "text": "Item 12: Declare overriding functions override.",
+            "link": "/en/item-12"
+          },
+          {
+            "text": "Item 13: Prefer const_iterators to iterators.",
+            "link": "/en/item-13"
+          },
+          {
+            "text": "Item 14: Declare functions noexcept if they won’t emit exceptions.",
+            "link": "/en/item-14"
+          },
+          {
+            "text": "Item 15: Use constexpr whenever possible.",
+            "link": "/en/item-15"
+          },
+          {
+            "text": "Item 16: Make const member functions thread safe.",
+            "link": "/en/item-16"
+          },
+          {
+            "text": "Item 17: Understand special member function generation.",
+            "link": "/en/item-17"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 4. Smart Pointers",
+        "link": "/en/chapter-04",
+        "items": [
+          {
+            "text": "Item 18: Use std::unique_ptr for exclusive-ownership resource management.",
+            "link": "/en/item-18"
+          },
+          {
+            "text": "Item 19: Use std::shared_ptr for shared-ownership resource management.",
+            "link": "/en/item-19"
+          },
+          {
+            "text": "Item 20: Use std::weak_ptr for std::shared_ptr-like pointers that can dangle.",
+            "link": "/en/item-20"
+          },
+          {
+            "text": "Item 21: Prefer std::make_unique and std::make_shared to direct use of new.",
+            "link": "/en/item-21"
+          },
+          {
+            "text": "Item 22: When using the Pimpl Idiom, define special member functions in the implementation file.",
+            "link": "/en/item-22"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 5. Rvalue References, Move Semantics, and Perfect Forwarding",
+        "link": "/en/chapter-05",
+        "items": [
+          {
+            "text": "Item 23: Understand std::move and std::forward.",
+            "link": "/en/item-23"
+          },
+          {
+            "text": "Item 24: Distinguish universal references from rvalue references.",
+            "link": "/en/item-24"
+          },
+          {
+            "text": "Item 25: Use std::move on rvalue references, std::forward on universal references.",
+            "link": "/en/item-25"
+          },
+          {
+            "text": "Item 26: Avoid overloading on universal references.",
+            "link": "/en/item-26"
+          },
+          {
+            "text": "Item 27: Familiarize yourself with alternatives to overloading on universal references.",
+            "link": "/en/item-27"
+          },
+          {
+            "text": "Item 28: Understand reference collapsing.",
+            "link": "/en/item-28"
+          },
+          {
+            "text": "Item 29: Assume that move operations are not present, not cheap, and not used.",
+            "link": "/en/item-29"
+          },
+          {
+            "text": "Item 30: Familiarize yourself with perfect forwarding failure cases.",
+            "link": "/en/item-30"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 6. Lambda Expressions",
+        "link": "/en/chapter-06",
+        "items": [
+          {
+            "text": "Item 31: Avoid default capture modes.",
+            "link": "/en/item-31"
+          },
+          {
+            "text": "Item 32: Use init capture to move objects into closures.",
+            "link": "/en/item-32"
+          },
+          {
+            "text": "Item 33: Use decltype on auto&amp;&amp; parameters to std::forward them.",
+            "link": "/en/item-33"
+          },
+          {
+            "text": "Item 34: Prefer lambdas to std::bind.",
+            "link": "/en/item-34"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 7. The Concurrency API",
+        "link": "/en/chapter-07",
+        "items": [
+          {
+            "text": "Item 35: Prefer task-based programming to thread-based.",
+            "link": "/en/item-35"
+          },
+          {
+            "text": "Item 36: Specify std::launch::async if asynchronicity is essential.",
+            "link": "/en/item-36"
+          },
+          {
+            "text": "Item 37: Make std::threads unjoinable on all paths.",
+            "link": "/en/item-37"
+          },
+          {
+            "text": "Item 38: Be aware of varying thread handle destructor behavior.",
+            "link": "/en/item-38"
+          },
+          {
+            "text": "Item 39: Consider void futures for one-shot event communication.",
+            "link": "/en/item-39"
+          },
+          {
+            "text": "Item 40: Use std::atomic for concurrency, volatile for special memory.",
+            "link": "/en/item-40"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Chapter 8. Tweaks",
+        "link": "/en/chapter-08",
+        "items": [
+          {
+            "text": "Item 41: Consider pass by value for copyable parameters that are cheap to move and always copied.",
+            "link": "/en/item-41"
+          },
+          {
+            "text": "Item 42: Consider emplacement instead of insertion.",
+            "link": "/en/item-42"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Index",
+        "link": "/en/index-of-terms"
+      },
+      {
+        "text": "About the Author",
+        "link": "/en/about-the-author"
+      }
+    ]
+  }
+]

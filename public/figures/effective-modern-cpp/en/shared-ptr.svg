@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 313" width="600" height="313" role="img" aria-label="A shared pointer, its object and control block"><title>A shared pointer, its object and control block</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#152535"] { fill: #e4edf6; }
+  path[stroke="#152535"] { stroke: #e4edf6; }
+  rect[fill="#00704a"] { fill: #146045; }
+  rect[fill="#b9d9ea"] { fill: #245069; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[stroke="#152535"] { stroke: #e4edf6; }
+  text[fill="#152535"] { fill: #e4edf6; }
+  text[fill="white"] { fill: #ffffff; }
+}
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="313" fill="#fff"/>
+<text x="142" y="30" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">std::shared_ptr&lt;T&gt;</text>
+<rect x="27" y="40" width="230" height="42" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="142.0" y="67.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Ptr to T</text>
+<rect x="27" y="82" width="230" height="42" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="142.0" y="109.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Ptr to Control Block</text>
+<rect x="342" y="40" width="230" height="42" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="457.0" y="67.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">T Object</text>
+<text x="457" y="107" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Control Block</text>
+<rect x="342" y="116" width="230" height="42" fill="#00704a" stroke="#152535" stroke-width="2"/>
+<text x="457" y="143" font-family="Arial,sans-serif" font-size="18" fill="white" text-anchor="middle">Reference Count</text>
+<rect x="342" y="158" width="230" height="42" fill="#00704a" stroke="#152535" stroke-width="2"/>
+<text x="457" y="185" font-family="Arial,sans-serif" font-size="18" fill="white" text-anchor="middle">Weak Count</text>
+<rect x="342" y="200" width="230" height="98" fill="#00704a" stroke="#152535" stroke-width="2"/>
+<text x="457" y="227" font-family="Arial,sans-serif" font-size="18" fill="white" text-anchor="middle">Other Data</text>
+<text x="457" y="253" font-family="Arial,sans-serif" font-size="17" fill="white" text-anchor="middle">(e.g., custom deleter,</text>
+<text x="457" y="276" font-family="Arial,sans-serif" font-size="17" fill="white" text-anchor="middle">allocator, etc.)</text>
+<path d="M257 61H341" fill="none" stroke="#152535" stroke-width="2.3" marker-end="url(#a)"/>
+<path d="M257 103L341 137" fill="none" stroke="#152535" stroke-width="2.3" marker-end="url(#a)"/></svg>

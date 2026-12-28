@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 134" width="600" height="134" role="img" aria-label="The shared state holds the result"><title>The shared state holds the result</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#152535"] { fill: #e4edf6; }
+  path[stroke="#152535"] { stroke: #e4edf6; }
+  rect[fill="#b9d9ea"] { fill: #245069; }
+  rect[fill="#fcdda0"] { fill: #644915; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[stroke="#152535"] { stroke: #e4edf6; }
+  text[fill="#152535"] { fill: #e4edf6; }
+}
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="134" fill="#fff"/>
+<rect x="10" y="49" width="85" height="52" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="52.5" y="81.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Caller</text>
+<rect x="505" y="49" width="85" height="52" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="547.5" y="81.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Callee</text>
+<text x="139" y="64" font-family="Arial,sans-serif" font-size="16" fill="#152535" text-anchor="middle">future</text>
+<text x="446" y="64" font-family="Arial,sans-serif" font-size="16" fill="#152535" text-anchor="middle">std::promise</text>
+<text x="458" y="97" font-family="Arial,sans-serif" font-size="15" fill="#152535" text-anchor="middle">(typically)</text>
+<rect x="247" y="49" width="106" height="52" fill="#fcdda0" stroke="#152535" stroke-width="2"/>
+<text x="300" y="37" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Shared State</text>
+<text x="300" y="71" font-family="Arial,sans-serif" font-size="16" fill="#152535" text-anchor="middle">Callee’s</text>
+<text x="300" y="90" font-family="Arial,sans-serif" font-size="16" fill="#152535" text-anchor="middle">Result</text>
+<path d="M505 75H354" fill="none" stroke="#152535" stroke-width="2.3" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<path d="M247 75H96" fill="none" stroke="#152535" stroke-width="2.3" marker-end="url(#a)" stroke-dasharray="6 4"/></svg>

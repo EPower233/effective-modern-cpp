@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "policy": "explicit-raster",
+  "source_inventory_evidence": "以章清单、Markdown 图片引用、转换脚本及图件目录为核对依据。只覆盖本次转入章节的图片，未断言所有底本图版均已识别。EPUB 使用节序号并记录原始图名。",
+  "source_figures": [
+    {
+      "id": "fig-en-cover-rose-crowned-fruit-dove",
+      "document": "Effective Modern C++ English edition",
+      "page": 1,
+      "locator_unit": "physical-pdf-page",
+      "label": "Rose-crowned fruit dove",
+      "locator": "原版封面插画"
+    },
+    {
+      "id": "fig-en-item-18-investments",
+      "document": "Effective Modern C++ English edition",
+      "page": 137,
+      "locator_unit": "physical-pdf-page",
+      "label": "Investment and its three derived classes",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-19-shared-ptr",
+      "document": "Effective Modern C++ English edition",
+      "page": 146,
+      "locator_unit": "physical-pdf-page",
+      "label": "A shared pointer, its object and control block",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-20-owners",
+      "document": "Effective Modern C++ English edition",
+      "page": 155,
+      "locator_unit": "physical-pdf-page",
+      "label": "Shared ownership among A, B and C",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-20-back-pointer",
+      "document": "Effective Modern C++ English edition",
+      "page": 155,
+      "locator_unit": "physical-pdf-page",
+      "label": "Adding a back pointer from B to A",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-29-vector-move",
+      "document": "Effective Modern C++ English edition",
+      "page": 222,
+      "locator_unit": "physical-pdf-page",
+      "label": "Moving a vector transfers its storage",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-29-array-move",
+      "document": "Effective Modern C++ English edition",
+      "page": 223,
+      "locator_unit": "physical-pdf-page",
+      "label": "Moving an array moves individual elements",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-38-future",
+      "document": "Effective Modern C++ English edition",
+      "page": 276,
+      "locator_unit": "physical-pdf-page",
+      "label": "The future and the promise connect caller to callee",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-en-item-38-shared-state",
+      "document": "Effective Modern C++ English edition",
+      "page": 277,
+      "locator_unit": "physical-pdf-page",
+      "label": "The shared state holds the result",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-front-matter-cover",
+      "document": "Effective Modern C++ 中文版",
+      "page": 1,
+      "locator_unit": "physical-pdf-page",
+      "label": "Effective Modern C++ 中文版封面",
+      "locator": "原版封面"
+    },
+    {
+      "id": "fig-zh-item-18-investments",
+      "document": "Effective Modern C++ 中文版",
+      "page": 131,
+      "locator_unit": "physical-pdf-page",
+      "label": "Investment 及其三个派生类",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-19-shared-ptr",
+      "document": "Effective Modern C++ 中文版",
+      "page": 139,
+      "locator_unit": "physical-pdf-page",
+      "label": "shared_ptr 的对象指针与控制块",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-20-owners",
+      "document": "Effective Modern C++ 中文版",
+      "page": 148,
+      "locator_unit": "physical-pdf-page",
+      "label": "A 和 C 共享 B 的所有权",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-20-back-pointer",
+      "document": "Effective Modern C++ 中文版",
+      "page": 148,
+      "locator_unit": "physical-pdf-page",
+      "label": "从 B 到 A 的回指",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-29-vector-move",
+      "document": "Effective Modern C++ 中文版",
+      "page": 210,
+      "locator_unit": "physical-pdf-page",
+      "label": "移动 vector 时转移存储区",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-29-array-move",
+      "document": "Effective Modern C++ 中文版",
+      "page": 210,
+      "locator_unit": "physical-pdf-page",
+      "label": "移动 array 时逐个移动元素",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-38-future",
+      "document": "Effective Modern C++ 中文版",
+      "page": 259,
+      "locator_unit": "physical-pdf-page",
+      "label": "期值与承诺连接调用方和被调用方",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    },
+    {
+      "id": "fig-zh-item-38-shared-state",
+      "document": "Effective Modern C++ 中文版",
+      "page": 260,
+      "locator_unit": "physical-pdf-page",
+      "label": "共享状态存放异步计算的结果",
+      "locator": "原版图示与中英转换脚本中的图名、页码对照"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "fig-en-cover-rose-crowned-fruit-dove",
+      "route": "/en/cover.html",
+      "fragment": "fig-en-cover-rose-crowned-fruit-dove",
+      "kind": "raster",
+      "asset": "figures/effective-modern-cpp/en/rose-crowned-fruit-dove.jpg",
+      "evidence": "原版封面插画。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "1c003624b2690675ae03c697d620a1e585c3d07e98c73b26d22c4f3991f7b791",
+      "reason": "原版封面插画保留装帧与原作细节。书名和作者另以文字呈现。"
+    },
+    {
+      "id": "fig-en-item-18-investments",
+      "route": "/en/item-18.html",
+      "fragment": "fig-en-item-18-investments",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/investments.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "7edec0b75c814148d7dae0d812568d314bb9e33a34fe515bafd5256addec4f4d"
+    },
+    {
+      "id": "fig-en-item-19-shared-ptr",
+      "route": "/en/item-19.html",
+      "fragment": "fig-en-item-19-shared-ptr",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/shared-ptr.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "8610c9c7ddece837d85e051edbc172db4584ee3c696d293b0c50124aedd9bb59"
+    },
+    {
+      "id": "fig-en-item-20-owners",
+      "route": "/en/item-20.html",
+      "fragment": "fig-en-item-20-owners",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/owners.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "92319f19d7b8ff4a2f6a5a9613b0be3238cefbe054688a683ab69e643baddb8d"
+    },
+    {
+      "id": "fig-en-item-20-back-pointer",
+      "route": "/en/item-20.html",
+      "fragment": "fig-en-item-20-back-pointer",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/back-pointer.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "1e0113ed085c1a23bd1d98c07aac3713b9c011b46f390b32496628a20fddfb81"
+    },
+    {
+      "id": "fig-en-item-29-vector-move",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-vector-move",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/vector-move.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "fa57c19ec1fa2014f5b70c0ae8848dbce2ee58dda41417f42778ec5a670139af"
+    },
+    {
+      "id": "fig-en-item-29-array-move",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-array-move",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/array-move.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "683924adceae675856ca65cb912716847d148e1376bc73a1ba2a9ede25fbbdb1"
+    },
+    {
+      "id": "fig-en-item-38-future",
+      "route": "/en/item-38.html",
+      "fragment": "fig-en-item-38-future",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/future.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "e3b108a360107033733c608058a09e469732d3010cd79473a0901b248da7061b"
+    },
+    {
+      "id": "fig-en-item-38-shared-state",
+      "route": "/en/item-38.html",
+      "fragment": "fig-en-item-38-shared-state",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/en/shared-state.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "d3aa19c782e75488892570e7545af5cf52ff810a6ef92910a3a6893701b18bb5"
+    },
+    {
+      "id": "fig-zh-front-matter-cover",
+      "route": "/zh/front-matter.html",
+      "fragment": "fig-zh-front-matter-cover",
+      "kind": "raster",
+      "asset": "figures/effective-modern-cpp/zh/cover.jpg",
+      "evidence": "原版封面。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "a832ae757f5a195fd33d44a9c8848e0d46616311355f8e84072168f8921d5bd0",
+      "reason": "原版封面保留装帧与原作细节。书名和作者另以文字呈现。"
+    },
+    {
+      "id": "fig-zh-item-18-investments",
+      "route": "/zh/item-18.html",
+      "fragment": "fig-zh-item-18-investments",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/investments.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "c74d75c5c6603b40e588f28220b29347ff6b6f1b4983bb3b7f87acf0eb6fab1d"
+    },
+    {
+      "id": "fig-zh-item-19-shared-ptr",
+      "route": "/zh/item-19.html",
+      "fragment": "fig-zh-item-19-shared-ptr",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/shared-ptr.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "444f4a00c1fd4716cd57ad643ba2b5ea4f90bd17a64c93f7e5585b0563fd9015"
+    },
+    {
+      "id": "fig-zh-item-20-owners",
+      "route": "/zh/item-20.html",
+      "fragment": "fig-zh-item-20-owners",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/owners.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "b8adc4e739ef5164bb07946b8ad06add96f81b35c27777470d04c8824750e418"
+    },
+    {
+      "id": "fig-zh-item-20-back-pointer",
+      "route": "/zh/item-20.html",
+      "fragment": "fig-zh-item-20-back-pointer",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/back-pointer.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "cbcb39f52b7703472216fe3b82d20c8ab2eaa4432cb680ee55d3519747edf174"
+    },
+    {
+      "id": "fig-zh-item-29-vector-move",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-vector-move",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/vector-move.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "fcbe340022087497e052926bcf7d8536de8ced76c1d67eea49379a6cdb683318"
+    },
+    {
+      "id": "fig-zh-item-29-array-move",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-array-move",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/array-move.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "a79f798826fa9d9137d24ddcbaa68f07f7b4f7811c98d9f9a46bc55ef24e5a32"
+    },
+    {
+      "id": "fig-zh-item-38-future",
+      "route": "/zh/item-38.html",
+      "fragment": "fig-zh-item-38-future",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/future.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "3e0d70e2bf554bd0335a9696340d91e9cd5bd7a7037e3093d836b7c725c2e1c7"
+    },
+    {
+      "id": "fig-zh-item-38-shared-state",
+      "route": "/zh/item-38.html",
+      "fragment": "fig-zh-item-38-shared-state",
+      "kind": "svg",
+      "asset": "figures/effective-modern-cpp/zh/shared-state.svg",
+      "evidence": "原版图示与中英转换脚本中的图名、页码对照。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "6ffd0e4ccb1211ee82e81235ac50f6d8b2748b0a48aa21c2ff0cc3f588be4c3c"
+    }
+  ]
+}

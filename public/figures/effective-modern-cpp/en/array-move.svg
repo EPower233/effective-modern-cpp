@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 278" width="600" height="278" role="img" aria-label="Moving an array moves individual elements"><title>Moving an array moves individual elements</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#152535"] { fill: #e4edf6; }
+  rect[fill="#b9d9ea"] { fill: #245069; }
+  rect[fill="#ffeede"] { fill: #593923; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[stroke="#152535"] { stroke: #e4edf6; }
+  text[fill="#152535"] { fill: #e4edf6; }
+}
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="278" fill="#fff"/>
+<text x="300" y="31" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">aw1</text>
+<rect x="170" y="40" width="260" height="40" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="300.0" y="66.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Widgets</text>
+<text x="300" y="136" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">aw1</text>
+<rect x="170" y="145" width="260" height="40" fill="#ffeede" stroke="#152535" stroke-width="2"/>
+<text x="300.0" y="171.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Widgets (moved from)</text>
+<text x="300" y="216" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">aw2</text>
+<rect x="170" y="225" width="260" height="40" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="300.0" y="251.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Widgets (moved to)</text></svg>

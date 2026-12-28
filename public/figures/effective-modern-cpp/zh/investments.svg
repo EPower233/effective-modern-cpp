@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" width="600" height="180" role="img" aria-label="Investment 及其三个派生类"><title>Investment 及其三个派生类</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#152535"] { fill: #e4edf6; }
+  path[stroke="#152535"] { stroke: #e4edf6; }
+  rect[fill="#b9d9ea"] { fill: #245069; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[stroke="#152535"] { stroke: #e4edf6; }
+  text[fill="#152535"] { fill: #e4edf6; }
+}
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="180" fill="#fff"/>
+<rect x="220" y="10" width="160" height="43" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="300.0" y="37.5" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Investment</text>
+<path d="M300 53L290 72H310ZM300 72V125M105 125V97H495V125" fill="none" stroke="#152535" stroke-width="2.3"/>
+<rect x="25" y="125" width="160" height="43" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="105.0" y="152.5" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Stock</text>
+<rect x="220" y="125" width="160" height="43" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="300.0" y="152.5" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Bond</text>
+<rect x="415" y="125" width="160" height="43" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
+<text x="495.0" y="152.5" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">RealEstate</text></svg>

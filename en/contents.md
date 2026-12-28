@@ -1,0 +1,56 @@
+# Table of Contents
+
+- [From the Publisher](./publisher.md) · xi
+- [Acknowledgments](./acknowledgments.md) · xiii
+- [Introduction](./introduction.md) · 1
+- [Chapter 1. Deducing Types](./chapter-01.md) · 9
+  - [Item 1: Understand template type deduction.](./item-01.md) · 9
+  - [Item 2: Understand auto type deduction.](./item-02.md) · 18
+  - [Item 3: Understand decltype.](./item-03.md) · 23
+  - [Item 4: Know how to view deduced types.](./item-04.md) · 30
+- [Chapter 2. auto](./chapter-02.md) · 37
+  - [Item 5: Prefer auto to explicit type declarations.](./item-05.md) · 37
+  - [Item 6: Use the explicitly typed initializer idiom when auto deduces undesired types.](./item-06.md) · 43
+- [Chapter 3. Moving to Modern C++](./chapter-03.md) · 49
+  - [Item 7: Distinguish between () and {} when creating objects.](./item-07.md) · 49
+  - [Item 8: Prefer nullptr to 0 and NULL.](./item-08.md) · 58
+  - [Item 9: Prefer alias declarations to typedefs.](./item-09.md) · 63
+  - [Item 10: Prefer scoped enums to unscoped enums.](./item-10.md) · 67
+  - [Item 11: Prefer deleted functions to private undefined ones.](./item-11.md) · 74
+  - [Item 12: Declare overriding functions override.](./item-12.md) · 79
+  - [Item 13: Prefer const_iterators to iterators.](./item-13.md) · 86
+  - [Item 14: Declare functions noexcept if they won’t emit exceptions.](./item-14.md) · 90
+  - [Item 15: Use constexpr whenever possible.](./item-15.md) · 97
+  - [Item 16: Make const member functions thread safe.](./item-16.md) · 103
+  - [Item 17: Understand special member function generation.](./item-17.md) · 109
+- [Chapter 4. Smart Pointers](./chapter-04.md) · 117
+  - [Item 18: Use std::unique_ptr for exclusive-ownership resource management.](./item-18.md) · 118
+  - [Item 19: Use std::shared_ptr for shared-ownership resource management.](./item-19.md) · 125
+  - [Item 20: Use std::weak_ptr for std::shared_ptr-like pointers that can dangle.](./item-20.md) · 134
+  - [Item 21: Prefer std::make_unique and std::make_shared to direct use of new.](./item-21.md) · 139
+  - [Item 22: When using the Pimpl Idiom, define special member functions in the implementation file.](./item-22.md) · 147
+- [Chapter 5. Rvalue References, Move Semantics, and Perfect Forwarding](./chapter-05.md) · 157
+  - [Item 23: Understand std::move and std::forward.](./item-23.md) · 158
+  - [Item 24: Distinguish universal references from rvalue references.](./item-24.md) · 164
+  - [Item 25: Use std::move on rvalue references, std::forward on universal references.](./item-25.md) · 168
+  - [Item 26: Avoid overloading on universal references.](./item-26.md) · 177
+  - [Item 27: Familiarize yourself with alternatives to overloading on universal references.](./item-27.md) · 184
+  - [Item 28: Understand reference collapsing.](./item-28.md) · 197
+  - [Item 29: Assume that move operations are not present, not cheap, and not used.](./item-29.md) · 203
+  - [Item 30: Familiarize yourself with perfect forwarding failure cases.](./item-30.md) · 207
+- [Chapter 6. Lambda Expressions](./chapter-06.md) · 215
+  - [Item 31: Avoid default capture modes.](./item-31.md) · 216
+  - [Item 32: Use init capture to move objects into closures.](./item-32.md) · 224
+  - [Item 33: Use decltype on auto&& parameters to std::forward them.](./item-33.md) · 229
+  - [Item 34: Prefer lambdas to std::bind.](./item-34.md) · 232
+- [Chapter 7. The Concurrency API](./chapter-07.md) · 241
+  - [Item 35: Prefer task-based programming to thread-based.](./item-35.md) · 241
+  - [Item 36: Specify std::launch::async if asynchronicity is essential.](./item-36.md) · 245
+  - [Item 37: Make std::threads unjoinable on all paths.](./item-37.md) · 250
+  - [Item 38: Be aware of varying thread handle destructor behavior.](./item-38.md) · 258
+  - [Item 39: Consider void futures for one-shot event communication.](./item-39.md) · 262
+  - [Item 40: Use std::atomic for concurrency, volatile for special memory.](./item-40.md) · 271
+- [Chapter 8. Tweaks](./chapter-08.md) · 281
+  - [Item 41: Consider pass by value for copyable parameters that are cheap to move and always copied.](./item-41.md) · 281
+  - [Item 42: Consider emplacement instead of insertion.](./item-42.md) · 292
+- [Index](./index-of-terms.md) · 303
