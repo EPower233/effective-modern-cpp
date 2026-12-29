@@ -3,11 +3,10 @@
   path[fill="#152535"] { fill: #e4edf6; }
   path[stroke="#152535"] { stroke: #e4edf6; }
   rect[fill="#b9d9ea"] { fill: #245069; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[stroke="#152535"] { stroke: #e4edf6; }
   text[fill="#152535"] { fill: #e4edf6; }
 }
-</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="85" fill="#fff"/>
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs>
 <rect x="20" y="30" width="44" height="44" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
 <text x="42.0" y="58.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">A</text>
 <rect x="278" y="30" width="44" height="44" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>

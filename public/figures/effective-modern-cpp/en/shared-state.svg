@@ -4,11 +4,10 @@
   path[stroke="#152535"] { stroke: #e4edf6; }
   rect[fill="#b9d9ea"] { fill: #245069; }
   rect[fill="#fcdda0"] { fill: #644915; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[stroke="#152535"] { stroke: #e4edf6; }
   text[fill="#152535"] { fill: #e4edf6; }
 }
-</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="134" fill="#fff"/>
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs>
 <rect x="10" y="49" width="85" height="52" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
 <text x="52.5" y="81.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">Caller</text>
 <rect x="505" y="49" width="85" height="52" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>

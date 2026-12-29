@@ -240,10 +240,13 @@ compressRateL(CompLevel::High);  // 实参是按值传递
 
 ```cpp
 compressRateB(CompLevel::High);  // 实参是采用什么方式传递的？
-auto compressRateB = std::bind(compress, std::ref(w), _1);
 ```
 
 注 1：`std::bind` 总是复制其实参，但调用方却可以通过对某实参实施 `std::ref` 的手法达成按引用存储之的效果。下述语句：
+
+```cpp
+auto compressRateB = std::bind(compress, std::ref(w), _1);
+```
 
 结果就是 `compressRateB` 的行为如同持有的是个指涉到 w 的引用，而非其副本。
 

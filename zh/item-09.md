@@ -79,7 +79,7 @@ private:
 };
 ```
 
-对你来说，`MyAllocList`&lt;T&gt;（即别名模板的运用）可能和 `MyAllocList`&lt;T&gt;::type（即嵌套 `typedef` 的运用）看上去同样程度地依赖模板形参 T，但你不是编译器。当编译器处理到 `Widget` 模板并遇见了 `MyAllocList`&lt;T&gt;（即别名模板的运用）时，它们知道 `MyAllocList`&lt;T&gt; 是一个型别的名字，因为 `MyAllocList` 是个别名模板：它必然命名了一个型别。综上，`MyAllocList`&lt;T&gt; 是个非依赖性型别，所以 `typename` 饰词既不要求也不允许。，
+对你来说，`MyAllocList`&lt;T&gt;（即别名模板的运用）可能和 `MyAllocList`&lt;T&gt;::type（即嵌套 `typedef` 的运用）看上去同样程度地依赖模板形参 T，但你不是编译器。当编译器处理到 `Widget` 模板并遇见了 `MyAllocList`&lt;T&gt;（即别名模板的运用）时，它们知道 `MyAllocList`&lt;T&gt; 是一个型别的名字，因为 `MyAllocList` 是个别名模板：它必然命名了一个型别。综上，`MyAllocList`&lt;T&gt; 是个非依赖性型别，所以 `typename` 饰词既不要求也不允许。
 
 但当编译器遇见 `Widget` 模板中的 `MyAllocList`&lt;T&gt;::type（即嵌套 `typedef` 的运用）时，就是另一回事。它们不可能确定 `MyAllocList`&lt;T&gt;::type 命名了一个型别，因为可能在 `MyAllocList` 的某个特化中，`MyAllocList`&lt;T&gt;::type 表示并非型别而是其他的什么东西。这听起来有点儿不可思议，但是不能怪编译器想得太多。人们真的可能写出这样的代码：
 

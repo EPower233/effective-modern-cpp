@@ -40,11 +40,11 @@ const auto& rx = x;
 型别饰词又成了 `const` `auto`&。在上述这些例子中，若要推导 x、`cx` 和 `rx` 的型别，编译器的行为就仿佛对应于每个声明生成了一个模板和一次使用对应的初始化表达式针对该模板的调用似的：
 
 ```cpp
-template<typename T>
+template<typename T>  // 为推导 x 的型别而生成的概念性模板（译注 1）
 void func_for_x(T param);
 
 func_for_x(27);       // 概念性调用语句：推导得出的param的型别
-                      // 就是×的型别
+                      // 就是 x 的型别
 
 template<typename T>  // 为推导cx的型别而生成的概念性模板
 void func_for_cx(const T param);

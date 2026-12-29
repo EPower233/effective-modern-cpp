@@ -47,11 +47,10 @@ private:
 
 ```cpp
 Polynomial p;
-```
+...
 
-线程 1---- 线程 2----
+/*----- 线程 1 -----*/          /*------- 线程 2 -------*/
 
-```cpp
 auto rootsOfP = p.roots();      auto valsGivingZero = p.roots();
 ```
 

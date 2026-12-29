@@ -89,7 +89,7 @@ auto func = IsValAndArch(std::make_unique<Widget>());
 std::vector<double> data; // 欲移入闭包的对象
 // 灌入数据
 auto func = [data = std::move(data)]  // C++14的初始化捕获
-                                      // *对数据加以运用*/}；
+            { /* 对数据加以运用 */ };
 ```
 
 代码的关键部分已加以突显：欲移动的对象的型别（`std::vector`&lt;`double`&gt;）和该对象的名字（`data`），还为初始化捕获而准备的初始化表达式（`std::move`（`data`））。使用 C++11 撰写的等价代码如下，我也把同样的关键部分加以突显：

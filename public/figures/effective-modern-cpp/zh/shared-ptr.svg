@@ -4,12 +4,11 @@
   path[stroke="#152535"] { stroke: #e4edf6; }
   rect[fill="#00704a"] { fill: #146045; }
   rect[fill="#b9d9ea"] { fill: #245069; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[stroke="#152535"] { stroke: #e4edf6; }
   text[fill="#152535"] { fill: #e4edf6; }
   text[fill="white"] { fill: #ffffff; }
 }
-</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs><rect width="600" height="313" fill="#fff"/>
+</style><defs><marker id="a" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#152535"/></marker></defs>
 <text x="142" y="30" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">std::shared_ptr&lt;T&gt;</text>
 <rect x="27" y="40" width="230" height="42" fill="#b9d9ea" stroke="#152535" stroke-width="2"/>
 <text x="142.0" y="67.0" font-family="Arial,sans-serif" font-size="18" fill="#152535" text-anchor="middle">指向 T 的指针</text>

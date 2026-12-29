@@ -142,7 +142,7 @@ Widget w2{10, true};          // 使用大括号，调用的是带有
 Widget w3(10, 5.0); // 使用小括号，同前，调用的是第二个构造函数
 Widget w4{10, 5.0};  // 使用大括号，调用的是带有
                      // std::initializer_list型别形参的构造函数
-                     // （10和5.0被强制转换为1ongdouble）
+                     // （10和5.0被强制转换为long double）
 ```
 
 即使是平常会执行复制或移动的构造函数也可能被带有 `std::initializer_list` 型别形参的构造函数劫持：
@@ -296,7 +296,7 @@ doSomeWork<std::vector<int>>(10, 20);
 
 如果 `doSomeWork` 在创建 local object 使用了小括号，结果会得到一个包含 10 个元素的 `std::vector`。如果 `doSomeWork` 使用了大括号，结果会得到一个包含 2 个元素的 `std::vector`。哪个是对的呢？`doSomeWork` 的作者不可能下这个判断，只有调用者才有决定权。
 
-这正是标准库函数 `std::make_unique` 和 `std::make_shared`（参见[条款 21](./item-21.md)）所面临的问题。而这些函数解决问题的办法是在内部使用了小括号，并把这个决定以文档的形
+这正是标准库函数 `std::make_unique` 和 `std::make_shared`（参见[条款 21](./item-21.md)）所面临的问题。而这些函数解决问题的办法是在内部使用了小括号，并把这个决定以文档的形式广而告之，作为其接口的组成部分。<sup>注 1</sup>
 
 ## 要点速记
 

@@ -15,7 +15,7 @@ std::weak_ptr<Widget> wpw(spw);  // wpw和 spw指涉到同---个Widget。
                                  // 引用计数保持为1
 …
 
-spw = nullptr;                   // 引1用计数变为0，
+spw = nullptr;                   // 引用计数变为0，
                                  // Widget对象被析构。
                                  // wpw空悬
 ```
