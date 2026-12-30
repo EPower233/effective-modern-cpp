@@ -60,8 +60,8 @@ error : 'xType' uses undefined class 'TD<int>' error
 使用 `printf` 来显示型别信息（我可没有教你用 `printf` 哟），这种方法只有到了运行期才能使用，却可以对于型别输出的格式提供完全的控制。困难之处在于为你关心的型别创立一种适于显示的字符表示。你可能会想，“这有什么难的，不就是 `typeid` 和 `std::type_info::name` 吗？”沿着这个思路下去，查看 x 和 y 的推导型别的任务就落实成了以下代码：
 
 ```cpp
-std::cout << typeid(x).name() << '\n';  // display types for
-std::cout << typeid(y).name() << '\n';  // x and y
+std::cout << typeid(x).name() << '\n';  // 显示 x 的型别
+std::cout << typeid(y).name() << '\n';  // 显示 y 的型别
 ```
 
 这种手段依赖于以下事实：针对某个对象，如 x 和 y 调用 `typeid`，就得到了一个 `std::type_info` 对象，而后者拥有一个成员函数 `name`。该函数产生一个代表型别的 C-style 的字符串（即一个 `const` `char`&#42;）。

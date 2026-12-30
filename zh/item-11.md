@@ -15,8 +15,8 @@ public:
   …
 
 private:
-  basic_ios(const basic_ios&);             // not defined
-  basic_ios& operator=(const basic_ios&);  // not defined
+  basic_ios(const basic_ios&);             // 只声明，未定义
+  basic_ios& operator=(const basic_ios&);  // 只声明，未定义
 };  // ；译注1
 ```
 

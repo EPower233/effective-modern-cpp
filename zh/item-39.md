@@ -36,8 +36,8 @@ cv.notify_one();  // 通知反应任务
                 // 针对事件作出反应
                 // (m被锁定）
                 // 临界区域结束
-                // 通过1k的析构函数为m解锁
-                // 继续等待反应
+                // lk 的析构函数为 m 解锁
+                // 继续处理该事件
                 // (m已解锁）
 
   …
@@ -67,7 +67,7 @@ cv.wait(lk,
 
 ```cpp
 std::atomic<bool> flag(false);  // 共享的布尔标志位
-                                // 关于std：:atomic，参见条款40
+                                // 关于 std::atomic，参见条款40
                                 // 检测事件
 
 …
@@ -96,7 +96,7 @@ while (!flag);  // 等待事件
 std::condition_variable cv;  // 同前
 std::mutex              m;
 
-bool flag(false);  // 非std：:atomic型别对象
+bool flag(false);  // 非 std::atomic 型别对象
                    // 检测事件
 
 …
@@ -123,7 +123,7 @@ cv.notify_one();  // 通知反应任务（第二部分）
   cv.wait(lk, [] { return flag; });  // 使用lambda式应对虚假唤醒
                                      // 针对事件作出反应
                                      // (m被锁定）
-                                     // 继续等待反应
+                                     // 继续处理该事件
                                      // （m已解锁）
 
   …
@@ -143,7 +143,7 @@ cv.notify_one();  // 通知反应任务（第二部分）
 所以，给定
 
 ```cpp
-std::promise<void> p;  // 信道的约值
+std::promise<void> p;  // 用作通信信道的 promise 对象
 ```
 
 检测任务的代码是平凡的：

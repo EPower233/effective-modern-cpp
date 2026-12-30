@@ -84,7 +84,7 @@ auto pw = new Widget;  // pw是个裸指针
 
 …
 
-std::shared_ptr<Widget> spw1(pw, loggingDel);  // 为 *pw创建--个控制块
+std::shared_ptr<Widget> spw1(pw, loggingDel);  // 为 *pw 创建一个控制块
 …
 
 std::shared_ptr<Widget> spw2(pw, loggingDel);  // 为*pw 创建了
@@ -156,7 +156,7 @@ void Widget::process()  // 同前，处理对象本身
 {
   …
 
-  // 将指涉到当前对象的std::shared_ptr加入processedwidgets
+  // 将指向当前对象的 std::shared_ptr 加入 processedWidgets
   processedWidgets.emplace_back(shared_from_this());
 }
 ```
@@ -190,7 +190,7 @@ private:  // 构造函数
 
 反之则并不成立。一旦你将资源的生存期托管给了 `std::shared_ptr`，就不能再更改主意了。即便引用计数为一，你也不能回收该资源的所有权，并让一个 `std::unique_ptr` 来管理它。资源和指涉到它的 `std::shared_ptr` 之间的规约是“至死方休”型的。不能离异，不能废止，不能免除。
 
-另一些 `std::shared_ptr` 不能做的事情，就包括处理数组。和 `std::unique_ptr` 的另一个不同是，`std::shared_ptr` 的 API 仅被设计用来处理指涉到单个对象的指针。并没有所谓的 `std::shared_ptr`&lt;T&#91;&#93;&gt;。有时“聪明的” 程序员会误打误撞地发现可以使用 `std::shared_ptr`&lt;T&gt; 来指涉到一个数组，并通过指定一个自定义析构器来完成数组删除操作（即 `delete`&#91;&#93;）。这种做法能够通过编译，但却是个糟糕透顶的主意。一方面，`std::shared_ptr` 并未提供 `operator`&#91;&#93;，这么一来，要取得数组的下标，就要求基于指针算术的笨拙表达式。另一方面，`std::shared_ptr` 支持派生到基类的指针型别转换，这对单个对象而言是有意义的，但是当应用到数组时，它就会在型别系统上开天窗（也正因为如此，`std::unique_ptr`&lt;T&#91;&#93;&gt; 的 API 禁止此型别别转换）。更为重要的是，考虑到 C++11 提供了丰富多彩的内置数组选择（例如，`std::array`，`std::vector`,`std::string`），在这样的前提下还要声明一个智能指针指涉到一个非智能的数组，通常总是标志着设计的拙劣。
+另一些 `std::shared_ptr` 不能做的事情，就包括处理数组。和 `std::unique_ptr` 的另一个不同是，`std::shared_ptr` 的 API 仅被设计用来处理指涉到单个对象的指针。并没有所谓的 `std::shared_ptr`&lt;T&#91;&#93;&gt;。有时“聪明的” 程序员会误打误撞地发现可以使用 `std::shared_ptr`&lt;T&gt; 来指涉到一个数组，并通过指定一个自定义析构器来完成数组删除操作（即 `delete`&#91;&#93;）。这种做法能够通过编译，但却是个糟糕透顶的主意。一方面，`std::shared_ptr` 并未提供 `operator[]`，这么一来，要取得数组的下标，就要求基于指针算术的笨拙表达式。另一方面，`std::shared_ptr` 支持派生到基类的指针型别转换，这对单个对象而言是有意义的，但是当应用到数组时，它就会在型别系统上开天窗（也正因为如此，`std::unique_ptr`&lt;T&#91;&#93;&gt; 的 API 禁止此型别别转换）。更为重要的是，考虑到 C++11 提供了丰富多彩的内置数组选择（例如，`std::array`，`std::vector`,`std::string`），在这样的前提下还要声明一个智能指针指涉到一个非智能的数组，通常总是标志着设计的拙劣。
 
 ## 要点速记
 

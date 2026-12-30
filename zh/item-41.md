@@ -14,7 +14,7 @@ public:
   {
     names.push_back(std::move(newName));
   }  // 对其实施移动
-     // 关于std：：move的用法，参见条款25
+     // 关于 std::move 的用法，参见条款25
 private:
   std::vector<std::string> names;
 };
@@ -35,7 +35,7 @@ public:
   void addName(T&& newName)                     // 也接受右值
   {                                             // 对左值实施复制
     names.push_back(std::forward<T>(newName));  // 对右值实施移动
-  }  // 关于std：：forward的用法，参见条款25
+  }  // 关于 std::forward 的用法，参见条款25
   …
 };
 ```

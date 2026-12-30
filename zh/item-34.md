@@ -27,7 +27,7 @@ void setAlarm(Time t, Sound s, Duration d);
 // setSoundL（“L”表示“lambda”）是个函数对象，
 // 它接受指定一个声音，
 // 该声音将在设定后1小时发出，并持续30秒
-auto setSoundL = [](Sound s)  // 使std：：chrono组件不加限定饰词即可用
+auto setSoundL = [](Sound s)  // 使 std::chrono 组件不加限定饰词即可用
 {
   using namespace std::chrono;
   setAlarm(steady_clock::now() + hours(1),  // 警报发出时刻为1小时后

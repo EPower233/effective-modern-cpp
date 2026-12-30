@@ -29,17 +29,17 @@ bool doWork(std::function<bool(int)> filter,               // 返回值代表
 {
   std::vector<int> goodVals;  // 筛出的值
 
-  std::thread t([&filter, maxVal, &goodVals]  // 遍历 goodVals
+  std::thread t([&filter, maxVal, &goodVals]  // 把符合条件的值填入 goodVals
                 {
                   for (auto i = 0; i <= maxVal; ++i) {
                     if (filter(i)) goodVals.push_back(i);
                   }
                 });
 
-  auto nh = t.native_handle();  // 使用t的低值句柄设定t的优先级
+  auto nh = t.native_handle();  // 使用 t 的原生句柄设置线程优先级
   …
   if (conditionsAreSatisfied()) {
-    t.join();  // 让t结束执行
+    t.join();  // 等待线程 t 执行完毕
     performComputation(goodVals);
     return true;  // 计算已实施
   }
@@ -139,7 +139,7 @@ bool doWork(std::function<bool(int)> filter,  // 同前
           if (filter(i)) goodVals.push_back(i);
         }
       }),
-      ThreadRAII::DtorAction::join  // RAII action
+      ThreadRAII::DtorAction::join  // RAII 对象析构时执行的操作
   );
 
   auto nh = t.get().native_handle();

@@ -51,7 +51,7 @@ T&& forward(remove_reference_t<T>& param) {
 
 ```cpp
 Widget&& forward(Widget& param)  // T取值Widget时
-                                 // std：:forward的实例化结果
+                                 // std::forward 的实例化结果
 {
   return static_cast<Widget&&>(param);
 }

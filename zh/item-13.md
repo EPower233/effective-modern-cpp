@@ -16,7 +16,7 @@ values.insert(it, 1998);
 但在这里使用 `iterator` 并非正确选择，因为代码中并无任何地方修改了 `iterator` 指涉到的内容。修订这段代码以使用 `const_iterator` 本应是举手之劳，可是在 C++98 中，要费很大工夫。下面是一种在概念上貌似站得住脚的途径，但其实并不正确：
 
 ```cpp
-typedef std::vector<int>::iterator       IterT;  // ...-些typedef
+typedef std::vector<int>::iterator       IterT;  // 一些 typedef 声明
 typedef std::vector<int>::const_iterator ConstIterT;
 
 std::vector<int> values;
@@ -61,7 +61,7 @@ values.insert(it, 1998);
 ```cpp
 template <typename C, typename V>
 void findAndInsert(C&       container,  // 在容器中查找targetVal
-                   const V& targetVal,  // 第--次出现的位置，
+                   const V& targetVal,  // 第一次出现的位置，
                    const V& insertVal)  // 然后在彼处插人insertVal
 {
   using std::cbegin;

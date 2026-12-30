@@ -157,7 +157,7 @@ public:
 ```cpp
 // 返回p相对于原点的中心对称点（C++14)
 constexpr Point reflection(const Point& p) noexcept {
-  Point result;  // 创建---个非const的Point对象
+  Point result;  // 创建一个非 const 的 Point 对象
 
   result.setX(-p.xValue());  // 设置其x和y成员的值
   result.setY(-p.yValue());

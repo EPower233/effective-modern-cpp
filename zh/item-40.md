@@ -43,9 +43,9 @@ std::cout << vi;  // 读取vi的值
 为了说明 `std::atomic` 型别对象和 `volatile` 的行为在多线程程序中会有怎样的差异，这里举个具体例子，考虑两者由多个线程执行自增的简单计数器。二者都初始化为 0：
 
 ```cpp
-std::atomic<int> ac(0);  // “ac”是“atomiccounter”（原子计数器）缩写
+std::atomic<int> ac(0);  // “ac”是“atomic counter”（原子计数器）缩写
 
-volatile int vc(0);  // “vc”是“volatilecounter”（挥发计数器）缩写
+volatile int vc(0);  // “vc”是“volatile counter”（挥发计数器）缩写
 ```
 
 尔后，我们在两个同时运行的线程中将两者各自增一次：

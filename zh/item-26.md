@@ -21,9 +21,9 @@ void logAndAdd(const std::string& name) {
 ```cpp
 std::string petName("Darla");
 
-logAndAdd(petName);  // 传递左值std：:string
+logAndAdd(petName);  // 传递左值 std::string
 
-logAndAdd(std::string("Persephone"));  // 传递右值std：:string
+logAndAdd(std::string("Persephone"));  // 传递右值 std::string
 
 logAndAdd("Patty Dog");  // 传递字符串字面量
 ```
@@ -48,8 +48,8 @@ std::string petName("Darla");  // -一如此前
 
 logAndAdd(petName);                    // 一如此前，将左值复制人multiset
 logAndAdd(std::string("Persephone"));  // 对右值实施移动而非复制
-logAndAdd("Patty Dog");                // 在multiset中直接构造-个
-                                       // std::string对象，而非复制--个
+logAndAdd("Patty Dog");                // 在 multiset 中直接构造一个
+                                       // std::string 对象，而非复制一个
                                        // std::string型别的临时对象
 ```
 

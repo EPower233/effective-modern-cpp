@@ -27,7 +27,7 @@ private:
   …
 };
 auto pw = std::make_unique<Widget>();  // 创建Widget
-                                       // 关于std：:make_unique，参见条款21
+                                       // 关于 std::make_unique，参见条款21
                                        // 配置*pw
 
 …
@@ -65,7 +65,7 @@ public:
   using DataType = std::unique_ptr<Widget>;
 
   explicit IsValAndArch(DataType&& ptr)  // 条款25解释过
-      : pw(std::move(ptr)) {}            // std：:move的用法
+      : pw(std::move(ptr)) {}            // std::move 的用法
 
   bool operator()() const { return pw->isValidated() && pw->isArchived(); }
 

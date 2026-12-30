@@ -108,8 +108,8 @@ Widget w3{};  // 调用没有形参的Widget构造函数
 ```cpp
 class Widget {
 public:
-  Widget(int i, bool b);    // 构造函数的形参中没有任何--个具备
-  Widget(int i, double d);  // std::initializer_list型别
+  Widget(int i, bool b);    // 这两个构造函数都没有
+  Widget(int i, double d);  // std::initializer_list 型别的形参
   …
 };
 
@@ -161,7 +161,7 @@ public:
 Widget w5(w4);  // 使用小括号，调用的是复制构造函数
 
 Widget w6{w4};             // 使用大括号，调用的是带有
-                           // std：:initializer_list型别形参的构造函数
+                           // std::initializer_list 型别形参的构造函数
                            // （w4的返回值被强制转换成foat，随后float又被
                            // 强制转换成longdouble）
 Widget w7(std::move(w4));  // 使用小括号，调用的是移动构造函数
@@ -205,7 +205,7 @@ public:
   …
 };
 
-Widget w1(10, true);  // 使用小括号，调用的仍是第-个构造函数
+Widget w1(10, true);  // 使用小括号，调用的仍是第一个构造函数
 Widget w2{10, true};  // 使用大括号，变成调用第一个构造函数了
 
 Widget w3(10, 5.0);  // 使用小括号，调用的仍是第二个构造函数

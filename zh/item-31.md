@@ -70,7 +70,7 @@ void workWithContainer(const C& container) {
           { return value % divisor == 0; })  // 的倍数
   ) {                                        // 若全是，执行这里
     …
-  } else {  // 若至少有-个不是，执行这里
+  } else {  // 若至少有一个不是，执行这里
     …
   }
 }
@@ -108,7 +108,7 @@ filters.emplace_back([=](int value) {
 class Widget {
 public:  // 构造函数等
   …
-  void addFilter() const;  // 向filters添加--个条目
+  void addFilter() const;  // 向 filters 添加一个条目
 
 private:
   int divisor;  // 用于Widget的filter元素
@@ -176,13 +176,13 @@ void Widget::addFilter() const {
 using FilterContainer =  // 同前
     std::vector<std::function<bool(int)>>;
 
-FilterContainer filters;  // as before
+FilterContainer filters;  // 同前
 void            doSomeWork() {
   auto pw =                        // 创建Widget，关于
       std::make_unique<Widget>();  // std::make_unique,
                                    // 参见条款21
 
-  pw->addFilter();  // 添加使用了Widget：:divisor的筛选函数
+  pw->addFilter();  // 添加使用了 Widget::divisor 的筛选函数
                     // Widget被销毁，filters现在持有空悬指针
   …
 }

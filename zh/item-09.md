@@ -60,9 +60,9 @@ private:        // MyAllocList<T> 型别的数据成员
 };
 ```
 
-这里，`MyAllocList`&lt;T&gt;：:type 代表一个依赖于模板型别形参（T）的型别，所以 `MyAllocList`&lt;T&gt;::type 称为带依赖型别，而 C++ 中众多讨喜的规则之一就是带依赖型别必须前面加个 `typename`。
+这里，`MyAllocList<T>::type` 代表一个依赖于模板型别形参（T）的型别，所以 `MyAllocList`&lt;T&gt;::type 称为带依赖型别，而 C++ 中众多讨喜的规则之一就是带依赖型别必须前面加个 `typename`。
 
-如果 `MyAllocList` 是使用别名模板来定义的，那么要写 `typename` 的要求就消失了（一起消失的还有那个“：:type”后缀）。
+如果 `MyAllocList` 是使用别名模板来定义的，那么要写 `typename` 的要求就消失了（一起消失的还有那个`::type`后缀）。
 
 ```cpp
 template <typename T>
@@ -102,7 +102,7 @@ private:
 };
 ```
 
-如你所见，`MyAllocList`&lt;`Wine`&gt;：:type 表示的并不是一个型别。如果 `Widget` 模板采用 `Wine` 型别进行具现，则其中的 `MyAllocList`&lt;T&gt;::type 就表示一个数据成员而非型别。这就是说，`Widget` 模板中的 `MyAllocList`&lt;T&gt;::type 究竟是否表示一个型别的的确确依赖于 T 是什么，这也正是为何编译器坚持让你通过在前面加一个 `typename` 来断定这个意思。
+如你所见，`MyAllocList<Wine>::type` 表示的并不是一个型别。如果 `Widget` 模板采用 `Wine` 型别进行具现，则其中的 `MyAllocList`&lt;T&gt;::type 就表示一个数据成员而非型别。这就是说，`Widget` 模板中的 `MyAllocList`&lt;T&gt;::type 究竟是否表示一个型别的的确确依赖于 T 是什么，这也正是为何编译器坚持让你通过在前面加一个 `typename` 来断定这个意思。
 
 如果你做过哪怕一点点模板元编程（`template` metaprogramming，TMP），那么你肯定有过从模板型别形参出发来创建其修正型别的需要。举例来说，给定某型别 T，你可能会需要去除 T 的所有 `const` 和引用饰词。例如，你可能需要将 `const` `std::string`&变换成 `std::string`。又或者你可能想给一个型别加上 `const` 或将其变换成左值引用形式。例如，将 `Widget` 变换成 `const` `Widget` 或 `Widget`&（如果你从来没有做过 TMP,那可不太妙，因为如果你真的想成为一名高效的 C++ 程序员，你至少需要熟悉一下 C++ 这个方面的基础知识。你可以在[条款 23](./item-23.md) 和[条款 27](./item-27.md) 中看到 TMP 实战案例，包括刚才说的这几种型别变换）。
 
@@ -118,18 +118,18 @@ std::remove_const<T>::type  // 由constT生成T
 
 以上注释只是给出这些变换的结论，所以不要太抠字眼。当你真的要把它们用于实际项目代码中时，肯定会查阅准确规格说明。
 
-我的本意不是想要做一篇型别特征的概览介绍，而是想请你注意，这些变换的应用都以“：:type”结尾。如果你想将它们应用于模板内的型别形参（在实际代码中你几乎总要这样来运用），那就还是要每次都在前面加上 `typename`。这两个词法减速带存在的原因是，C++11 中的型别特征是用嵌套在模板化的 `struct` 里的 `typedef` 实现的。你没有看错，它们的对于型别同义词的实现手法是我前面劝你说不要用的，因为它不如别名模板。
+我的本意不是想要做一篇型别特征的概览介绍，而是想请你注意，这些变换的应用都以`::type`结尾。如果你想将它们应用于模板内的型别形参（在实际代码中你几乎总要这样来运用），那就还是要每次都在前面加上 `typename`。这两个词法减速带存在的原因是，C++11 中的型别特征是用嵌套在模板化的 `struct` 里的 `typedef` 实现的。你没有看错，它们的对于型别同义词的实现手法是我前面劝你说不要用的，因为它不如别名模板。
 
 C++11 之所以要这么做，有其历史原因，不过我这里不打算展开（那是一篇枯燥的长篇大论），反正由于标准委员会对于别名模板的好处后知后觉，所以他们到了 C++14 中才为 C++11 中的所有型别变换都加上了对应的别名模板。这些别名有一个公共形式：每个 C++11 中的变换 `std::transformation`&lt;T&gt;::type，都有一个 C++14 中名为 `std::transformation_t` 的对应别名模板。下面的例子能够清楚说明我想表达的意思：
 
 ```cpp
-std::remove_const<T>::type  // C++11:const TT
+std::remove_const<T>::type  // C++11 中将 const T 变为 T
     std::remove_const_t<T>  // C++14中的等价物
 
-            std::remove_reference<T>::type  // C++11:T&/T&&-,T
+            std::remove_reference<T>::type  // C++11 中将 T& 或 T&& 变为 T
             std::remove_reference_t<T>      // C++14中的等价物
 
-                    std::add_lvalue_reference<T>::type  // C++11:T→T&
+                    std::add_lvalue_reference<T>::type  // C++11 中将 T 变为 T&
                     std::add_lvalue_reference_t<T>      // C++14中的等价物
 ```
 
@@ -151,4 +151,4 @@ using add_lvalue_reference_t = typename add_lvalue_reference<T>::type;
 
 - `typedef` 不支持模板化，但别名声明支持。
 
-- 别名模板可以让人免写“：:type”后缀，并且在模板内，对于内嵌 `typedef` 的引用经常要求加上 `typename` 前缀。
+- 别名模板可以让人免写`::type`后缀，并且在模板内，对于内嵌 `typedef` 的引用经常要求加上 `typename` 前缀。

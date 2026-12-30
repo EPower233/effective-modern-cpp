@@ -57,7 +57,7 @@ Matrix operator+(const Matrix& lhs, const Matrix& rhs);
 ```cpp
 template <typename... Ts>              // 这两行中的省略号
 void processVals(const Ts&... params)  // 都是源码组成部分
-{                                      // 而这-行中的省略号
+{                                      // 而这一行中的省略号
                                        // 则表示“这里可能有其他代码”
 
   …

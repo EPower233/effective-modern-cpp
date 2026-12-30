@@ -13,7 +13,7 @@ public:
 
 class Derived : public Base {
 public:
-  virtual void doWork();  // 改写了Base：:dowork
+  virtual void doWork();  // 改写了 Base::doWork
                           // （“virtual”在这里可写可不写）
   …
 };
@@ -62,11 +62,11 @@ Widget w;  // 普通对象（左值）
 
 …
 
-w.doWork();  // 以左值调用Widget：:dowork
-             // (即 Widget::dowork &)
+w.doWork();  // 以左值调用 Widget::doWork
+             // （即 Widget::doWork() &）
 
-makeWidget().doWork();  // 以右值调用Widget：:doWork
-                        // (目] Widget::dowork &&)
+makeWidget().doWork();  // 以右值调用 Widget::doWork
+                        // （即 Widget::doWork() &&）
 ```
 
 后面我会针对带有引用饰词的成员函数做更多讨论，但目前只需记住，如果基类中的虚函数带有引用饰词，则派生类要对该函数进行改写版本必须也带有完全相同的引用饰词。如果不然，那么这些声明了的函数在派生类依然存在，只是它们不会改写基类中的任何函数。
@@ -241,7 +241,7 @@ private:
 auto vals1 = w.data();  // 调用Widget::data的左值重载版本
                         // vals1采用复制构造完成初始化
 
-auto vals2 = makeWidget().data();  // 调用Widget：:data的右值重载版本
+auto vals2 = makeWidget().data();  // 调用 Widget::data 的右值重载版本
                                    // vals2采用移动构造完成初始化
 ```
 

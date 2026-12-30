@@ -39,7 +39,7 @@ auto fut = std::async(f);  // 采用默认启动策略运行f
 默认启动策略在调度上的弹性常会在使用 `thread_local` 变量时导致不明不白的混淆，因为这意味着如果 f 读或写此线程级局部存储（thread-local storage，TLS）时，无法预知会取到的是哪个线程的局部存储：
 
 ```cpp
-auto fut = std::async(f);  // f的TLS可能是和--个独立线程相关，
+auto fut = std::async(f);  // f 的 TLS 可能与一个独立线程关联，
                            // 但是也可能是和调用fut的get或wait的线程相关
 ```
 
@@ -126,7 +126,7 @@ inline std::future<typename std::result_of<F(Ts...)>::type> reallyAsync(
 
 ```cpp
 auto fut = reallyAsync(f);  // 以异步方式运行f
-                            // 如果std：:async会抛出异常
+                            // 如果 std::async 会抛出异常
                             // reallyAsync也会抛出异常
 ```
 

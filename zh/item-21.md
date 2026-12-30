@@ -135,7 +135,7 @@ auto spv = std::make_shared<std::vector<int>>(10, 20);
 ```cpp
 // 创建std::initializer_list型别的对象
 auto initList
-    = {10, 20};  // 利用std：：initializer_list型别的构造函数创建std：:vector
+    = {10, 20};  // 利用 std::initializer_list 型别的构造函数创建 std::vector
 
 auto spv = std::make_shared<std::vector<int>>(initList);
 ```
@@ -165,11 +165,11 @@ auto pBigObj =                          // 通过 std::make_shared
     std::make_shared<ReallyBigType>();  // 创建颇大的对象
 // 创建指涉到大对象的多个std::shared_ptr和std::weak_ptr
 // 并使用这些智能指针来操作该对象
-// 最后一-个指涉到该对象的std::shared_ptr在此被析构，
+// 指涉该对象的最后一个 std::shared_ptr 在此被析构，
 // 但指涉到该对象的若干std::weak_ptr仍然存在
 // 在此阶段，前述大对象所占用的内存仍处于分配未回收状态
 // 最后一个指涉到该对象的std::weak_ptr在此被析构，
-// 控制块和对象所占用的同---内存块在此得到释放
+// 控制块和对象共用的那块内存在此释放
 
 …
 
@@ -192,11 +192,11 @@ std::shared_ptr<ReallyBigType> pBigObj(
                          // 同前，创建指涉到大对象的
                          // 多个 std::shared_ptr 和 std::weak_ptr,
                          // 并使用这些智能指针来操作该对象
-                         // 最后.-个指涉到该对象的std::shared_ptr 在此被析构，
+                         // 指涉该对象的最后一个 std::shared_ptr 在此被析构，
                          // 但指涉到该对象的若干std::weak_ptr仍然存在，
                          // 前述大对象所占用的内存在此被回收
                          // 在此阶段，仅控制块所占用的内存仍处于分配未回收状态
-                         // 最后.--个指涉到该对象的std::weak_ptr在此被析构，
+                         // 指涉该对象的最后一个 std::weak_ptr 在此被析构，
                          // 控制块所占用的内存在此得到释放
 
 …

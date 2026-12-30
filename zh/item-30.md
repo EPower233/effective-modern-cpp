@@ -140,7 +140,7 @@ const std::size_t Widget::MinVals;  // 在Widget的.cpp文件中
 假设 f（我们一直变着法子经由 `fwd` 转发各种东西的目标函数）想通过传入一个执行部分操作函数来自定义其行为。假定该函数接受并返回的型别 `int`，那么 f 可以声明如下：
 
 ```cpp
-void f(int (*pf)(int));  // pf是“processingfunction”的简称
+void f(int (*pf)(int));  // pf 是“processing function”的简称
 ```
 
 值得一提的是，f 也可以使用平凡的非指针语法来声明。这样的声明长成下面这样，尽管它与上面的声明含义相同：

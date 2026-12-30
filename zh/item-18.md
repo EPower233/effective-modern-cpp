@@ -164,7 +164,7 @@ makeInvestment(Ts&&... params);
 
 工厂函数不仅是 `std::unique_ptr` 的惯常用例，它更广泛地用作实现 Pimpl 习惯用法的机制。后者代码并不复杂，但有时也不是十分直截了当，所以我推荐你参阅[条款 22](./item-22.md)，它专门讨论了这个主题。
 
-`std::unique_ptr` 以两种形式提供，一种是单个对象（`std::unique_ptr`&lt;T&gt;），另一种是数组（`std::unique_ptr`&lt;T&#91;&#93;&gt;）。这样区分的结果是，对于 `std::unique_ptr` 指涉到的对象种类不会产生二义性。`std::unique_ptr` 的 API 也被设计成与使用形式相匹配。比如单个对象形式不提供索引运算符（`operator`&#91;&#93;），而数组形式则不提供提领运算符（`operator`&#42;和 `operator`-&gt;）。
+`std::unique_ptr` 以两种形式提供，一种是单个对象（`std::unique_ptr`&lt;T&gt;），另一种是数组（`std::unique_ptr`&lt;T&#91;&#93;&gt;）。这样区分的结果是，对于 `std::unique_ptr` 指涉到的对象种类不会产生二义性。`std::unique_ptr` 的 API 也被设计成与使用形式相匹配。比如单个对象形式不提供索引运算符（`operator[]`），而数组形式则不提供提领运算符（`operator`&#42;和 `operator`-&gt;）。
 
 `std::unique_ptr` 数组形式的存在，作为一种知识上的了解就够了。因为，`std::array`、`std::vector` 和 `std::string` 这些数据结构几乎总是比裸数组更好。我能想到的唯一 `std::unique_ptr`&lt;T&#91;&#93;&gt; 的合理使用场景是使用了一个 C 风格的 API,它返回了堆上的裸指针，且指定了其指涉对象的所有权。
 

@@ -11,7 +11,7 @@ auto spw =                       // spw构造成完成后，
     std::make_shared<Widget>();  // 指涉到Widget的引I用计数置为1
                                  // （有关std::make_shared的信息
                                  // 参见条款21）
-std::weak_ptr<Widget> wpw(spw);  // wpw和 spw指涉到同---个Widget。
+std::weak_ptr<Widget> wpw(spw);  // wpw 和 spw 指涉同一个 Widget。
                                  // 引用计数保持为1
 …
 
@@ -40,7 +40,7 @@ auto spw2 = wpw.lock();  // 同上，但使用 auto
 
 ```cpp
 std::shared_ptr<Widget> spw3(wpw);  // 若wpw失效、
-                                    // 抛出std：:bad_weak_ptr型别的异常
+                                    // 抛出 std::bad_weak_ptr 型别的异常
 ```
 
 但你可能依然会对于 `std::weak_ptr` 有何用武之地感觉困惑。考虑一个工厂函数，该函数基于唯一 ID 来创建一些指涉到只读对象的智能指针。根据[条款 18](./item-18.md) 中针对工厂函数返回型别的建议，它返回一个 `std::unique_ptr`:

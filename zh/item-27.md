@@ -20,7 +20,7 @@
 class Person {
 public:
   explicit Person(std::string n)  // 替换掉T&&型别的构造函数；
-      : name(std::move(n)) {}     // std：：move的用法参见条款41
+      : name(std::move(n)) {}     // std::move 的用法参见条款41
   explicit Person(int idx)        // 同前
       : name(nameFromIdx(idx)) {}
   …
