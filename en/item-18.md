@@ -7,16 +7,21 @@ When you reach for a smart pointer, `std::unique_ptr` should generally be the on
 A common use for `std::unique_ptr` is as a factory function return type for objects in a hierarchy. Suppose we have a hierarchy for types of investments (e.g., stocks, bonds, real estate, etc.) with a base class `Investment`.
 
 ```cpp
-class Investment { … };
+class Investment {
+  …
+};
 
-class Stock:
-  public Investment { … };
+class Stock : public Investment {
+  …
+};
 
-class Bond:
-  public Investment { … };
+class Bond : public Investment {
+  …
+};
 
-class RealEstate:
-  public Investment { … };
+class RealEstate : public Investment {
+  …
+};
 ```
 
 <div id="fig-en-item-18-investments" class="book-figure">
@@ -28,9 +33,9 @@ class RealEstate:
 A factory function for such a hierarchy typically allocates an object on the heap and returns a pointer to it, with the caller being responsible for deleting the object when it’s no longer needed. That’s a perfect match for `std::unique_ptr`, because the caller acquires responsibility for the resource returned by the factory (i.e., exclusive ownership of it), and the `std::unique_ptr` automatically deletes what it points to when the `std::unique_ptr` is destroyed. A factory function for the `Investment` hierarchy could be declared like this:
 
 ```cpp
-template<typename... Ts>              // return std::unique_ptr
-std::unique_ptr<Investment>           // to an object created
-makeInvestment(Ts&&... params);       // from the given args
+template <typename... Ts>        // return std::unique_ptr
+std::unique_ptr<Investment>      // to an object created
+makeInvestment(Ts&&... params);  // from the given args
 ```
 
 Callers could use the returned `std::unique_ptr` in a single scope as follows,
@@ -39,11 +44,11 @@ Callers could use the returned `std::unique_ptr` in a single scope as follows,
 {
   …
   auto pInvestment =              // pInvestment is of type
-    makeInvestment( arguments );  // std::unique_ptr<Investment>
+      makeInvestment(arguments);  // std::unique_ptr<Investment>
 
   …
 
-}                                 // destroy *pInvestment
+}  // destroy *pInvestment
 ```
 
 but they could also use it in ownership-migration scenarios, such as when the `std::unique_ptr` returned from the factory is moved into a container, the container element is subsequently moved into a data member of an object, and that object is later destroyed. When that happens, the object’s `std::unique_ptr` data member would also be destroyed, and its destruction would cause the resource returned from the factory to be destroyed. If the ownership chain got interrupted due to an exception or other atypical control flow (e.g., early function return or `break` from a loop), the `std::unique_ptr` owning the managed resource would eventually have its destructor called,[1] and the resource it was managing would thereby be destroyed.
@@ -51,28 +56,22 @@ but they could also use it in ownership-migration scenarios, such as when the `s
 By default, that destruction would take place via `delete`, but, during construction, `std::unique_ptr` objects can be configured to use *custom deleters*: arbitrary functions (or function objects, including those arising from lambda expressions) to be invoked when it’s time for their resources to be destroyed. If the object created by `makeInvestment` shouldn’t be directly `delete`d, but instead should first have a log entry written, `makeInvestment` could be implemented as follows. (An explanation follows the code, so don’t worry if you see something whose motivation is less than obvious.)
 
 ```cpp
-auto delInvmt = [](Investment* pInvestment)       // custom
-                {                                 // deleter
-                  makeLogEntry(pInvestment);      // (a lambda
-                  delete pInvestment;             // expression)
-                };
+auto delInvmt = [](Investment* pInvestment)  // custom
+{                                            // deleter
+  makeLogEntry(pInvestment);                 // (a lambda
+  delete pInvestment;                        // expression)
+};
 
-template<typename... Ts>                          // revised
-std::unique_ptr<Investment, decltype(delInvmt)>   // return type
-makeInvestment(Ts&&... params)
-{
-  std::unique_ptr<Investment, decltype(delInvmt)> // ptr to be
-    pInv(nullptr, delInvmt);                      // returned
-  if ( /* a Stock object should be created */ )
-  {
+template <typename... Ts>                        // revised
+std::unique_ptr<Investment, decltype(delInvmt)>  // return type
+makeInvestment(Ts&&... params) {
+  std::unique_ptr<Investment, decltype(delInvmt)>  // ptr to be
+      pInv(nullptr, delInvmt);                     // returned
+  if (/* a Stock object should be created */) {
     pInv.reset(new Stock(std::forward<Ts>(params)...));
-  }
-  else if ( /* a Bond object should be created */ )
-  {
+  } else if (/* a Bond object should be created */) {
     pInv.reset(new Bond(std::forward<Ts>(params)...));
-  }
-  else if ( /* a RealEstate object should be created */ )
-  {
+  } else if (/* a RealEstate object should be created */) {
     pInv.reset(new RealEstate(std::forward<Ts>(params)...));
   }
 
@@ -99,66 +98,64 @@ The implementation is pretty nice, too, once you understand the following:
 ```cpp
 class Investment {
 public:
-  …                                             // essential
-  virtual ~Investment();                        // design
-  …                                             // component!
+  …                     // essential
+  virtual ~Investment();  // design
+  …                     // component!
 };
 ```
 
 In C++14, the existence of function return type deduction (see [Item 3](./item-03.md)) means that `makeInvestment` could be implemented in this simpler and more encapsulated fashion:
 
 ```cpp
-template<typename... Ts>
-auto makeInvestment(Ts&&... params)              // C++14
+template <typename... Ts>
+auto makeInvestment(Ts&&... params)  // C++14
 {
-  auto delInvmt = [](Investment* pInvestment)    // this is now
-                  {                              // inside
-                    makeLogEntry(pInvestment);   // make-
-                    delete pInvestment;          // Investment
-                  };
+  auto delInvmt = [](Investment* pInvestment)  // this is now
+  {                                            // inside
+    makeLogEntry(pInvestment);                 // make-
+    delete pInvestment;                        // Investment
+  };
 
-  std::unique_ptr<Investment, decltype(delInvmt)>   // as
-    pInv(nullptr, delInvmt);                        // before
+  std::unique_ptr<Investment, decltype(delInvmt)>  // as
+      pInv(nullptr, delInvmt);                     // before
 
-  if ( … )                                          // as before
+  if ( … )  // as before
   {
     pInv.reset(new Stock(std::forward<Ts>(params)...));
-  }
-  else if ( … )                                     // as before
+  } else if ( … )  // as before
   {
     pInv.reset(new Bond(std::forward<Ts>(params)...));
-  }
-  else if ( … )                                     // as before
+  } else if ( … )  // as before
   {
     pInv.reset(new RealEstate(std::forward<Ts>(params)...));
   }
-  return pInv;                                      // as before
+  return pInv;  // as before
 }
 ```
 
 I remarked earlier that, when using the default deleter (i.e., `delete`), you can reasonably assume that `std::unique_ptr` objects are the same size as raw pointers. When custom deleters enter the picture, this may no longer be the case. Deleters that are function pointers generally cause the size of a `std::unique_ptr` to grow from one word to two. For deleters that are function objects, the change in size depends on how much state is stored in the function object. Stateless function objects (e.g., from lambda expressions with no captures) incur no size penalty, and this means that when a custom deleter can be implemented as either a function or a captureless lambda expression, the lambda is preferable:
 
 ```cpp
-auto delInvmt1 = [](Investment* pInvestment)      // custom
-                 {                                // deleter
-                   makeLogEntry(pInvestment);     // as
-                   delete pInvestment;            // stateless
-                 };                               // lambda
+auto delInvmt1 = [](Investment* pInvestment)  // custom
+{                                             // deleter
+  makeLogEntry(pInvestment);                  // as
+  delete pInvestment;                         // stateless
+};  // lambda
 
-template<typename... Ts>                          // return type
+template <typename... Ts>                         // return type
 std::unique_ptr<Investment, decltype(delInvmt1)>  // has size of
 makeInvestment(Ts&&... args);                     // Investment*
 
-void delInvmt2(Investment* pInvestment)           // custom
-{                                                 // deleter
-  makeLogEntry(pInvestment);                      // as function
+void delInvmt2(Investment* pInvestment)  // custom
+{                                        // deleter
+  makeLogEntry(pInvestment);             // as function
   delete pInvestment;
 }
 
-template<typename... Ts>                 // return type has
-std::unique_ptr<Investment,              // size of Investment*
-                void (*)(Investment*)>   // plus at least size
-makeInvestment(Ts&&... params);          // of function pointer!
+template <typename... Ts>               // return type has
+std::unique_ptr<Investment,             // size of Investment*
+                void (*)(Investment*)>  // plus at least size
+makeInvestment(Ts&&... params);         // of function pointer!
 ```
 
 Function object deleters with extensive state can yield `std::unique_ptr` objects of significant size. If you find that a custom deleter makes your `std::unique_ptr`s unacceptably large, you probably need to change your design.
@@ -172,8 +169,8 @@ The existence of `std::unique_ptr` for arrays should be of only intellectual int
 `std::unique_ptr` is the C++11 way to express exclusive ownership, but one of its most attractive features is that it easily and efficiently converts to a `std::shared_ptr`:
 
 ```cpp
-std::shared_ptr<Investment> sp =    // converts std::unique_ptr
-  makeInvestment( arguments );      // to std::shared_ptr
+std::shared_ptr<Investment> sp =  // converts std::unique_ptr
+    makeInvestment(arguments);    // to std::shared_ptr
 ```
 
 This is a key part of why `std::unique_ptr` is so well suited as a factory function return type. Factory functions can’t know whether callers will want to use exclusive-ownership semantics for the object they return or whether shared ownership (i.e., `std::shared_ptr`) would be more appropriate. By returning a `std::unique_ptr`, factories provide callers with the most efficient smart pointer, but they don’t hinder callers from replacing it with its more flexible sibling. (For information about `std::shared_ptr`, proceed to [Item 19](./item-19.md).)

@@ -5,16 +5,13 @@ I’m confident we can agree that using STL containers is a good idea, and I hop
 Avoiding such medical tragedies is easy. Introduce a `typedef`:
 
 ```cpp
-typedef
-  std::unique_ptr<std::unordered_map<std::string, std::string>>
-  UPtrMapSS;
+typedef std::unique_ptr<std::unordered_map<std::string, std::string>> UPtrMapSS;
 ```
 
 But `typedef`s are soooo C++98. They work in C++11, sure, but C++11 also offers *alias declarations*:
 
 ```cpp
-using UPtrMapSS =
-  std::unique_ptr<std::unordered_map<std::string, std::string>>;
+using UPtrMapSS = std::unique_ptr<std::unordered_map<std::string, std::string>>;
 ```
 
 Given that the `typedef` and the alias declaration do exactly the same thing, it’s reasonable to wonder whether there is a solid technical reason for preferring one over the other.
@@ -24,11 +21,11 @@ There is, but before I get to it, I want to mention that many people find the al
 ```cpp
 // FP is a synonym for a pointer to a function taking an int and
 // a const std::string& and returning nothing
-typedef void (*FP)(int, const std::string&);      // typedef
+typedef void (*FP)(int, const std::string&);  // typedef
 
 // same meaning as above
-using FP = void (*)(int, const std::string&);     // alias
-                                                  // declaration
+using FP = void (*)(int, const std::string&);  // alias
+                                               // declaration
 ```
 
 Of course, neither form is particularly easy to choke down, and few people spend much time dealing with synonyms for function pointer types, anyway, so this is hardly a compelling reason to choose alias declarations over `typedef`s.
@@ -36,29 +33,29 @@ Of course, neither form is particularly easy to choke down, and few people spend
 But a compelling reason does exist: templates. In particular, alias declarations may be templatized (in which case they’re called *alias templates*), while `typedef`s cannot. This gives C++11 programmers a straightforward mechanism for expressing things that in C++98 had to be hacked together with `typedef`s nested inside templatized `struct`s. For example, consider defining a synonym for a linked list that uses a custom allocator, `MyAlloc`. With an alias template, it’s a piece of cake:
 
 ```cpp
-template<typename T>                           // MyAllocList<T>
+template <typename T>                          // MyAllocList<T>
 using MyAllocList = std::list<T, MyAlloc<T>>;  // is synonym for
                                                // std::list<T,
                                                //   MyAlloc<T>>
 
-MyAllocList<Widget> lw;                        // client code
+MyAllocList<Widget> lw;  // client code
 ```
 
 With a `typedef`, you pretty much have to create the cake from scratch:
 
 ```cpp
-template<typename T>                     // MyAllocList<T>::type
-struct MyAllocList {                     // is synonym for
-  typedef std::list<T, MyAlloc<T>> type; // std::list<T,
-};                                       //   MyAlloc<T>>
+template <typename T>                     // MyAllocList<T>::type
+struct MyAllocList {                      // is synonym for
+  typedef std::list<T, MyAlloc<T>> type;  // std::list<T,
+};  //   MyAlloc<T>>
 
-MyAllocList<Widget>::type lw;            // client code
+MyAllocList<Widget>::type lw;  // client code
 ```
 
 It gets worse. If you want to use the `typedef` inside a template for the purpose of creating a linked list holding objects of a type specified by a template parameter, you have to precede the `typedef` name with `typename`:
 
 ```cpp
-template<typename T>
+template <typename T>
 class Widget {                         // Widget<T> contains
 private:                               // a MyAllocList<T>
   typename MyAllocList<T>::type list;  // as a data member
@@ -71,14 +68,14 @@ Here, `MyAllocList<T>::type` refers to a type that’s dependent on a template t
 If `MyAllocList` is defined as an alias template, this need for `typename` vanishes (as does the cumbersome “`::type`” suffix):
 
 ```cpp
-template<typename T>
+template <typename T>
 using MyAllocList = std::list<T, MyAlloc<T>>;  // as before
 
-template<typename T>
+template <typename T>
 class Widget {
 private:
-  MyAllocList<T> list;                         // no "typename",
-  …                                            // no "::type"
+  MyAllocList<T> list;  // no "typename",
+  …                   // no "::type"
 };
 ```
 
@@ -89,16 +86,22 @@ When compilers see `MyAllocList<T>::type` (i.e., use of the nested `typedef`) in
 For example, some misguided soul may have concocted something like this:
 
 ```cpp
-class Wine { … };
+class Wine {
+  …
+};
 
-template<>                       // MyAllocList specialization
-class MyAllocList<Wine> {        // for when T is Wine
+template <>                // MyAllocList specialization
+class MyAllocList<Wine> {  // for when T is Wine
 private:
-  enum class WineType            // see Item 10 for info on
-  { White, Red, Rose };          // "enum class"
+  enum class WineType  // see Item 10 for info on
+  {
+    White,
+    Red,
+    Rose
+  };  // "enum class"
 
-  WineType type;                 // in this class, type is
-  …                              // a data member!
+  WineType type;  // in this class, type is
+  …             // a data member!
 };
 ```
 
@@ -109,11 +112,11 @@ If you’ve done any template metaprogramming (TMP), you’ve almost certainly b
 C++11 gives you the tools to perform these kinds of transformations in the form of *type traits*, an assortment of templates inside the header `<type_traits>`. There are dozens of type traits in that header, and not all of them perform type transformations, but the ones that do offer a predictable interface. Given a type `T` to which you’d like to apply a transformation, the resulting type is `std::transformation<T>::type`. For example:
 
 ```cpp
-std::remove_const<T>::type           // yields T from const T
+std::remove_const<T>::type  // yields T from const T
 
-std::remove_reference<T>::type       // yields T from T& and T&&
+    std::remove_reference<T>::type  // yields T from T& and T&&
 
-std::add_lvalue_reference<T>::type   // yields T& from T
+        std::add_lvalue_reference<T>::type  // yields T& from T
 ```
 
 The comments merely summarize what these transformations do, so don’t take them too literally. Before using them on a project, you’d look up the precise specifications, I know.
@@ -123,14 +126,14 @@ My motivation here isn’t to give you a tutorial on type traits, anyway. Rather
 There’s a historical reason for that, but we’ll skip over it (it’s dull, I promise), because the Standardization Committee belatedly recognized that alias templates are the better way to go, and they included such templates in C++14 for all the C++11 type transformations. The aliases have a common form: for each C++11 transformation `std::transformation<T>::type`, there’s a corresponding C++14 alias template named `std::transformation_t`. Examples will clarify what I mean:
 
 ```cpp
-std::remove_const<T>::type           // C++11: const T → T
-std::remove_const_t<T>               // C++14 equivalent
+std::remove_const<T>::type  // C++11: const T → T
+    std::remove_const_t<T>  // C++14 equivalent
 
-std::remove_reference<T>::type       // C++11: T&/T&& → T
-std::remove_reference_t<T>           // C++14 equivalent
+            std::remove_reference<T>::type  // C++11: T&/T&& → T
+            std::remove_reference_t<T>      // C++14 equivalent
 
-std::add_lvalue_reference<T>::type   // C++11: T → T&
-std::add_lvalue_reference_t<T>       // C++14 equivalent
+                    std::add_lvalue_reference<T>::type  // C++11: T → T&
+                    std::add_lvalue_reference_t<T>      // C++14 equivalent
 ```
 
 The C++11 constructs remain valid in C++14, but I don’t know why you’d want to use them. Even if you don’t have access to C++14, writing the alias templates yourself is child’s play. Only C++11 language features are required, and even children can mimic a pattern, right? If you happen to have access to an electronic copy of the C++14 Standard, it’s easier still, because all that’s required is some copying and pasting. Here, I’ll get you started:
@@ -142,8 +145,7 @@ using remove_const_t = typename remove_const<T>::type;
 template <class T>
 using remove_reference_t = typename remove_reference<T>::type;
 template <class T>
-using add_lvalue_reference_t =
-  typename add_lvalue_reference<T>::type;
+using add_lvalue_reference_t = typename add_lvalue_reference<T>::type;
 ```
 
 See? Couldn’t be easier.

@@ -26,15 +26,15 @@ An effective way to get a compiler to show a type it has deduced is to use that 
 Suppose, for example, we’d like to see the types that were deduced for `x` and `y` in the previous example. We first declare a class template that we *don’t define*. Something like this does nicely:
 
 ```cpp
-template<typename T>       // declaration only for TD;
-class TD;                  // TD == "Type Displayer"
+template <typename T>  // declaration only for TD;
+class TD;              // TD == "Type Displayer"
 ```
 
 Attempts to instantiate this template will elicit an error message, because there’s no template definition to instantiate. To see the types for `x` and `y`, just try to instantiate TD with their types:
 
 ```cpp
-TD<decltype(x)> xType;     // elicit errors containing
-TD<decltype(y)> yType;     // x's and y's types
+TD<decltype(x)> xType;  // elicit errors containing
+TD<decltype(y)> yType;  // x's and y's types
 ```
 
 I use variable names of the form `variableNameType`, because they tend to yield error messages that help me find the information I’m looking for. For the code above, one of my compilers issues diagnostics reading, in part, as follows (I’ve highlighted the type information we’re after):
@@ -49,8 +49,8 @@ error: aggregate 'TD<const int *> yType' has incomplete type
 A different compiler provides the same information, but in a different form:
 
 ```cpp
-error: 'xType' uses undefined class 'TD<int>'
-error: 'yType' uses undefined class 'TD<const int *>'
+error : 'xType' uses undefined class 'TD<int>' error
+    : 'yType' uses   undefined class 'TD<const int *>'
 ```
 
 Formatting differences aside, all the compilers I’ve tested produce error messages with useful type information when this technique is employed.
@@ -60,8 +60,8 @@ Formatting differences aside, all the compilers I’ve tested produce error mess
 The `printf` approach to displaying type information (not that I’m recommending you use `printf`) can’t be employed until runtime, but it offers full control over the formatting of the output. The challenge is to create a textual representation of the type you care about that is suitable for display. “No sweat,” you’re thinking, “it’s `typeid` and `std::type_info::name` to the rescue.” In our continuing quest to see the types deduced for `x` and `y`, you may figure we can write this:
 
 ```cpp
-std::cout << typeid(x).name() << '\n';    // display types for
-std::cout << typeid(y).name() << '\n';    // x and y
+std::cout << typeid(x).name() << '\n';  // display types for
+std::cout << typeid(y).name() << '\n';  // x and y
 ```
 
 This approach relies on the fact that invoking `typeid` on an object such as `x` or `y` yields a `std::type_info` object, and `std::type_info` has a member function, `name`, that produces a C-style string (i.e., a `const` `char*`) representation of the name of the type.
@@ -71,15 +71,15 @@ Calls to `std::type_info::name` are not guaranteed to return anything sensible, 
 Because these results are correct for the types of `x` and `y`, you might be tempted to view the type-reporting problem as solved, but let’s not be hasty. Consider a more complex example:
 
 ```cpp
-template<typename T>                 // template function to
-void f(const T& param);              // be called
+template <typename T>    // template function to
+void f(const T& param);  // be called
 
-std::vector<Widget> createVec();     // factory function
+std::vector<Widget> createVec();  // factory function
 
-const auto vw = createVec();         // init vw w/factory return
+const auto vw = createVec();  // init vw w/factory return
 
 if (!vw.empty()) {
-  f(&vw[0]);                         // call f
+  f(&vw[0]);  // call f
   …
 }
 ```
@@ -89,22 +89,20 @@ This code, which involves a user-defined type (`Widget`), an STL container (`std
 Loosing `typeid` on the problem is straightforward. Just add some code to `f` to display the types you’d like to see:
 
 ```cpp
-template<typename T>
-void f(const T& param)
-{
+template <typename T>
+void f(const T& param) {
   using std::cout;
-  cout << "T =     " << typeid(T).name() << '\n';     // show T
+  cout << "T =     " << typeid(T).name() << '\n';  // show T
 
-  cout << "param = " << typeid(param).name() << '\n'; // show
-  …                                                   // param's
-}                                                     // type
+  cout << "param = " << typeid(param).name() << '\n';  // show
+  …                                                  // param's
+}  // type
 ```
 
 Executables produced by the GNU and Clang compilers produce this output:
 
 ```cpp
-T =     PK6Widget
-param = PK6Widget
+T = PK6Widget param = PK6Widget
 ```
 
 We already know that for these compilers, `PK` means “pointer to `const`,” so the only mystery is the number `6`. That’s simply the number of characters in the class name that follows (`Widget`). So these compilers tell us that both `T` and `param` are of type `const Widget*`.
@@ -112,8 +110,7 @@ We already know that for these compilers, `PK` means “pointer to `const`,” s
 Microsoft’s compiler concurs:
 
 ```cpp
-T =     class Widget const *
-param = class Widget const *
+T = class Widget const* param = class Widget const*
 ```
 
 Three independent compilers producing the same information suggests that the information is accurate. But look more closely. In the template `f`, `param`’s declared type is `const` `T&`. That being the case, doesn’t it seem odd that `T` and `param` have the same type? If `T` were `int`, for example, `param`’s type should be `const` `int&`—not the same type at all.
@@ -123,15 +120,15 @@ Sadly, the results of `std::type_info::name` are not reliable. In this case, for
 Equally sadly, the type information displayed by IDE editors is also not reliable—or at least not reliably useful. For this same example, one IDE editor I know reports `T`’s type as (I am not making this up):
 
 ```cpp
-const
-std::_Simple_types<std::_Wrap_alloc<std::_Vec_base_types<Widget,
-std::allocator<Widget> >::_Alloc>::value_type>::value_type *
+const std::_Simple_types<std::_Wrap_alloc<
+    std::_Vec_base_types<Widget, std::allocator<Widget> >::_Alloc>::
+                             value_type>::value_type*
 ```
 
 The same IDE editor shows `param`’s type as:
 
 ```cpp
-const std::_Simple_types<...>::value_type *const &
+const std::_Simple_types<...>::value_type* const&
 ```
 
 That’s less intimidating than the type for `T`, but the “`...`” in the middle is confusing until you realize that it’s the IDE editor’s way of saying “I’m omitting all that stuff that’s part of `T`’s type.” With any luck, your development environment does a better job on code like this.
@@ -143,20 +140,16 @@ Here’s how our function `f` can produce accurate type information using Boost.
 ```cpp
 #include <boost/type_index.hpp>
 
-template<typename T>
-void f(const T& param)
-{
+template <typename T>
+void f(const T& param) {
   using std::cout;
   using boost::typeindex::type_id_with_cvr;
 
   // show T
-  cout << "T =     "
-       << type_id_with_cvr<T>().pretty_name()
-       << '\n';
+  cout << "T =     " << type_id_with_cvr<T>().pretty_name() << '\n';
 
   // show param's type
-  cout << "param = "
-       << type_id_with_cvr<decltype(param)>().pretty_name()
+  cout << "param = " << type_id_with_cvr<decltype(param)>().pretty_name()
        << '\n';
   …
 }
@@ -167,12 +160,12 @@ The way this works is that the function template `boost::typeindex::type_id_with
 With this implementation for `f`, consider again the call that yields incorrect type information for `param` when `typeid` is used:
 
 ```cpp
-std::vector<Widget> createVec();     // factory function
+std::vector<Widget> createVec();  // factory function
 
-const auto vw = createVec();         // init vw w/factory return
+const auto vw = createVec();  // init vw w/factory return
 
 if (!vw.empty()) {
-  f(&vw[0]);                         // call f
+  f(&vw[0]);  // call f
   …
 }
 ```
@@ -180,15 +173,13 @@ if (!vw.empty()) {
 Under compilers from GNU and Clang, Boost.TypeIndex produces this (accurate) output:
 
 ```cpp
-T =     Widget const*
-param = Widget const* const&
+T = Widget const* param = Widget const* const&
 ```
 
 Results under Microsoft’s compiler are essentially the same:
 
 ```cpp
-T =     class Widget const *
-param = class Widget const * const &
+T = class Widget const* param = class Widget const* const&
 ```
 
 Such near-uniformity is nice, but it’s important to remember that IDE editors, compiler error messages, and libraries like Boost.TypeIndex are merely tools you can use to help you figure out what types your compilers are deducing. All can be helpful, but at the end of the day, there’s no substitute for understanding the type deduction information in Items 1–3.

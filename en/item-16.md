@@ -5,14 +5,13 @@ If we’re working in a mathematical domain, we might find it convenient to have
 ```cpp
 class Polynomial {
 public:
-  using RootsType =          // data structure holding values
-    std::vector<double>;     // where polynomial evals to zero
-  …                          // (see Item 9 for info on "using")
+  using RootsType =         // data structure holding values
+      std::vector<double>;  // where polynomial evals to zero
+  …                       // (see Item 9 for info on "using")
 
   RootsType roots() const;
 
   …
-
 };
 ```
 
@@ -23,12 +22,11 @@ class Polynomial {
 public:
   using RootsType = std::vector<double>;
 
-  RootsType roots() const
-  {
-    if (!rootsAreValid) {            // if cache not valid
+  RootsType roots() const {
+    if (!rootsAreValid) {  // if cache not valid
 
-      …                              // compute roots,
-                                     // store them in rootVals
+      …  // compute roots,
+           // store them in rootVals
       rootsAreValid = true;
     }
 
@@ -36,8 +34,8 @@ public:
   }
 
 private:
-  mutable bool rootsAreValid{ false };    // see Item 7 for info
-  mutable RootsType rootVals{};           // on initializers
+  mutable bool      rootsAreValid{false};  // see Item 7 for info
+  mutable RootsType rootVals{};            // on initializers
 };
 ```
 
@@ -50,9 +48,10 @@ Polynomial p;
 
 …
 
-/*-----  Thread 1  ----- */     /*-------  Thread 2  ------- */
+/*-----  Thread 1  ----- */ /*-------  Thread 2  ------- */
 
-auto rootsOfP = p.roots();      auto valsGivingZero = p.roots();
+auto rootsOfP       = p.roots();
+auto valsGivingZero = p.roots();
 ```
 
 This client code is perfectly reasonable. `roots` is a `const` member function, and that means it represents a read operation. Having multiple threads perform a read operation without synchronization is safe. At least it’s supposed to be. In this case, it’s not, because inside `roots`, one or both of these threads might try to modify the data members `rootsAreValid` and `rootVals`. That means that this code could have different threads reading and writing the same memory without synchronization, and that’s the definition of a data race. This code has undefined behavior.
@@ -66,24 +65,23 @@ class Polynomial {
 public:
   using RootsType = std::vector<double>;
 
-  RootsType roots() const
-  {
-    std::lock_guard<std::mutex> g(m);     // lock mutex
+  RootsType roots() const {
+    std::lock_guard<std::mutex> g(m);  // lock mutex
 
-    if (!rootsAreValid) {                 // if cache not valid
+    if (!rootsAreValid) {  // if cache not valid
 
-      …                                   // compute/store roots
+      …  // compute/store roots
 
       rootsAreValid = true;
     }
 
     return rootVals;
-  }                                       // unlock mutex
+  }  // unlock mutex
 
 private:
   mutable std::mutex m;
-  mutable bool rootsAreValid{ false };
-  mutable RootsType rootVals{};
+  mutable bool       rootsAreValid{false};
+  mutable RootsType  rootVals{};
 };
 ```
 
@@ -94,21 +92,21 @@ It’s worth noting that because `std::mutex` is a *move-only type* (i.e., a typ
 In some situations, a mutex is overkill. For example, if all you’re doing is counting how many times a member function is called, a `std::atomic` counter (i.e, one where other threads are guaranteed to see its operations occur indivisibly—see [Item 40](./item-40.md)) will often be a less expensive way to go. (Whether it actually is less expensive depends on the hardware you’re running on and the implementation of mutexes in your Standard Library.) Here’s how you can employ a `std::atomic` to count calls:
 
 ```cpp
-class Point {                                // 2D point
+class Point {  // 2D point
 public:
   …
 
-  double distanceFromOrigin() const noexcept     // see Item 14
-  {                                              // for noexcept
+  double distanceFromOrigin() const noexcept  // see Item 14
+  {                                           // for noexcept
 
-    ++callCount;                             // atomic increment
+    ++callCount;  // atomic increment
 
     return std::sqrt((x * x) + (y * y));
   }
 
 private:
-  mutable std::atomic<unsigned> callCount{ 0 };
-  double x, y;
+  mutable std::atomic<unsigned> callCount{0};
+  double                        x, y;
 };
 ```
 
@@ -121,21 +119,20 @@ class Widget {
 public:
   …
 
-  int magicValue() const
-  {
+  int magicValue() const {
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
-      cachedValue = val1 + val2;               // uh oh, part 1
-      cacheValid = true;                       // uh oh, part 2
+      auto val1   = expensiveComputation1();
+      auto val2   = expensiveComputation2();
+      cachedValue = val1 + val2;  // uh oh, part 1
+      cacheValid  = true;         // uh oh, part 2
       return cachedValue;
     }
   }
 
 private:
-  mutable std::atomic<bool> cacheValid{ false };
-  mutable std::atomic<int> cachedValue;
+  mutable std::atomic<bool> cacheValid{false};
+  mutable std::atomic<int>  cachedValue;
 };
 ```
 
@@ -152,19 +149,17 @@ class Widget {
 public:
   …
 
-  int magicValue() const
-  {
+  int magicValue() const {
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
-      cacheValid = true;                        // uh oh, part 1
-      return cachedValue = val1 + val2;         // uh oh, part 2
+      auto val1          = expensiveComputation1();
+      auto val2          = expensiveComputation2();
+      cacheValid         = true;         // uh oh, part 1
+      return cachedValue = val1 + val2;  // uh oh, part 2
     }
   }
 
   …
-
 };
 ```
 
@@ -181,25 +176,24 @@ class Widget {
 public:
   …
 
-  int magicValue() const
-  {
-    std::lock_guard<std::mutex> guard(m);   // lock m
+  int magicValue() const {
+    std::lock_guard<std::mutex> guard(m);  // lock m
 
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
+      auto val1   = expensiveComputation1();
+      auto val2   = expensiveComputation2();
       cachedValue = val1 + val2;
-      cacheValid = true;
+      cacheValid  = true;
       return cachedValue;
     }
-  }                                         // unlock m
+  }  // unlock m
   …
 
 private:
   mutable std::mutex m;
-  mutable int cachedValue;                  // no longer atomic
-  mutable bool cacheValid{ false };         // no longer atomic
+  mutable int        cachedValue;        // no longer atomic
+  mutable bool       cacheValid{false};  // no longer atomic
 };
 ```
 

@@ -5,17 +5,17 @@ Sometimes it’s useful for a task to tell a second, asynchronously running task
 An obvious approach is to use a condition variable (*condvar*). If we call the task that detects the condition the *detecting task* and the task reacting to the condition the *reacting task*, the strategy is simple: the reacting task waits on a condition variable, and the detecting thread notifies that condvar when the event occurs. Given
 
 ```cpp
-std::condition_variable cv;             // condvar for event
+std::condition_variable cv;  // condvar for event
 
-std::mutex m;                           // mutex for use with cv
+std::mutex m;  // mutex for use with cv
 ```
 
 the code in the detecting task is as simple as simple can be:
 
 ```cpp
-…                                       // detect event
+…  // detect event
 
-cv.notify_one();                        // tell reacting task
+cv.notify_one();  // tell reacting task
 ```
 
 If there were multiple reacting tasks to be notified, it would be appropriate to replace `notify_one` with `notify_all`, but for now, we’ll assume there’s only one reacting task.
@@ -23,23 +23,23 @@ If there were multiple reacting tasks to be notified, it would be appropriate to
 The code for the reacting task is a bit more complicated, because before calling `wait` on the condvar, it must lock a mutex through a `std::unique_lock` object. (Locking a mutex before waiting on a condition variable is typical for threading libraries. The need to lock the mutex through a `std::unique_lock` object is simply part of the C++11 API.) Here’s the conceptual approach:
 
 ```cpp
-…                                      // prepare to react
+…  // prepare to react
 
-{                                      // open critical section
+{  // open critical section
 
   std::unique_lock<std::mutex> lk(m);  // lock mutex
 
-  cv.wait(lk);                         // wait for notify;
-                                       // this isn't correct!
+  cv.wait(lk);  // wait for notify;
+                // this isn't correct!
 
-  …                                    // react to event
-                                       // (m is locked)
+  …  // react to event
+       // (m is locked)
 
-}                                      // close crit. section;
-                                       // unlock m via lk's dtor
+}  // close crit. section;
+// unlock m via lk's dtor
 
-…                                      // continue reacting
-                                       // (m now unlocked)
+…  // continue reacting
+     // (m now unlocked)
 ```
 
 The first issue with this approach is what’s sometimes termed a *code smell*: even if the code works, something doesn’t seem quite right. In this case, the odor emanates from the need to use a mutex. Mutexes are used to control access to shared data, but it’s entirely possible that the detecting and reacting tasks have no need for such mediation. For example, the detecting task might be responsible for initializing a global data structure, then turning it over to the reacting task for use. If the detecting task never accesses the data structure after initializing it, and if the reacting task never accesses it before the detecting task indicates that it’s ready, the two tasks will stay out of each other’s way through program logic. There will be no need for a mutex. The fact that the condvar approach requires one leaves behind the unsettling aroma of suspect design.
@@ -62,21 +62,21 @@ There are many situations where having tasks communicate using a condvar is a go
 For many developers, the next trick in their bag is a shared boolean flag. The flag is initially `false`. When the detecting thread recognizes the event it’s looking for, it sets the flag:
 
 ```cpp
-std::atomic<bool> flag(false);      // shared flag; see
-                                    // Item 40 for std::atomic
+std::atomic<bool> flag(false);  // shared flag; see
+                                // Item 40 for std::atomic
 
-…                                   // detect event
-flag = true;                        // tell reacting task
+…           // detect event
+flag = true;  // tell reacting task
 ```
 
 For its part, the reacting thread simply polls the flag. When it sees that the flag is set, it knows that the event it’s been waiting for has occurred:
 
 ```cpp
-…                                   // prepare to react
+…  // prepare to react
 
-while (!flag);                      // wait for event
+while (!flag);  // wait for event
 
-…                                   // react to event
+…  // react to event
 ```
 
 This approach suffers from none of the drawbacks of the condvar-based design. There’s no need for a mutex, no problem if the detecting task sets the flag before the reacting task starts polling, and nothing akin to a spurious wakeup. Good, good, good.
@@ -86,41 +86,41 @@ Less good is the cost of polling in the reacting task. During the time the task 
 It’s common to combine the condvar and flag-based designs. A flag indicates whether the event of interest has occurred, but access to the flag is synchronized by a mutex. Because the mutex prevents concurrent access to the flag, there is, as [Item 40](./item-40.md) explains, no need for the flag to be `std::atomic`; a simple `bool` will do. The detecting task would then look like this:
 
 ```cpp
-std::condition_variable cv;           // as before
-std::mutex m;
+std::condition_variable cv;  // as before
+std::mutex              m;
 
-bool flag(false);                     // not std::atomic
+bool flag(false);  // not std::atomic
 
-…                                     // detect event
+…  // detect event
 
 {
-  std::lock_guard<std::mutex> g(m);   // lock m via g's ctor
+  std::lock_guard<std::mutex> g(m);  // lock m via g's ctor
 
-  flag = true;                        // tell reacting task
-                                      // (part 1)
+  flag = true;  // tell reacting task
+                // (part 1)
 
-}                                     // unlock m via g's dtor
-cv.notify_one();                      // tell reacting task
-                                      // (part 2)
+}  // unlock m via g's dtor
+cv.notify_one();  // tell reacting task
+                  // (part 2)
 ```
 
 And here’s the reacting task:
 
 ```cpp
-…                                      // prepare to react
+…  // prepare to react
 
 {                                      // as before
   std::unique_lock<std::mutex> lk(m);  // as before
 
-  cv.wait(lk, [] { return flag; });    // use lambda to avoid
-                                       // spurious wakeups
+  cv.wait(lk, [] { return flag; });  // use lambda to avoid
+                                     // spurious wakeups
 
-  …                                    // react to event
-                                       // (m is locked)
+  …  // react to event
+       // (m is locked)
 }
 
-…                                      // continue reacting
-                                       // (m now unlocked)
+…  // continue reacting
+     // (m now unlocked)
 ```
 
 This approach avoids the problems we’ve discussed. It works regardless of whether the reacting task `wait`s before the detecting task notifies, it works in the presence of spurious wakeups, and it doesn’t require polling. Yet an odor remains, because the detecting task communicates with the reacting task in a very curious fashion. Notifying the condition variable tells the reacting task that the event it’s been waiting for has probably occurred, but the reacting task must check the flag to be sure. Setting the flag tells the reacting task that the event has definitely occurred, but the detecting task still has to notify the condition variable so that the reacting task will awaken and check the flag. The approach works, but it doesn’t seem terribly clean.
@@ -134,27 +134,27 @@ Now, both `std::promise` and futures (i.e., `std::future` and `std::shared_futur
 So given
 
 ```cpp
-std::promise<void> p;               // promise for
-                                    // communications channel
+std::promise<void> p;  // promise for
+                       // communications channel
 ```
 
 the detecting task’s code is trivial,
 
 ```cpp
-…                                   // detect event
+…  // detect event
 
-p.set_value();                      // tell reacting task
+p.set_value();  // tell reacting task
 ```
 
 and the reacting task’s code is equally simple:
 
 ```cpp
-…                                   // prepare to react
+…  // prepare to react
 
-p.get_future().wait();              // wait on future
-                                    // corresponding to p
+p.get_future().wait();  // wait on future
+                        // corresponding to p
 
-…                                   // react to event
+…  // react to event
 ```
 
 Like the approach using a flag, this design requires no mutex, works regardless of whether the detecting task sets its `std::promise` before the reacting task `wait`s, and is immune to spurious wakeups. (Only condition variables are susceptible to that problem.) Like the condvar-based approach, the reacting task is truly blocked after making the `wait` call, so it consumes no system resources while waiting. Perfect, right?
@@ -170,47 +170,44 @@ Assuming you want to suspend a thread only once (after creation, but before it�
 ```cpp
 std::promise<void> p;
 
-void react();                        // func for reacting task
+void react();  // func for reacting task
 
-void detect()                        // func for detecting task
+void detect()  // func for detecting task
 {
-  std::thread t([]                   // create thread
+  std::thread t([]  // create thread
                 {
-                  p.get_future().wait();     // suspend t until
-                  react();                   // future is set
+                  p.get_future().wait();  // suspend t until
+                  react();                // future is set
                 });
-  …                                  // here, t is suspended
-                                     // prior to call to react
+  …  // here, t is suspended
+       // prior to call to react
 
-  p.set_value();                     // unsuspend t (and thus
-                                     // call react)
-  …                                  // do additional work
+  p.set_value();  // unsuspend t (and thus
+                  // call react)
+  …             // do additional work
 
-  t.join();                          // make t unjoinable
-}                                    // (see Item 37)
+  t.join();  // make t unjoinable
+}  // (see Item 37)
 ```
 
 Because it’s important that `t` become unjoinable on all paths out of `detect`, use of an RAII class like [Item 37](./item-37.md)’s `ThreadRAII` seems like it would be advisable. Code like this comes to mind:
 
 ```cpp
-void detect()
-{
-  ThreadRAII tr(                          // use RAII object
-    std::thread([]
-                {
-                  p.get_future().wait();
-                  react();
-                }),
-    ThreadRAII::DtorAction::join          // risky! (see below)
+void detect() {
+  ThreadRAII tr(  // use RAII object
+      std::thread([] {
+        p.get_future().wait();
+        react();
+      }),
+      ThreadRAII::DtorAction::join  // risky! (see below)
   );
 
-  …                                       // thread inside tr
-                                          // is suspended here
+  …  // thread inside tr
+       // is suspended here
 
-  p.set_value();                          // unsuspend thread
-                                          // inside tr
+  p.set_value();  // unsuspend thread
+                  // inside tr
   …
-
 }
 ```
 
@@ -219,33 +216,35 @@ This looks safer than it is. The problem is that if in the first “`…`” reg
 There are ways to address this problem, but I’ll leave them in the form of the hallowed exercise for the reader.[5] Here, I’d like to show how the original code (i.e., not using `ThreadRAII`) can be extended to suspend and then unsuspend not just one reacting task, but many. It’s a simple generalization, because the key is to use `std::shared_future`s instead of a `std::future` in the `react` code. Once you know that the `std::future`’s `share` member function transfers ownership of its shared state to the `std::shared_future` object produced by `share`, the code nearly writes itself. The only subtlety is that each reacting thread needs its own copy of the `std::shared_future` that refers to the shared state, so the `std::shared_future` obtained from `share` is captured by value by the lambdas running on the reacting threads:
 
 ```cpp
-std::promise<void> p;                // as before
+std::promise<void> p;  // as before
 
-void detect()                        // now for multiple
-{                                    // reacting tasks
+void detect()  // now for multiple
+{              // reacting tasks
 
   auto sf = p.get_future().share();  // sf's type is
                                      // std::shared_future<void>
 
-  std::vector<std::thread> vt;              // container for
-                                            // reacting threads
+  std::vector<std::thread> vt;  // container for
+                                // reacting threads
 
   for (int i = 0; i < threadsToRun; ++i) {
-    vt.emplace_back([sf]{ sf.wait();        // wait on local
-                          react(); });      // copy of sf; see
-  }                                         // Item 42 for info
-                                            // on emplace_back
+    vt.emplace_back([sf] {
+      sf.wait();  // wait on local
+      react();
+    });  // copy of sf; see
+  }  // Item 42 for info
+  // on emplace_back
 
-  …                                  // detect hangs if
-                                     // this "…" code throws!
+  …  // detect hangs if
+       // this "…" code throws!
 
-  p.set_value();                     // unsuspend all threads
+  p.set_value();  // unsuspend all threads
 
   …
 
-  for (auto& t : vt) {               // make all threads
-    t.join();                        // unjoinable; see Item 2
-  }                                  // for info on "auto&"
+  for (auto& t : vt) {  // make all threads
+    t.join();           // unjoinable; see Item 2
+  }  // for info on "auto&"
 }
 ```
 

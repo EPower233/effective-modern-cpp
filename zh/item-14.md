@@ -9,7 +9,7 @@
 但是对不会发射异常的函数应用 `noexcept` 声明还有一个动机，那就是它可以让编译器生成更好的目标代码。为了理解这背后的理由，只需考察一下 C++98 和 C++11 在表达函数不会发射异常时的差异。考虑一个函数 f，欲向调用方保证它们不会接收到异常。两种表达方式如下：
 
 ```cpp
-int f(int x) throw(); // f 不会发射异常：C++98 风格
+int f(int x) throw();   // f 不会发射异常：C++98 风格
 int f(int x) noexcept;  // f不会发射异常：C++11风格
 ```
 
@@ -20,9 +20,9 @@ int f(int x) noexcept;  // f不会发射异常：C++11风格
 ```cpp
 RetType function(params) noexcept;  // 最优化
 
-RetType function(params) throw();   // 优化不够
+RetType function(params) throw();  // 优化不够
 
-RetType function(params);           // 优化不够
+RetType function(params);  // 优化不够
 ```
 
 仅仅这个就已经构成充分理由，让你给任何已知不会产生异常的函数加上 `noexcept` 声明了。
@@ -34,7 +34,7 @@ std::vector<Widget> vw;
 
 …
 
-Widget w;         // 使用w
+Widget w;  // 使用w
 
 …
 
@@ -57,13 +57,12 @@ vw.push_back(w);  // 将w加人vw
 
 ```cpp
 template <class T, size_t N>
-void swap(T (&a)[N],
-          T (&b)[N]) noexcept(noexcept(swap(*a, *b)));  // 解释见下
+void swap(T (&a)[N], T (&b)[N]) noexcept(noexcept(swap(*a, *b)));  // 解释见下
 
 template <class T1, class T2>
 struct pair {
-  void swap(pair& p) noexcept(noexcept(swap(first, p.first)) &&
-                              noexcept(swap(second, p.second)));
+  void swap(pair& p) noexcept(noexcept(swap(first, p.first))
+                              && noexcept(swap(second, p.second)));
   …
 };
 ```
@@ -105,10 +104,9 @@ void f(const std::string& s) noexcept;  // 前置条件：s.length(）<= 32
 ```cpp
 void setup();  // 函数在别处定义
 void cleanup();
-void doWork() noexcept
-{
-  setup();    // 建立要做的工作
-              // 完成要做的工作
+void doWork() noexcept {
+  setup();  // 建立要做的工作
+            // 完成要做的工作
 
   …
 

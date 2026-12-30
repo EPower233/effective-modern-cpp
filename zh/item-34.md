@@ -10,11 +10,13 @@
 
 ```cpp
 // 表示时刻的型别typedef（语法参见条款9）
-using Time = std::chrono::steady_clock::time_point;    // 关于“enumclass”，参见条款10
+using Time
+    = std::chrono::steady_clock::time_point;  // 关于“enumclass”，参见条款10
 
-enum class Sound { Beep, Siren, Whistle };             // 表示时长的型别typedef
+enum class Sound { Beep, Siren, Whistle };  // 表示时长的型别typedef
 
-using Duration = std::chrono::steady_clock::duration;  // 在时刻t，发出声音s，持续时长d
+using Duration
+    = std::chrono::steady_clock::duration;  // 在时刻t，发出声音s，持续时长d
 
 void setAlarm(Time t, Sound s, Duration d);
 ```
@@ -25,14 +27,13 @@ void setAlarm(Time t, Sound s, Duration d);
 // setSoundL（“L”表示“lambda”）是个函数对象，
 // 它接受指定一个声音，
 // 该声音将在设定后1小时发出，并持续30秒
-auto setSoundL =
-  [](Sound s)  // 使std：：chrono组件不加限定饰词即可用
-  {
-    using namespace std::chrono;
-    setAlarm(steady_clock::now() + hours(1),  // 警报发出时刻为1小时后
-             s,
-             seconds(30));                    // 持续30秒
-  };
+auto setSoundL = [](Sound s)  // 使std：：chrono组件不加限定饰词即可用
+{
+  using namespace std::chrono;
+  setAlarm(steady_clock::now() + hours(1),  // 警报发出时刻为1小时后
+           s,
+           seconds(30));  // 持续30秒
+};
 ```
 
 我将 `lambda` 式里对 `setAlarm` 的调用突显了出来，这是个观感无奇的函数调用，就算没有什么 `lambda` 经验的读者都能看得出来，传递给 `lambda` 的形参会作为实参传递给 `setAlarm`.
@@ -40,30 +41,28 @@ auto setSoundL =
 我们可以利用 C++14 所提供的秒（s）、毫秒（ms）时和小时（h）等标准后缀来简化上述代码，这一点建立在 C++11 中用户定义字面量这项能力的支持之上。这些后缀在 `std::literals` 名字空间里实现，所以上面的代码可以重写如下：
 
 ```cpp
-auto setSoundL =
-  [](Sound s)
-  {
-    using namespace std::chrono;
-    using namespace std::literals;      // 汇入C++14实现的后缀
+auto setSoundL = [](Sound s) {
+  using namespace std::chrono;
+  using namespace std::literals;  // 汇入C++14实现的后缀
 
-    setAlarm(steady_clock::now() + 1h,  // C++14,
-             s,                         // 但和.上-段代码
-             30s);                      // 意义相同
-  };
+  setAlarm(steady_clock::now() + 1h,  // C++14,
+           s,                         // 但和.上-段代码
+           30s);                      // 意义相同
+};
 ```
 
 下面的代码就是我们撰写对应的 `std::bind` 调用语句的首次尝试。这段代码里面包含一个错误，我们过会儿来修复它，修正后的代码会复杂很多。但是，即使是这个简化的版本可以让我们看到一些重要议题：
 
 ```cpp
-using namespace std::chrono;        // 同前
+using namespace std::chrono;  // 同前
 using namespace std::literals;
 
 using namespace std::placeholders;  // 本句是因为需要使用“1”
-auto setSoundB =                       // “B”表示“bind"
-  std::bind(setAlarm,
-            steady_clock::now() + 1h,  // 错误！详见下文
-            _1,
-            30s);
+auto setSoundB =                    // “B”表示“bind"
+    std::bind(setAlarm,
+              steady_clock::now() + 1h,  // 错误！详见下文
+              _1,
+              30s);
 ```
 
 我也想和在 `lambda` 式里一样地把 `setAlarm` 的调用在这里突显出来，可惜这里没有调用可供我标出突显。在读这段代码时，只需了解，在调用 `setSoundB` 时，会使用在调用 `std::bind` 时指定的时刻和时长来唤起 `setAlarm`。固然对于初学者而言，占位符“`_1`"简直好比天书，但即使是行家也需要脑补出从占位符中数字到它在 `std::bind` 形参列表位置的映射关系，才能理解在调用 `setSoundB` 时传入的第一个实参，会作为第二个实参传递给 `setAlarm`。该实参的型别在 `std::bind` 的调用过程中未加识别，所以你还需要去咨询 `setAlarm` 的声明方能决定应该传递何种型别的实参给到 `setSoundB`。
@@ -73,11 +72,10 @@ auto setSoundB =                       // “B”表示“bind"
 欲解决这个问题，就要求知会 `std::bind` 以延迟表达式的评估求值到调用 `setAlarm` 的时刻，而实现这一点的途径，就是在原来的 `std::bind` 里嵌套第二层 `std::bind` 的调用：
 
 ```cpp
-auto setSoundB =
-  std::bind(setAlarm,
-            std::bind(std::plus<>(), steady_clock::now(), 1h),
-            _1,
-            30s);
+auto setSoundB = std::bind(setAlarm,
+                           std::bind(std::plus<>(), steady_clock::now(), 1h),
+                           _1,
+                           30s);
 ```
 
 如果你是从 C++98 的年代开始了解 `std::plus` 模板的，你有可能会感到一丝惊，因为代码中出现了在一对尖括号之间没有指定型别的写法，即，代码中有一处“`std::plus`&lt;&gt;”，而非“`std::plus`&lt;type&gt;”。在 C++14 中，标准运算符模板的模板型别实参大多数情况下可以省略不写，所以此处也就没有必要提供了。而 C++11 中则没有这样的特性，所以在 C++11 中，欲使用 `std::bind` 撰写与 `lambda` 式等价的代码，就只能像下面这样：
@@ -86,13 +84,12 @@ auto setSoundB =
 using namespace std::chrono;  // 同前
 using namespace std::placeholders;
 
-auto setSoundB =
-  std::bind(setAlarm,
-            std::bind(std::plus<steady_clock::time_point>(),
-                      steady_clock::now(),
-                      hours(1)),
-            _1,
-            seconds(30));
+auto setSoundB = std::bind(setAlarm,
+                           std::bind(std::plus<steady_clock::time_point>(),
+                                     steady_clock::now(),
+                                     hours(1)),
+                           _1,
+                           seconds(30));
 ```
 
 如果到了这个份上，你还是看不出 `lambda` 式的实现版本更有吸引力的话，那你真的要去检查视力了。
@@ -108,27 +105,24 @@ void setAlarm(Time t, Sound s, Duration d, Volume v);
 之前那个 `lambda` 式会一如既往地运作如仪，因为重载决议会选择那个三形参版本的 `setAlarm`:
 
 ```cpp
-auto setSoundL =                        // 同前
-  [](Sound s)
-  {
-    using namespace std::chrono;
+auto setSoundL =  // 同前
+    [](Sound s) {
+      using namespace std::chrono;
 
-    setAlarm(steady_clock::now() + 1h,  // 没问题，调用的是
-             s,                         // 三形参版本的
-             30s);                      // setAlarm
-  };
+      setAlarm(steady_clock::now() + 1h,  // 没问题，调用的是
+               s,                         // 三形参版本的
+               30s);                      // setAlarm
+    };
 ```
 
 不过，对 `std::bind` 的调用，现在可就无法通过编译了：
 
 ```cpp
-auto setSoundB =                               // 错误！应该选择哪个
-  std::bind(setAlarm,                          // setAlarm 呢？
-            std::bind(std::plus<>(),
-                      steady_clock::now(),
-                      1h),
-            _1,
-            30s);
+auto setSoundB =         // 错误！应该选择哪个
+    std::bind(setAlarm,  // setAlarm 呢？
+              std::bind(std::plus<>(), steady_clock::now(), 1h),
+              _1,
+              30s);
 ```
 
 问题在于，编译器无法确定应该将哪个 `setAlarm` 版本传递给 `std::bind`。它拿到的所有信息就只有一个函数名，而仅函数名本身是多义的。
@@ -136,15 +130,13 @@ auto setSoundB =                               // 错误！应该选择哪个
 为使得 `std::bind` 的调用能够通过编译，`setAlarm` 必须强制转型到适当的函数指针型别：
 
 ```cpp
-using SetAlarm3ParamType = void(*)(Time t, Sound s, Duration d);
+using SetAlarm3ParamType = void (*)(Time t, Sound s, Duration d);
 
-auto setSoundB =                                        // 总算
-  std::bind(static_cast<SetAlarm3ParamType>(setAlarm),  // OK了
-            std::bind(std::plus<>(),
-                      steady_clock::now(),
-                      1h),
-            _1,
-            30s);
+auto setSoundB =                                          // 总算
+    std::bind(static_cast<SetAlarm3ParamType>(setAlarm),  // OK了
+              std::bind(std::plus<>(), steady_clock::now(), 1h),
+              _1,
+              30s);
 ```
 
 但这么做，又带出来了 `lambda` 式和 `std::bind` 的另一个不同之处。在 `setSoundL` 的函数调用运算符中（即，`lambda` 式所对应的闭包类的函数调用运算符中）调用 `setAlarm` 采用的是常规的函数唤起方式，这么一来，编译器就可以用惯常的手法将其内联：
@@ -164,10 +156,8 @@ setSoundB(Sound::Siren);  // 在这里，setAlarm的函数体被内联的可能�
 在 `setAlarm` 一例中，仅仅涉及了一个函数的调用而已。只要你想做的事情比这更复杂，使用 `lambda` 式的好处更会急剧扩大。例如，考虑下面这个 C++14 中的 `lambda` 式，它返回的是其实参是否在极小值（`lowVal`）和极大值（`highVal`）之间，而 `lowVal` 和 `highVal` 都是局部变量：
 
 ```cpp
-auto betweenL =
-  [lowVal, highVal]
-  (const auto& val)                                     // C++14
-  { return lowVal <= val && val <= highVal; };
+auto betweenL = [lowVal, highVal](const auto& val)  // C++14
+{ return lowVal <= val && val <= highVal; };
 ```
 
 `std::bind` 也可以表达同样的意义，不过，要让它正常运作，必须用很晦涩的方式来构造代码：
@@ -175,17 +165,16 @@ auto betweenL =
 ```cpp
 using namespace std::placeholders;  // 同前
 
-auto betweenB =
-  std::bind(std::logical_and<>(),   // C++14
-              std::bind(std::less_equal<>(), lowVal, _1),
-              std::bind(std::less_equal<>(), _1, highVal));
+auto betweenB = std::bind(std::logical_and<>(),  // C++14
+                          std::bind(std::less_equal<>(), lowVal, _1),
+                          std::bind(std::less_equal<>(), _1, highVal));
 ```
 
 如果是 C++11，还必须要指定待比较之物的型别，所以 `std::bind` 的调用会长成这样：
 
 ```cpp
 auto betweenB =  // C++11版本
-  std::bind(std::logical_and<bool>(),
+    std::bind(std::logical_and<bool>(),
               std::bind(std::less_equal<int>(), lowVal, _1),
               std::bind(std::less_equal<int>(), _1, highVal));
 ```
@@ -194,9 +183,7 @@ auto betweenB =  // C++11版本
 
 ```cpp
 auto betweenL =  // C++11版本
-  [lowVal, highVal]
-  (int val)
-  { return lowVal <= val && val <= highVal; };
+    [lowVal, highVal](int val) { return lowVal <= val && val <= highVal; };
 ```
 
 不管是用 C++11 还是 C++14，我希望大家都能认同，`lambda` 式的版本不仅更加短小，还更易于理解和维护。
@@ -206,8 +193,8 @@ auto betweenL =  // C++11版本
 ```cpp
 enum class CompLevel { Low, Normal, High };  // 压缩等级
 
-Widget compress(const Widget& w,             // 制作w的
-                CompLevel lev);              // 压缩副本
+Widget compress(const Widget& w,     // 制作w的
+                CompLevel     lev);  // 压缩副本
 ```
 
 然后我们想要创建一个函数对象，这样就可以指定特定的 widget 型别对象 w 的压缩级别了。运用 `std::bind`，可以创建出这么一个对象：
@@ -225,9 +212,9 @@ auto compressRateB = std::bind(compress, w, _1);
 答案揭晓，w 是按值存储的。注 1 可是，了解答案的唯一途径，就是牢记 `std::bind` 的工作原理。在 `std::bind` 调用中，答案是无迹可循的。对比之下，采用 `lambda` 式的途径，w 无论是按值或按引用捕获，在代码中都是显明的：
 
 ```cpp
-auto compressRateL =  // w是按值捕获
-  [w](CompLevel lev)  // lev是按值传递
-  { return compress(w, lev); };
+auto compressRateL =    // w是按值捕获
+    [w](CompLevel lev)  // lev是按值传递
+{ return compress(w, lev); };
 ```
 
 同样显明的还有形参的传递方式。在这里，形参 lev 清清楚楚地是按值传递的。因此：
@@ -261,9 +248,9 @@ auto compressRateB = std::bind(compress, std::ref(w), _1);
 ```cpp
 class PolyWidget {
 public:
-    template<typename T>
-    void operator()(const T& param);
-    …
+  template <typename T>
+  void operator()(const T& param);
+  …
 };
 ```
 
@@ -278,9 +265,9 @@ auto boundPW = std::bind(pw, _1);
 这么一来，`boundPW` 就可以通过任意型别的实参加以调用：
 
 ```cpp
-boundPW(1930);       // 传递int给PolyWidget::operator()
+boundPW(1930);  // 传递int给PolyWidget::operator()
 
-boundPW(nullptr);    // 传递 nullptr 给 Polywidget::operator()
+boundPW(nullptr);  // 传递 nullptr 给 Polywidget::operator()
 
 boundPW("Rosebud");  // 传递字符串字面量给Polywidget::operator()
 ```
@@ -288,8 +275,8 @@ boundPW("Rosebud");  // 传递字符串字面量给Polywidget::operator()
 在 C++11 中的 `lambda` 式，是无法达成上面的效果的。但是在 C++14 中，使用带有 `auto` 型别形参的 `lambda` 式就可以轻而易举地达成同样的效果：
 
 ```cpp
-auto boundPW = [pw](const auto& param)         // C++14
-               { pw(param); };
+auto boundPW = [pw](const auto& param)  // C++14
+{ pw(param); };
 ```
 
 这些都是边缘用例，而即使这些边缘用例也会转瞬即逝，因为支持 C++14 的 lambda 式的编译器已经日渐普及。

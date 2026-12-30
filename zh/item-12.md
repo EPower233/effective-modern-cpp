@@ -7,24 +7,24 @@ C++ 中的面向对象编程世界是围绕着类、继承和虚函数的基础�
 ```cpp
 class Base {
 public:
-  virtual void doWork();        // 基类中的虚函数
+  virtual void doWork();  // 基类中的虚函数
   …
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  virtual void doWork();        // 改写了Base：:dowork
-                                // （“virtual”在这里可写可不写）
+  virtual void doWork();  // 改写了Base：:dowork
+                          // （“virtual”在这里可写可不写）
   …
 };
 
-std::unique_ptr<Base> upb =     // 创建基类指针，指涉到派生类对象
-  std::make_unique<Derived>();  // std::make_unique的相关信息
-                                // 请参见条款21
+std::unique_ptr<Base> upb =       // 创建基类指针，指涉到派生类对象
+    std::make_unique<Derived>();  // std::make_unique的相关信息
+                                  // 请参见条款21
 …
 
-upb->doWork();                  // 通过基类指针调用doWork；
-                                // 结果匙派生类函数被调用
+upb->doWork();  // 通过基类指针调用doWork；
+                // 结果匙派生类函数被调用
 ```
 
 而如果要这个改写动作真的发生，有一系列要求必须满足：
@@ -49,21 +49,21 @@ upb->doWork();                  // 通过基类指针调用doWork；
 class Widget {
 public:
   …
-  void doWork() &;      // 这个版本的doWork仅在*this是左值时调用
+  void doWork() &;  // 这个版本的doWork仅在*this是左值时调用
 
-  void doWork() &&;     // 这个版本的doWork仅在*this是右值时调用
+  void doWork() &&;  // 这个版本的doWork仅在*this是右值时调用
 };
 
 …
 
-Widget makeWidget();    // 工厂函数（返回右值）
+Widget makeWidget();  // 工厂函数（返回右值）
 
-Widget w;               // 普通对象（左值）
+Widget w;  // 普通对象（左值）
 
 …
 
-w.doWork();             // 以左值调用Widget：:dowork
-                        // (即 Widget::dowork &)
+w.doWork();  // 以左值调用Widget：:dowork
+             // (即 Widget::dowork &)
 
 makeWidget().doWork();  // 以右值调用Widget：:doWork
                         // (目] Widget::dowork &&)
@@ -79,15 +79,15 @@ public:
   virtual void mf1() const;
   virtual void mf2(int x);
   virtual void mf3() &;
-  void mf4() const;
+  void         mf4() const;
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
   virtual void mf2(unsigned int x);
   virtual void mf3() &&;
-  void mf4() const;
+  void         mf4() const;
 };
 ```
 
@@ -106,7 +106,7 @@ public:
 由于对于声明派生类中的改写，保证正确性很重要，而出错又很容易，C++11 提供了一种方法来显式地标明派生类中的函数是为了改写基类版本：为其加上 `override` 声明。如果把这一点应用于上例，就得到了下面这样的派生类：
 
 ```cpp
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1() override;
   virtual void mf2(unsigned int x) override;
@@ -128,12 +128,12 @@ public:
   virtual void mf4() const;
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1() const override;
   virtual void mf2(int x) override;
   virtual void mf3() & override;
-  void mf4() const override;  // 加个“virtual”没同题，但也没必要
+  void         mf4() const override;  // 加个“virtual”没同题，但也没必要
 };
 ```
 
@@ -144,7 +144,7 @@ public:
 C++ 一向就有关键字，而 C++11 又加了两个语境关键字（contextual keyword）:`override` 和 `final`。注 2 它们的特色是，语言保留这两个关键字，但仅在特定语境下保留。对于 `override` 的情况而言，它仅于出现在成员函数声明的末尾时才有保留意义。这就意味着，如果你有一些遗留代码，其中已经用过 `override` 这个名字的话，你不必为了升级到 C++11 而改名：
 
 ```cpp
-class Warning {     // C++98中可能的遗留代码
+class Warning {  // C++98中可能的遗留代码
 public:
   …
   void override();  // 在（++98和（++11都合法（意义也相同）
@@ -219,11 +219,15 @@ public:
   using DataType = std::vector<double>;
   ...
 
-  DataType& data() &           // 对于左值 Widgets 型别，返回左值
-  { return values; }
+  DataType& data() &  // 对于左值 Widgets 型别，返回左值
+  {
+    return values;
+  }
 
-  DataType data() &&           // 对于右值 Widgets 型别，返回右值
-  { return std::move(values); }
+  DataType data() &&  // 对于右值 Widgets 型别，返回右值
+  {
+    return std::move(values);
+  }
   ...
 
 private:
@@ -234,8 +238,8 @@ private:
 请注意 `data` 的不同重载版本返回型别的不同。左值引用型别的重载版本，返回的是左值引用（即一个左值）；而右值引用型别的重载版本，则返回的是一个临时对象（即一个右值）。这就意味着，客户代码的行为现在符合我们的预期了：
 
 ```cpp
-auto vals1 = w.data();             // 调用Widget::data的左值重载版本
-                                   // vals1采用复制构造完成初始化
+auto vals1 = w.data();  // 调用Widget::data的左值重载版本
+                        // vals1采用复制构造完成初始化
 
 auto vals2 = makeWidget().data();  // 调用Widget：:data的右值重载版本
                                    // vals2采用移动构造完成初始化

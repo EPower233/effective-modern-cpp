@@ -15,7 +15,7 @@ public:
   …
 
 private:
-  basic_ios(const basic_ios& );            // not defined
+  basic_ios(const basic_ios&);             // not defined
   basic_ios& operator=(const basic_ios&);  // not defined
 };
 ```
@@ -29,7 +29,7 @@ template <class charT, class traits = char_traits<charT> >
 class basic_ios : public ios_base {
 public:
   …
-  basic_ios(const basic_ios& ) = delete;
+  basic_ios(const basic_ios&)            = delete;
   basic_ios& operator=(const basic_ios&) = delete;
   …
 };
@@ -48,12 +48,13 @@ bool isLucky(int number);
 C++’s C heritage means that pretty much any type that can be viewed as vaguely numerical will implicitly convert to `int`, but some calls that would compile might not make sense:
 
 ```cpp
-if (isLucky('a')) …            // is 'a' a lucky number?
+if (isLucky('a'))
+…  // is 'a' a lucky number?
 
-if (isLucky(true)) …           // is "true"?
+    if (isLucky(true)) …  // is "true"?
 
-if (isLucky(3.5)) …            // should we truncate to 3
-                               // before checking for luckiness?
+    if (isLucky(3.5)) …  // should we truncate to 3
+                         // before checking for luckiness?
 ```
 
 If lucky numbers must really be integers, we’d like to prevent calls such as these from compiling.
@@ -61,14 +62,14 @@ If lucky numbers must really be integers, we’d like to prevent calls such as t
 One way to accomplish that is to create deleted overloads for the types we want to filter out:
 
 ```cpp
-bool isLucky(int number);            // original function
+bool isLucky(int number);  // original function
 
-bool isLucky(char) = delete;         // reject chars
+bool isLucky(char) = delete;  // reject chars
 
-bool isLucky(bool) = delete;         // reject bools
+bool isLucky(bool) = delete;  // reject bools
 
-bool isLucky(double) = delete;       // reject doubles and
-                                     // floats
+bool isLucky(double) = delete;  // reject doubles and
+                                // floats
 ```
 
 (The comment on the `double` overload that says that both `double`s and `float`s will be rejected may surprise you, but your surprise will dissipate once you recall that, given a choice between converting a `float` to an `int` or to a `double`, C++ prefers the conversion to `double`. Calling `isLucky` with a `float` will therefore call the `double` overload, not the `int` one. Well, it’ll try to. The fact that that overload is deleted will prevent the call from compiling.)
@@ -76,16 +77,17 @@ bool isLucky(double) = delete;       // reject doubles and
 Although deleted functions can’t be used, they are part of your program. As such, they are taken into account during overload resolution. That’s why, with the deleted function declarations above, the undesirable calls to `isLucky` will be rejected:
 
 ```cpp
-if (isLucky('a')) …           // error! call to deleted function
-if (isLucky(true)) …          // error!
+if (isLucky('a'))
+…                         // error! call to deleted function
+    if (isLucky(true)) …  // error!
 
-if (isLucky(3.5f)) …          // error!
+    if (isLucky(3.5f)) …  // error!
 ```
 
 Another trick that deleted functions can perform (and that `private` member functions can’t) is to prevent use of template instantiations that should be disabled. For example, suppose you need a template that works with built-in pointers (Chapter 4’s advice to prefer smart pointers to raw pointers notwithstanding):
 
 ```cpp
-template<typename T>
+template <typename T>
 void processPointer(T* ptr);
 ```
 
@@ -94,20 +96,20 @@ There are two special cases in the world of pointers. One is `void*` pointers, b
 That’s easily enforced. Just delete those instantiations:
 
 ```cpp
-template<>
+template <>
 void processPointer<void>(void*) = delete;
 
-template<>
+template <>
 void processPointer<char>(char*) = delete;
 ```
 
 Now, if calling `processPointer` with a `void*` or a `char*` is invalid, it’s probably also invalid to call it with a `const` `void*` or a `const` `char*`, so those instantiations will typically need to be deleted, too:
 
 ```cpp
-template<>
+template <>
 void processPointer<const void>(const void*) = delete;
 
-template<>
+template <>
 void processPointer<const char>(const char*) = delete;
 ```
 
@@ -119,14 +121,14 @@ Interestingly, if you have a function template inside a class, and you’d like 
 class Widget {
 public:
   …
-  template<typename T>
-  void processPointer(T* ptr)
-  { … }
+  template <typename T>
+  void processPointer(T* ptr) {
+    …
+  }
 
 private:
-  template<>                                 // error!
+  template <>  // error!
   void processPointer<void>(void*);
-
 };
 ```
 

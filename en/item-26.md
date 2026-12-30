@@ -3,18 +3,17 @@
 Suppose you need to write a function that takes a name as a parameter, logs the current date and time, then adds the name to a global data structure. You might come up with a function that looks something like this:
 
 ```cpp
-std::multiset<std::string> names;     // global data structure
+std::multiset<std::string> names;  // global data structure
 
-void logAndAdd(const std::string& name)
-{
-  auto now =                          // get current time
-    std::chrono::system_clock::now();
+void logAndAdd(const std::string& name) {
+  auto now =  // get current time
+      std::chrono::system_clock::now();
 
-  log(now, "logAndAdd");              // make log entry
+  log(now, "logAndAdd");  // make log entry
 
-  names.emplace(name);                // add name to global data
-}                                     // structure; see Item 42
-                                      // for info on emplace
+  names.emplace(name);  // add name to global data
+}  // structure; see Item 42
+// for info on emplace
 ```
 
 This isn’t unreasonable code, but it’s not as efficient as it could be. Consider three potential calls:
@@ -22,11 +21,11 @@ This isn’t unreasonable code, but it’s not as efficient as it could be. Cons
 ```cpp
 std::string petName("Darla");
 
-logAndAdd(petName);                   // pass lvalue std::string
+logAndAdd(petName);  // pass lvalue std::string
 
-logAndAdd(std::string("Persephone")); // pass rvalue std::string
+logAndAdd(std::string("Persephone"));  // pass rvalue std::string
 
-logAndAdd("Patty Dog");               // pass string literal
+logAndAdd("Patty Dog");  // pass string literal
 ```
 
 In the first call, `logAndAdd`’s parameter `name` is bound to the variable `petName`. Within `logAndAdd`, `name` is ultimately passed to `names.emplace`. Because `name` is an lvalue, it is copied into `names`. There’s no way to avoid that copy, because an lvalue (`petName`) was passed into `logAndAdd`.
@@ -38,26 +37,25 @@ In the third call, the parameter `name` is again bound to an rvalue, but this ti
 We can eliminate the inefficiencies in the second and third calls by rewriting `logAndAdd` to take a universal reference (see [Item 24](./item-24.md)) and, in accord with [Item 25](./item-25.md), `std::forward`ing this reference to `emplace`. The results speak for themselves:
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
+template <typename T>
+void logAndAdd(T&& name) {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
   names.emplace(std::forward<T>(name));
 }
 
-std::string petName("Darla");          // as before
+std::string petName("Darla");  // as before
 
-logAndAdd(petName);                    // as before, copy
-                                       // lvalue into multiset
+logAndAdd(petName);  // as before, copy
+                     // lvalue into multiset
 
 logAndAdd(std::string("Persephone"));  // move rvalue instead
                                        // of copying it
 
-logAndAdd("Patty Dog");                // create std::string
-                                       // in multiset instead
-                                       // of copying a temporary
-                                       // std::string
+logAndAdd("Patty Dog");  // create std::string
+                         // in multiset instead
+                         // of copying a temporary
+                         // std::string
 ```
 
 Hurray, optimal efficiency!
@@ -65,10 +63,10 @@ Hurray, optimal efficiency!
 Were this the end of the story, we could stop here and proudly retire, but I haven’t told you that clients don’t always have direct access to the names that `logAndAdd` requires. Some clients have only an index that `logAndAdd` uses to look up the corresponding name in a table. To support such clients, `logAndAdd` is overloaded:
 
 ```cpp
-std::string nameFromIdx(int idx);      // return name
-                                       // corresponding to idx
+std::string nameFromIdx(int idx);  // return name
+                                   // corresponding to idx
 
-void logAndAdd(int idx)                // new overload
+void logAndAdd(int idx)  // new overload
 {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
@@ -79,22 +77,22 @@ void logAndAdd(int idx)                // new overload
 Resolution of calls to the two overloads works as expected:
 
 ```cpp
-std::string petName("Darla");          // as before
+std::string petName("Darla");  // as before
 
 logAndAdd(petName);                    // as before, these
 logAndAdd(std::string("Persephone"));  // calls all invoke
 logAndAdd("Patty Dog");                // the T&& overload
 
-logAndAdd(22);                         // calls int overload
+logAndAdd(22);  // calls int overload
 ```
 
 Actually, resolution works as expected only if you don’t expect too much. Suppose a client has a `short` holding an index and passes that to `logAndAdd`:
 
 ```cpp
 short nameIdx;
-…                                      // give nameIdx a value
+…  // give nameIdx a value
 
-logAndAdd(nameIdx);                    // error!
+logAndAdd(nameIdx);  // error!
 ```
 
 The comment on the last line isn’t terribly illuminating, so let me explain what happens here.
@@ -110,12 +108,12 @@ An easy way to topple into this pit is to write a perfect forwarding constructor
 ```cpp
 class Person {
 public:
-  template<typename T>
-  explicit Person(T&& n)           // perfect forwarding ctor;
-  : name(std::forward<T>(n)) {}    // initializes data member
+  template <typename T>
+  explicit Person(T&& n)             // perfect forwarding ctor;
+      : name(std::forward<T>(n)) {}  // initializes data member
 
-  explicit Person(int idx)         // int ctor
-  : name(nameFromIdx(idx)) {}
+  explicit Person(int idx)  // int ctor
+      : name(nameFromIdx(idx)) {}
   …
 
 private:
@@ -128,17 +126,15 @@ As was the case with `logAndAdd`, passing an integral type other than `int` (e.g
 ```cpp
 class Person {
 public:
-  template<typename T>              // perfect forwarding ctor
-  explicit Person(T&& n)
-  : name(std::forward<T>(n)) {}
-  explicit Person(int idx);         // int ctor
+  template <typename T>  // perfect forwarding ctor
+  explicit Person(T&& n) : name(std::forward<T>(n)) {}
+  explicit Person(int idx);  // int ctor
 
-  Person(const Person& rhs);        // copy ctor
-                                    // (compiler-generated)
+  Person(const Person& rhs);  // copy ctor
+                              // (compiler-generated)
 
-  Person(Person&& rhs);             // move ctor
-  …                                 // (compiler-generated)
-
+  Person(Person&& rhs);  // move ctor
+  …                    // (compiler-generated)
 };
 ```
 
@@ -147,8 +143,8 @@ This leads to behavior that’s intuitive only if you’ve spent so much time ar
 ```cpp
 Person p("Nancy");
 
-auto cloneOfP(p);                   // create new Person from p;
-                                    // this won't compile!
+auto cloneOfP(p);  // create new Person from p;
+                   // this won't compile!
 ```
 
 Here we’re trying to create a `Person` from another `Person`, which seems like about as obvious a case for copy construction as one can get. (`p`’s an lvalue, so we can banish any thoughts we might have about the “copying” being accomplished through a move operation.) But this code won’t call the copy constructor. It will call the perfect-forwarding constructor. That function will then try to initialize `Person`’s `std::string` data member with a `Person` object (`p`). `std::string` having no constructor taking a `Person`, your compilers will throw up their hands in exasperation, possibly punishing you with long and incomprehensible error messages as an expression of their displeasure.
@@ -160,14 +156,13 @@ Compilers reason as follows. `cloneOfP` is being initialized with a non-`const` 
 ```cpp
 class Person {
 public:
-  explicit Person(Person& n)             // instantiated from
-  : name(std::forward<Person&>(n)) {}    // perfect-forwarding
-                                         // template
+  explicit Person(Person& n)               // instantiated from
+      : name(std::forward<Person&>(n)) {}  // perfect-forwarding
+                                           // template
 
-  explicit Person(int idx);              // as before
-  Person(const Person& rhs);             // copy ctor
-  …                                      // (compiler-generated)
-
+  explicit Person(int idx);   // as before
+  Person(const Person& rhs);  // copy ctor
+  …                         // (compiler-generated)
 };
 ```
 
@@ -182,9 +177,9 @@ auto cloneOfP(p);
 If we change the example slightly so that the object to be copied is `const`, we hear an entirely different tune:
 
 ```cpp
-const Person cp("Nancy");     // object is now const
+const Person cp("Nancy");  // object is now const
 
-auto cloneOfP(cp);            // calls copy constructor!
+auto cloneOfP(cp);  // calls copy constructor!
 ```
 
 Because the object to be copied is now `const`, it’s an exact match for the parameter taken by the copy constructor. The templatized constructor can be instantiated to have the same signature,
@@ -192,11 +187,11 @@ Because the object to be copied is now `const`, it’s an exact match for the pa
 ```cpp
 class Person {
 public:
-  explicit Person(const Person& n);      // instantiated from
-                                         // template
+  explicit Person(const Person& n);  // instantiated from
+                                     // template
 
-  Person(const Person& rhs);             // copy ctor
-                                         // (compiler-generated)
+  Person(const Person& rhs);  // copy ctor
+                              // (compiler-generated)
   …
 };
 ```
@@ -206,15 +201,17 @@ but this doesn’t matter, because one of the overload-resolution rules in C++ i
 The interaction among perfect-forwarding constructors and compiler-generated copy and move operations develops even more wrinkles when inheritance enters the picture. In particular, the conventional implementations of derived class copy and move operations behave quite surprisingly. Here, take a look:
 
 ```cpp
-class SpecialPerson: public Person {
+class SpecialPerson : public Person {
 public:
   SpecialPerson(const SpecialPerson& rhs)  // copy ctor; calls
-  : Person(rhs)                            // base class
-  { … }                                    // forwarding ctor!
+      : Person(rhs)                        // base class
+        { … }                              // forwarding ctor!
 
-  SpecialPerson(SpecialPerson&& rhs)       // move ctor; calls
-  : Person(std::move(rhs))                 // base class
-  { … }                                    // forwarding ctor!
+        SpecialPerson(SpecialPerson && rhs)  // move ctor; calls
+      : Person(std::move(rhs))               // base class
+  {
+    …
+  }  // forwarding ctor!
 };
 ```
 

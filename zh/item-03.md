@@ -5,30 +5,31 @@
 先从一般案例讲起——就是那些不会引发意外的案例。与模板和 `auto` 的型别推导过程（参见[条款 1](./item-01.md) 和[条款 2](./item-02.md)）相反，`decltype` 一般只会鹦鹉学舌，返回给定的名字或表达式的确切型别而已：
 
 ```cpp
-const int i = 0;              // decltype(i) 是 const int
+const int i = 0;  // decltype(i) 是 const int
 
-bool f(const Widget& w);      // decltype(w) 是 const Widget&
-                              // decltype(f) 是 bool(const Widget&)
+bool f(const Widget& w);  // decltype(w) 是 const Widget&
+                          // decltype(f) 是 bool(const Widget&)
 
 struct Point {
-  int x, y;                   // decltype(Point::x) 是 int
-};                            // decltype(Point::y) 是 int
+  int x, y;  // decltype(Point::x) 是 int
+};  // decltype(Point::y) 是 int
 
-Widget w;                     // decltype(w) 是 Widget
+Widget w;  // decltype(w) 是 Widget
 
-if (f(w)) ...                 // decltype(f(w)) 是 bool
+if (f(w))
+  ...  // decltype(f(w)) 是 bool
 
-template<typename T>          // std::vector 的简化版
-class vector {
-public:
-  ...
-  T& operator[](std::size_t index);
-  ...
-};
+      template <typename T>  // std::vector 的简化版
+      class vector {
+  public:
+    ...
+    T& operator[](std::size_t index);
+    ...
+  };
 
-vector<int> v;                // decltype(v) 是 vector<int>
+vector<int> v;  // decltype(v) 是 vector<int>
 ...
-if (v[0] == 0) ...            // decltype(v[0]) 是 int&
+if (v[0] == 0) ...  // decltype(v[0]) 是 int&
 ```
 
 看到了吗？没有任何意外吧。
@@ -40,10 +41,9 @@ C++11 中，`decltype` 的主要用途大概就在于声明那些返回值型别
 而 `decltype` 使得这样的意思表达简单易行。下面是我们撰写该模板的首次尝试，其中演示了使用 `decltype` 来计算返回值型别。这个模板还有改进空间，但我们后面再议此事：
 
 ```cpp
-template<typename Container, typename Index>  // 能运作，但是
-auto authAndAccess(Container& c, Index i)     // 函须改进
-  -> decltype(c[i])
-{
+template <typename Container, typename Index>  // 能运作，但是
+auto authAndAccess(Container& c, Index i)      // 函须改进
+    -> decltype(c[i]) {
   authenticateUser();
   return c[i];
 }
@@ -56,11 +56,11 @@ auto authAndAccess(Container& c, Index i)     // 函须改进
 C++11 允许对单表达式的 `lambda` 式的返回值型别实施推导，而 C++14 则将这个允许范围扩张到了一切 `lambda` 式和一切函数，包括那些多表达式的。对于 `authAndAccess` 这种情况来说，这就意味着在 C++14 中可以去掉返回值型别尾序语法，而只保留前导 `auto`。在那样的声明形式中，`auto` 确实说明会发生型别推导。具体地说，它说明编译器会依据函数实现来实施函数返回值的型别推导：
 
 ```cpp
-template<typename Container, typename Index>  // C++14;
-auto authAndAccess(Container& c, Index i)     // 不甚正确
+template <typename Container, typename Index>  // C++14;
+auto authAndAccess(Container& c, Index i)      // 不甚正确
 {
   authenticateUser();
-  return c[i];                                // 返回值型别是根据c[i]推导出来
+  return c[i];  // 返回值型别是根据c[i]推导出来
 }
 ```
 
@@ -79,10 +79,9 @@ authAndAccess(d, 5) = 10;  // 验证用户、并返回 d[5],
 欲让 `authAndAccess` 如我们期望般运作，就要对其返回值实施 `decltype` 型别推导，即指定 `authAndAccess` 的返回值型别与表达式 c&#91;i&#93;返回的型别完全一致。C++ 的监护人们，由于预见到在进行某些型别推导时需要采用 `decltype` 型别推导规则，在 C++14 中通过 `decltype`（`auto`）饰词解决了这个问题。乍看上去自相矛盾（怎么会又是 `decltype` 又是 `auto` 呢），其实完全合情合理：`auto` 指定了欲实施推导的型别，而推导过程中采用的是 `decltype` 的规则。总而言之，我们可以这样撰写 `authAndAccess`：
 
 ```cpp
-template<typename Container, typename Index>  // C++14；能够运作，
-decltype(auto)                                // 但仍函须改进
-authAndAccess(Container& c, Index i)
-{
+template <typename Container, typename Index>  // C++14；能够运作，
+decltype(auto)                                 // 但仍函须改进
+authAndAccess(Container& c, Index i) {
   authenticateUser();
   return c[i];
 }
@@ -97,8 +96,8 @@ Widget w;
 
 const Widget& cw = w;
 
-auto myWidget1 = cw;            // auto型别推导：
-                                // myWidget1的型别是Widget
+auto myWidget1 = cw;  // auto型别推导：
+                      // myWidget1的型别是Widget
 
 decltype(auto) myWidget2 = cw;  // decltype型别推导：
                                 // myWidget2的型别是const Widget&
@@ -109,7 +108,7 @@ decltype(auto) myWidget2 = cw;  // decltype型别推导：
 再看一遍 C++14 版本的 authAndAccess:
 
 ```cpp
-template<typename Container, typename Index>
+template <typename Container, typename Index>
 decltype(auto) authAndAccess(Container& c, Index i);
 ```
 
@@ -119,7 +118,7 @@ decltype(auto) authAndAccess(Container& c, Index i);
 
 ```cpp
 std::deque<std::string> makeStringDeque();  // 工厂函数
-                                            // 制作makeStringDeque返回的deque的第5个元素的副本
+// 制作makeStringDeque返回的deque的第5个元素的副本
 
 auto s = authAndAccess(makeStringDeque(), 5);
 ```
@@ -129,9 +128,9 @@ auto s = authAndAccess(makeStringDeque(), 5);
 如果要支持这种用法，就得修订 `authAndAccess` 的声明，以同时接受左值和右值。重载是个办法（一个重载版本声明一个左值引用形参，另一个重载版本声明一个右值引用形参），但这么一来就需要维护两个函数。避免这个后果的一个方法是让 `authAndAccess` 采用一种既能够绑定到左值也能够绑定到右值的引用形参，而[条款 24](./item-24.md) 给出了解释，说明这正是万能引用大显身手之处。这么一来，`authAndAccess` 就可以这样声明：
 
 ```cpp
-template<typename Container, typename Index>  // c现在是个
-decltype(auto) authAndAccess(Container&& c,   // 万能引I用了
-                             Index i);
+template <typename Container, typename Index>  // c现在是个
+decltype(auto) authAndAccess(Container&& c,    // 万能引I用了
+                             Index       i);
 ```
 
 在本模板中，我们对于操作的容器型别并不知情，同时对下标对象型别也一样不知情。对未知型别的对象采用按值传递有着诸多风险：非必要的复制操作带来的性能隐患、对象截切（slicing）问题带来的行为异常（参见[条款 41](./item-41.md)），还有同行的嘲笑等，但是在容器下标这个特定问题上，遵循标准库中给出的下标值示例（例如 `std::string`、`std::vector` 和 `std::deque` 的 `operator`&#91;&#93;)应该是合理的，所以这里坚持使用了按值传递。
@@ -139,10 +138,8 @@ decltype(auto) authAndAccess(Container&& c,   // 万能引I用了
 不过，我们需要更新该模板的实现，以使它与[条款 25](./item-25.md) 所教导我们的内容相符：对万能引用要应用 `std::forward`：
 
 ```cpp
-template<typename Container, typename Index>  // C++14 最终版
-decltype(auto)
-authAndAccess(Container&& c, Index i)
-{
+template <typename Container, typename Index>  // C++14 最终版
+decltype(auto) authAndAccess(Container&& c, Index i) {
   authenticateUser();
   return std::forward<Container>(c)[i];
 }
@@ -151,11 +148,9 @@ authAndAccess(Container&& c, Index i)
 这个版本可以实现我们想要的一切，但它要求使用 C++14 编译器。如果你没有，就得使用本模板的 C++11 版本。它和 C++14 版本几乎一样，只是你需要自行指定返回值型别：
 
 ```cpp
-template<typename Container, typename Index>  // C++11 最终版
-auto
-authAndAccess(Container&& c, Index i)
--> decltype(std::forward<Container>(c)[i])
-{
+template <typename Container, typename Index>  // C++11 最终版
+auto authAndAccess(Container&& c, Index i)
+    -> decltype(std::forward<Container>(c)[i]) {
   authenticateUser();
   return std::forward<Container>(c)[i];
 }
@@ -178,15 +173,13 @@ int x = 0;
 在 C++11 中，知道了这个，其实也就是满足一下猎奇心理而已，但如果和 C++14 对 `decltype(auto)`的支持这么联合一下，一个看似无关紧要的返回值写法上的小改动，就会影响到函数的型别推导结果：
 
 ```cpp
-decltype(auto) f1()
-{
+decltype(auto) f1() {
   int x = 0;
   …
-  return x;    // decltype(x)是int，所以 f1 返回的是int
+  return x;  // decltype(x)是int，所以 f1 返回的是int
 }
 
-decltype(auto) f2()
-{
+decltype(auto) f2() {
   int x = 0;
   …
   return (x);  // decltype((x)）是int&，所以 f2 返回的是 int&

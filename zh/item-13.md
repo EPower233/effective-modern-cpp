@@ -9,27 +9,26 @@ std::vector<int> values;
 
 …
 
-std::vector<int>::iterator it =
-  std::find(values.begin(),values.end(), 1983);
+std::vector<int>::iterator it = std::find(values.begin(), values.end(), 1983);
 values.insert(it, 1998);
 ```
 
 但在这里使用 `iterator` 并非正确选择，因为代码中并无任何地方修改了 `iterator` 指涉到的内容。修订这段代码以使用 `const_iterator` 本应是举手之劳，可是在 C++98 中，要费很大工夫。下面是一种在概念上貌似站得住脚的途径，但其实并不正确：
 
 ```cpp
-typedef std::vector<int>::iterator IterT;             // ...-些typedef
+typedef std::vector<int>::iterator       IterT;  // ...-些typedef
 typedef std::vector<int>::const_iterator ConstIterT;
 
 std::vector<int> values;
 
 …
 
-ConstIterT ci =
-  std::find(static_cast<ConstIterT>(values.begin()),  // 强制型别转换
-            static_cast<ConstIterT>(values.end()),    // 强制型别转换
-            1983);
+ConstIterT ci
+    = std::find(static_cast<ConstIterT>(values.begin()),  // 强制型别转换
+                static_cast<ConstIterT>(values.end()),    // 强制型别转换
+                1983);
 
-values.insert(static_cast<IterT>(ci), 1998);          // 可能无法通过编译，理由见下
+values.insert(static_cast<IterT>(ci), 1998);  // 可能无法通过编译，理由见下
 ```
 
 这些 `typedef` 语句当然并非必要，但是它们使得代码中的强制型别转换更加容易书写（如果你奇怪我为什么会用 `typedef` 语句来做展示，而不采纳[条款 9](./item-09.md) 中使用别名声明的建议，那是因为这段示例是 C++98 代码，而别名声明是 C++11 中的新特性）。
@@ -43,12 +42,12 @@ values.insert(static_cast<IterT>(ci), 1998);          // 可能无法通过编�
 C++11 中，这些现象彻底改观了。获取和使用 `const_iterator` 都变得容易了。容器的成员函数 `cbegin` 和 `cend` 都返回 `const_iterator` 型别，甚至对于非 `const` 容器也是如此，并且 STL 成员函数若要取用指示位置的迭代器（例如，作插入或删除之用），它们也要求使用 `const_iterator` 型别。要把原始的、使用 `iterator` 型别的 C++98 代码修订成使用 `const_iterator` 型别的 C++11 版本真是太简单了：
 
 ```cpp
-std::vector<int> values;                           // 同前
+std::vector<int> values;  // 同前
 
 …
 
-auto it =                                          // 使用cbegin
-  std::find(values.cbegin(),values.cend(), 1983);  // 以及cend
+auto it =                                             // 使用cbegin
+    std::find(values.cbegin(), values.cend(), 1983);  // 以及cend
 
 values.insert(it, 1998);
 ```
@@ -60,10 +59,10 @@ values.insert(it, 1998);
 举例来说，刚才我们写的这段代码可以写成下面 `findAndInsert` 模板的通用形式：
 
 ```cpp
-template<typename C, typename V>
-void findAndInsert(C& container,          // 在容器中查找targetVal
-                   const V& targetVal,    // 第--次出现的位置，
-                   const V& insertVal)    // 然后在彼处插人insertVal
+template <typename C, typename V>
+void findAndInsert(C&       container,  // 在容器中查找targetVal
+                   const V& targetVal,  // 第--次出现的位置，
+                   const V& insertVal)  // 然后在彼处插人insertVal
 {
   using std::cbegin;
   using std::cend;
@@ -82,8 +81,7 @@ void findAndInsert(C& container,          // 在容器中查找targetVal
 
 ```cpp
 template <class C>
-auto cbegin(const C& container)->decltype(std::begin(container))
-{
+auto cbegin(const C& container) -> decltype(std::begin(container)) {
   return std::begin(container);  // 请仔细看下文的解释
 }
 ```

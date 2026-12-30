@@ -7,7 +7,7 @@
 ```cpp
 std::vector<std::string> vs;  // 持有std::string型别对象的容器
 
-vs.push_back("xyzzy");        // 添加字符串字面量
+vs.push_back("xyzzy");  // 添加字符串字面量
 ```
 
 这里，容器持有的乃是 `std::string` 型别对象，但是你手头上有的（你实际上想要实施 `push_back` 的）是个字符串字面量，即，一对引号内的一串字符。字符串字面量不是 `std::string`，也就是说，传递给 `push_back` 的实参并非容器持有之物的型别。
@@ -15,14 +15,14 @@ vs.push_back("xyzzy");        // 添加字符串字面量
 `std::vector` 的 `push_back` 针对左值和右值给出了不同的重载版本如下：
 
 ```cpp
-template <class T,                     // 引自 C++11 标准
+template <class T,  // 引自 C++11 标准
           class Allocator = allocator<T>>
 class vector {
-  public:
+public:
   ...
 
-  void push_back(const T& x);          // 插入左值
-  void push_back(T&& x);               // 插入右值
+  void push_back(const T& x);  // 插入左值
+  void push_back(T&& x);       // 插入右值
   ...
 };
 ```
@@ -81,7 +81,7 @@ std::string queenOfDisco("Donna Summer");
 下面两个调用语句都成立，并且对于容器来说净效果相同：
 
 ```cpp
-vs.push_back(queenOfDisco);  // 在vs的尾部复制构造了queenOfDisco
+vs.push_back(queenOfDisco);     // 在vs的尾部复制构造了queenOfDisco
 vs.emplace_back(queenOfDisco);  // 同上
 ```
 
@@ -94,8 +94,8 @@ vs.emplace_back(queenOfDisco);  // 同上
 欲添加的值是以构造而非赋值方式加入容器。本条款启首一例（即从值“xyzzy 出发创建 `std::string` 型别对象，并加入 `std::vector`），就能看出该是值被添加到了 Vs 的结尾，该位置尚不存在对象。是故，新值必须以构造方式加入 `std::vector`。若我们修订此例，使得新的 `std::string` 型别对象去到某个已被某对象占据的位置，则完全变成另一回事了。考虑下面的代码：
 
 ```cpp
-std::vector<std::string> vs;      // 同前
-                                  // 向vs中添加元素
+std::vector<std::string> vs;  // 同前
+                              // 向vs中添加元素
 
 …
 
@@ -145,7 +145,7 @@ ptrs.push_back(std::shared_ptr<Widget>(new Widget, killWidget));
 也可能长成这样，但意义相同：
 
 ```cpp
-ptrs.push_back({ new Widget, killWidget });
+ptrs.push_back({new Widget, killWidget});
 ```
 
 不管写成上面两者中的哪样，在调用 `push_back` 之前，都会创建一个 `std::shared_ptr` 型别的临时对象。`push_back` 的形参是个 `std::shared_ptr` 型别的引用，所以必须存在一个 `std::shared_ptr` 型别对象来让该形参指涉到。
@@ -180,7 +180,7 @@ ptrs.emplace_back(new Widget, killWidget);
 std::shared_ptr<Widget> spw(new Widget,  // 构造Widget并用spw管理它
                             killWidget);
 
-ptrs.push_back(std::move(spw));          // 以右值形式添加spw
+ptrs.push_back(std::move(spw));  // 以右值形式添加spw
 ```
 
 选用了 `emplace_back` 的版本十分类似：
@@ -226,7 +226,7 @@ std::regex upperCaseWord("[A-Z]+");
 从字符串出发来构造 `std::regex` 型别对象，肯定会导致相对较高昂的运行期成本，因此，为了尽可能地减少无意间招致这种开销的可能性，接受 `const` `char`&#42;指针的 `std::regex` 构造函数以 `explicit` 饰词声明。这就是为何下面几个语句都通不过编译：
 
 ```cpp
-std::regex r = nullptr;      // 错误！无法通过编译
+std::regex r = nullptr;  // 错误！无法通过编译
 
 regexes.push_back(nullptr);  // 错误！无法通过编译
 ```
@@ -246,7 +246,7 @@ std::regex r(nullptr);  // 能编译
 ```cpp
 std::regex r1 = nullptr;  // 错误！无法通过编译
 
-std::regex r2(nullptr);   // 能编译
+std::regex r2(nullptr);  // 能编译
 ```
 
 用标准中的官方术语来说，用于初始化 `r1`（采用等号）的语法对应于所谓复制初始化。相对地，用于初始化 `r2` 的语法（使用括号，尽量也可以使用花括号代替）会产生所谓的直接初始化。复制初始化是不允许调用带有 `explicit` 声明饰词的构造函数的，但直接初始化就允许。是故，对 `r1` 实施初始化的那一行通不过编译，但对 `r1` 实施初始化的那一行就可以通过编译。
@@ -258,8 +258,8 @@ regexes.emplace_back(nullptr);  // 能编译，直接初始化允许使用
                                 // 接受指针的、带有explicit声明饰词的
                                 // std::regex构造函数
 
-regexes.push_back(nullptr);     // 错误！复制初始化禁止使用
-                                // 那个构造函数
+regexes.push_back(nullptr);  // 错误！复制初始化禁止使用
+                             // 那个构造函数
 ```
 
 这里得到的教训是，在使用置入函数时，要特别小心去保证传递了正确的实参，因为即使是带有 `explicit` 声明饰词的构造函数也会被编译器纳入考虑范围，因为它会尽力去找到某种方法来解释你的代码以使得它合法。

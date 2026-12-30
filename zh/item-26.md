@@ -5,15 +5,14 @@
 ```cpp
 std::multiset<std::string> names;  // 全局数据结构
 
-void logAndAdd(const std::string& name)
-{
-  auto now =                       // 取得当前时间
-    std::chrono::system_clock::now();
+void logAndAdd(const std::string& name) {
+  auto now =  // 取得当前时间
+      std::chrono::system_clock::now();
 
-  log(now, "logAndAdd");           // 制备日志条目
+  log(now, "logAndAdd");  // 制备日志条目
 
-  names.emplace(name);             // 将名字添加到全局数据结构中，
-                                   // 关于emplace的更多信息参见条款42
+  names.emplace(name);  // 将名字添加到全局数据结构中，
+                        // 关于emplace的更多信息参见条款42
 }
 ```
 
@@ -22,11 +21,11 @@ void logAndAdd(const std::string& name)
 ```cpp
 std::string petName("Darla");
 
-logAndAdd(petName);                    // 传递左值std：:string
+logAndAdd(petName);  // 传递左值std：:string
 
 logAndAdd(std::string("Persephone"));  // 传递右值std：:string
 
-logAndAdd("Patty Dog");                // 传递字符串字面量
+logAndAdd("Patty Dog");  // 传递字符串字面量
 ```
 
 在第一个调用语句中，logAndAdd 的形参 `name` 绑定到了变量 `petName`。在 `logAndAdd` 内部，`name` 最终被传递给了 `names`.`emplace`。由于 `name` 是个左值，它是被复制人 `names` 的。没有任何办法避免这个复制操作，因为传递给 `logAndAdd` 的是个左值（`petName`).
@@ -38,9 +37,8 @@ logAndAdd("Patty Dog");                // 传递字符串字面量
 我们可以解决第二个和第三个调用语句的效率低下问题，只需重写 `logAndAdd`，让它接受一个万能引用（参见[条款 24](./item-24.md)），并且根据[条款 25](./item-25.md)，对该引用实施 `std::forward` 给到 `emplace`。重写结果不言自明：
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
+template <typename T>
+void logAndAdd(T&& name) {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
   names.emplace(std::forward<T>(name));
@@ -48,11 +46,11 @@ void logAndAdd(T&& name)
 
 std::string petName("Darla");  // -一如此前
 
-logAndAdd(petName);            // 一如此前，将左值复制人multiset
-logAndAdd(std::string("Persephone")); // 对右值实施移动而非复制
-logAndAdd("Patty Dog");  // 在multiset中直接构造-个
-                         // std::string对象，而非复制--个
-                         // std::string型别的临时对象
+logAndAdd(petName);                    // 一如此前，将左值复制人multiset
+logAndAdd(std::string("Persephone"));  // 对右值实施移动而非复制
+logAndAdd("Patty Dog");                // 在multiset中直接构造-个
+                                       // std::string对象，而非复制--个
+                                       // std::string型别的临时对象
 ```
 
 非常完美，效率达到极致了！
@@ -62,7 +60,7 @@ logAndAdd("Patty Dog");  // 在multiset中直接构造-个
 ```cpp
 std::string nameFromIdx(int idx);  // 返回索引对应的名字
 
-void logAndAdd(int idx)            // 新的重载的数
+void logAndAdd(int idx)  // 新的重载的数
 {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
@@ -73,19 +71,19 @@ void logAndAdd(int idx)            // 新的重载的数
 调用时的重载决议符合期望：
 
 ```cpp
-std::string petName("Darla");          // 一如此前
+std::string petName("Darla");  // 一如此前
 
 logAndAdd(petName);                    // --如此前，这三个调用语句
 logAndAdd(std::string("Persephone"));  // 都调用了形参型别
 logAndAdd("Patty Dog");                // 为T&&的重载版本
 
-logAndAdd(22);                         // 本句调用了形参型别为int的重载版本
+logAndAdd(22);  // 本句调用了形参型别为int的重载版本
 ```
 
 实际上，说重载决议符合期望，只是在期望不能过高的前提之下。假设某个客户使用了 `short` 型别的变量来持有这个索引值，并将该变量传递给了 `logAndAdd`:
 
 ```cpp
-short nameIdx;       // 赋值给nameIdx
+short nameIdx;  // 赋值给nameIdx
 …
 
 logAndAdd(nameIdx);  // 错误！
@@ -104,12 +102,12 @@ logAndAdd(nameIdx);  // 错误！
 ```cpp
 class Person {
 public:
-  template<typename T>
-  explicit Person(T&& n)         // 完美转发构造函数；
-  : name(std::forward<T>(n)) {}  // 初始化了数据成员
+  template <typename T>
+  explicit Person(T&& n)             // 完美转发构造函数；
+      : name(std::forward<T>(n)) {}  // 初始化了数据成员
 
-  explicit Person(int idx)       // 形参为int的构造函数
-  : name(nameFromIdx(idx)) {}
+  explicit Person(int idx)  // 形参为int的构造函数
+      : name(nameFromIdx(idx)) {}
 
 private:
   std::string name;
@@ -121,14 +119,12 @@ private:
 ```cpp
 class Person {
 public:
-  template<typename T>       // 完美转发构造函数
-  explicit Person(T&& n)
-  : name(std::forward<T>(n)) {}
-  explicit Person(int idx);  // 形参为int的构造函数
-  Person(const Person& rhs); // 复制构造函数（由编译器生成）
-  Person(Person&& rhs);  // 移动构造函数（由编译器生成）
+  template <typename T>  // 完美转发构造函数
+  explicit Person(T&& n) : name(std::forward<T>(n)) {}
+  explicit Person(int idx);   // 形参为int的构造函数
+  Person(const Person& rhs);  // 复制构造函数（由编译器生成）
+  Person(Person&& rhs);       // 移动构造函数（由编译器生成）
   …
-
 };
 ```
 
@@ -150,13 +146,12 @@ auto cloneOfP(p);  // 从p出发创建新的Person型别对象；
 ```cpp
 class Person {
 public:
-  explicit Person(Person& n)           // 从完美转发模板出发
-  : name(std::forward<Person&>(n)) {}  // 实例化
+  explicit Person(Person& n)               // 从完美转发模板出发
+      : name(std::forward<Person&>(n)) {}  // 实例化
 
-  explicit Person(int idx);            // 如前
-  Person(const Person& rhs);           // 复制构造函数（由编译器生成）
+  explicit Person(int idx);   // 如前
+  Person(const Person& rhs);  // 复制构造函数（由编译器生成）
   …
-
 };
 ```
 
@@ -173,7 +168,7 @@ p 既可以传递给复制构造函数，也可以传递给实例化了的模板
 ```cpp
 const Person cp("Nancy");  // 对象成为常量了
 
-auto cloneOfP(cp);         // 这回调用的是复制构造函数了！
+auto cloneOfP(cp);  // 这回调用的是复制构造函数了！
 ```
 
 因为欲复制的对象是个常量，就形成了对复制构造函数形参的精确匹配。另一方面，那个模板化的构造函数可以经由实例化得到同样的签名，
@@ -184,7 +179,7 @@ public:
   explicit Person(const Person& n);  // 从模板出发实例化
                                      // 而得到的构造函数
 
-  Person(const Person& rhs);         // 复制构造函数（由编译器生成）
+  Person(const Person& rhs);  // 复制构造函数（由编译器生成）
   …
 };
 ```
@@ -196,15 +191,17 @@ public:
 完美转发构造函数与编译器生成的复制和移动操作之间的那些错综复杂的关系，再加上继承以后就变得更让人眉头紧锁。特别的，派生类的复制和移动操作的平凡实现会表现出让人大跌眼镜的行为。请看好：
 
 ```cpp
-class SpecialPerson: public Person {
+class SpecialPerson : public Person {
 public:
   SpecialPerson(const SpecialPerson& rhs)  // 复制构造函数；
-  : Person(rhs)                            // 调用的是
-  { … }                                    // 基类的完美转发构造函数！
+      : Person(rhs)                        // 调用的是
+        { … }                              // 基类的完美转发构造函数！
 
-  SpecialPerson(SpecialPerson&& rhs)       // 移动构造函数；
-  : Person(std::move(rhs))                 // 调用的是
-  { … }                                    // 基类的完美转发构造函数！
+        SpecialPerson(SpecialPerson && rhs)  // 移动构造函数；
+      : Person(std::move(rhs))               // 调用的是
+  {
+    …
+  }  // 基类的完美转发构造函数！
 };
 ```
 

@@ -54,11 +54,11 @@ The API for futures offers no way to determine whether a future refers to a shar
 // this container might block in its dtor, because one or more
 // contained futures could refer to a shared state for a non-
 // deferred task launched via std::async
-std::vector<std::future<void>> futs;   // see Item 39 for info
-                                       // on std::future<void>
+std::vector<std::future<void>> futs;  // see Item 39 for info
+                                      // on std::future<void>
 
-class Widget {                         // Widget objects might
-public:                                // block in their dtors
+class Widget {  // Widget objects might
+public:         // block in their dtors
   …
 
 private:
@@ -69,12 +69,12 @@ private:
 Of course, if you have a way of knowing that a given future *does not* satisfy the conditions that trigger the special destructor behavior (e.g., due to program logic), you’re assured that that future won’t block in its destructor. For example, only shared states arising from calls to `std::async` qualify for the special behavior, but there are other ways that shared states get created. One is the use of `std::packaged_task`. A `std::packaged_task` object prepares a function (or other callable object) for asynchronous execution by wrapping it such that its result is put into a shared state. A future referring to that shared state can then be obtained via `std::packaged_task`’s `get_future` function:
 
 ```cpp
-int calcValue();                      // func to run
+int calcValue();  // func to run
 
-std::packaged_task<int()>             // wrap calcValue so it
-  pt(calcValue);                      // can run asynchronously
+std::packaged_task<int()>  // wrap calcValue so it
+    pt(calcValue);         // can run asynchronously
 
-auto fut = pt.get_future();           // get future for pt
+auto fut = pt.get_future();  // get future for pt
 ```
 
 At this point, we know that the future `fut` doesn’t refer to a shared state created by a call to `std::async`, so its destructor will behave normally.
@@ -84,23 +84,22 @@ Once created, the `std::packaged_task` `pt` can be run on a thread. (It could be
 `std::packaged_task`s aren’t copyable, so when `pt` is passed to the `std::thread` constructor, it must be cast to an rvalue (via `std::move`—see [Item 23](./item-23.md)):
 
 ```cpp
-std::thread t(std::move(pt));         // run pt on t
+std::thread t(std::move(pt));  // run pt on t
 ```
 
 This example lends some insight into the normal behavior for future destructors, but it’s easier to see if the statements are put together inside a block:
 
 ```cpp
-{                                     // begin block
+{  // begin block
 
-  std::packaged_task<int()>
-    pt(calcValue);
+  std::packaged_task<int()> pt(calcValue);
 
-  auto fut = pt.get_future();
+  auto        fut = pt.get_future();
   std::thread t(std::move(pt));
 
-  …                                   // see below
+  …  // see below
 
-}                                     // end block
+}  // end block
 ```
 
 The most interesting code here is the “`…`” that follows creation of the `std::thread` object `t` and precedes the end of the block. What makes it interesting is what can happen to `t` inside the “`…`” region. There are three basic possibilities:

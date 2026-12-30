@@ -19,11 +19,11 @@ An approach that often allows you to dial up performance without any increase in
 ```cpp
 class Person {
 public:
-  explicit Person(std::string n) // replaces T&& ctor; see
-  : name(std::move(n)) {}        // Item 41 for use of std::move
+  explicit Person(std::string n)  // replaces T&& ctor; see
+      : name(std::move(n)) {}     // Item 41 for use of std::move
 
-  explicit Person(int idx)       // as before
-  : name(nameFromIdx(idx)) {}
+  explicit Person(int idx)  // as before
+      : name(nameFromIdx(idx)) {}
   …
 
 private:
@@ -42,10 +42,10 @@ It’s actually not that hard. Calls to overloaded functions are resolved by loo
 We’ll apply tag dispatch to the `logAndAdd` example on page 177. Here’s the code for that example, lest you get sidetracked looking it up:
 
 ```cpp
-std::multiset<std::string> names;      // global data structure
+std::multiset<std::string> names;  // global data structure
 
-template<typename T>                   // make log entry and add
-void logAndAdd(T&& name)               // name to data structure
+template <typename T>     // make log entry and add
+void logAndAdd(T&& name)  // name to data structure
 {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
@@ -60,11 +60,10 @@ The two functions doing the real work will be named `logAndAddImpl`, i.e., we’
 Yes, I know, “Blah, blah, blah. Stop talking and show me the code!” No problem. Here’s an almost-correct version of the updated `logAndAdd`:
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
+template <typename T>
+void logAndAdd(T&& name) {
   logAndAddImpl(std::forward<T>(name),
-                std::is_integral<T>());     // not quite correct
+                std::is_integral<T>());  // not quite correct
 }
 ```
 
@@ -73,13 +72,10 @@ This function forwards its parameter to `logAndAddImpl`, but it also passes an a
 Recognizing the problem is tantamount to solving it, because the ever-handy Standard C++ Library has a type trait (see [Item 9](./item-09.md)), `std::remove_reference`, that does both what its name suggests and what we need: remove any reference qualifiers from a type. The proper way to write `logAndAdd` is therefore:
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
-  logAndAddImpl(
-    std::forward<T>(name),
-    std::is_integral<typename std::remove_reference<T>::type>()
-  );
+template <typename T>
+void logAndAdd(T&& name) {
+  logAndAddImpl(std::forward<T>(name),
+                std::is_integral<typename std::remove_reference<T>::type>());
 }
 ```
 
@@ -88,11 +84,11 @@ This does the trick. (In C++14, you can save a few keystrokes by using `std::rem
 With that taken care of, we can shift our attention to the function being called, `logAndAddImpl`. There are two overloads, and the first is applicable only to non-integral types (i.e., to types where `std::is_integral<typename` `std::remove_reference<T>::type>` is false):
 
 ```cpp
-template<typename T>                             // non-integral
-void logAndAddImpl(T&& name, std::false_type)    // argument:
-{                                                // add it to
-  auto now = std::chrono::system_clock::now();   // global data
-  log(now, "logAndAdd");                         // structure
+template <typename T>                           // non-integral
+void logAndAddImpl(T&& name, std::false_type)   // argument:
+{                                               // add it to
+  auto now = std::chrono::system_clock::now();  // global data
+  log(now, "logAndAdd");                        // structure
   names.emplace(std::forward<T>(name));
 }
 ```
@@ -102,12 +98,12 @@ This is straightforward code, once you understand the mechanics behind the highl
 The second overload covers the opposite case: when `T` is an integral type. In that event, `logAndAddImpl` simply finds the name corresponding to the passed-in index and passes that name back to `logAndAdd`:
 
 ```cpp
-std::string nameFromIdx(int idx);             // as in Item 26
-void logAndAddImpl(int idx, std::true_type)   // integral
-{                                             // argument: look
-  logAndAdd(nameFromIdx(idx));                // up name and
-}                                             // call logAndAdd
-                                              // with it
+std::string nameFromIdx(int idx);                   // as in Item 26
+void        logAndAddImpl(int idx, std::true_type)  // integral
+{                                                   // argument: look
+  logAndAdd(nameFromIdx(idx));                      // up name and
+}  // call logAndAdd
+// with it
 ```
 
 By having `logAndAddImpl` for an index look up the corresponding name and pass it to `logAndAdd` (from where it will be `std::forward`ed to the other `logAndAddImpl` overload), we avoid the need to put the logging code in both `logAndAddImpl` overloads.
@@ -131,8 +127,7 @@ The way to express that idea isn’t particularly difficult, but the syntax is o
 ```cpp
 class Person {
 public:
-  template<typename T,
-           typename = typename std::enable_if<condition>::type>
+  template <typename T, typename = typename std::enable_if<condition>::type>
   explicit Person(T&& n);
 
   …
@@ -146,7 +141,7 @@ The condition we want to specify is that `T` isn’t `Person`, i.e., that the te
 ```cpp
 Person p("Nancy");
 
-auto cloneOfP(p);          // initialize from lvalue
+auto cloneOfP(p);  // initialize from lvalue
 ```
 
 the type `T` in the universal constructor will be deduced to be `Person&`. The types `Person` and `Person&` are not the same, and the result of `std::is_same` will reflect that: `std::is_same<Person,` `Person&>::value` is false.
@@ -170,18 +165,13 @@ Inserting this condition into the `std::enable_if` boilerplate above, plus forma
 ```cpp
 class Person {
 public:
-  template<
-    typename T,
-    typename = typename std::enable_if<
-                 !std::is_same<Person,
-                               typename std::decay<T>::type
-                              >::value
-               >::type
-  >
+  template <
+      typename T,
+      typename = typename std::enable_if<
+          !std::is_same<Person, typename std::decay<T>::type>::value>::type>
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
@@ -194,17 +184,17 @@ Um, no. Belay that celebration. There’s still one loose end from [Item 26](./i
 Suppose a class derived from `Person` implements the copy and move operations in the conventional manner:
 
 ```cpp
-class SpecialPerson: public Person {
+class SpecialPerson : public Person {
 public:
   SpecialPerson(const SpecialPerson& rhs)  // copy ctor; calls
-  : Person(rhs)                            // base class
-  { … }                                    // forwarding ctor!
+      : Person(rhs)                        // base class
+        { … }                              // forwarding ctor!
 
-  SpecialPerson(SpecialPerson&& rhs)       // move ctor; calls
-  : Person(std::move(rhs))                 // base class
-  { … }                                    // forwarding ctor!
+        SpecialPerson(SpecialPerson && rhs)  // move ctor; calls
+      : Person(std::move(rhs))               // base class
+        { … }                                // forwarding ctor!
 
-  …
+        …
 };
 ```
 
@@ -217,38 +207,30 @@ You should not be surprised to hear that among the standard type traits is one t
 ```cpp
 class Person {
 public:
-  template<
-    typename T,
-    typename = typename std::enable_if<
-                 !std::is_base_of<Person,
-                                  typename std::decay<T>::type
-                                 >::value
-               >::type
-  >
+  template <
+      typename T,
+      typename = typename std::enable_if<
+          !std::is_base_of<Person, typename std::decay<T>::type>::value>::type>
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
 Now we’re finally done. Provided we’re writing the code in C++11, that is. If we’re using C++14, this code will still work, but we can employ alias templates for `std::enable_if` and `std::decay` to get rid of the “`typename`” and “`::type`” cruft, thus yielding this somewhat more palatable code:
 
 ```cpp
-class Person {                                     // C++14
+class Person {  // C++14
 public:
-  template<
-    typename T,
-    typename = std::enable_if_t<               // less code here
-                 !std::is_base_of<Person,
-                                  std::decay_t<T>  // and here
-                                 >::value
-               >                                   // and here
-  >
+  template <typename T,
+            typename = std::enable_if_t<  // less code here
+                !std::is_base_of<Person,
+                                 std::decay_t<T>  // and here
+                                 >::value>        // and here
+            >
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
@@ -297,8 +279,8 @@ But perfect forwarding has drawbacks. One is that some kinds of arguments can’
 A second issue is the comprehensibility of error messages when clients pass invalid arguments. Suppose, for example, a client creating a `Person` object passes a string literal made up of `char16_t`s (a type introduced in C++11 to represent 16-bit characters) instead of `char`s (which is what a `std::string` consists of):
 
 ```cpp
-Person p(u"Konrad Zuse");   // "Konrad Zuse" consists of
-                            // characters of type const char16_t
+Person p(u"Konrad Zuse");  // "Konrad Zuse" consists of
+                           // characters of type const char16_t
 ```
 
 With the first three approaches examined in this Item, compilers will see that the available constructors take either `int` or `std::string`, and they’ll produce a more or less straightforward error message explaining that there’s no conversion from `const char16_t[12]` to `int` or `std::string`.

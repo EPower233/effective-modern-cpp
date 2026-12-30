@@ -9,9 +9,9 @@ Whether a function should be so declared is a matter of interface design. The ex
 But there’s an additional incentive to apply `noexcept` to functions that won’t produce exceptions: it permits compilers to generate better object code. To understand why, it helps to examine the difference between the C++98 and C++11 ways of saying that a function won’t emit exceptions. Consider a function `f` that promises callers they’ll never receive an exception. The two ways of expressing that are:
 
 ```cpp
-int f(int x) throw();     // no exceptions from f: C++98 style
+int f(int x) throw();  // no exceptions from f: C++98 style
 
-int f(int x) noexcept;    // no exceptions from f: C++11 style
+int f(int x) noexcept;  // no exceptions from f: C++11 style
 ```
 
 If, at runtime, an exception leaves `f`, `f`’s exception specification is violated. With the C++98 exception specification, the call stack is unwound to `f`’s caller, and, after some actions not relevant here, program execution is terminated. With the C++11 exception specification, runtime behavior is slightly different: the stack is only *possibly* unwound before program execution is terminated.
@@ -19,11 +19,11 @@ If, at runtime, an exception leaves `f`, `f`’s exception specification is viol
 The difference between unwinding the call stack and *possibly* unwinding it has a surprisingly large impact on code generation. In a `noexcept` function, optimizers need not keep the runtime stack in an unwindable state if an exception would propagate out of the function, nor must they ensure that objects in a `noexcept` function are destroyed in the inverse order of construction should an exception leave the function. Functions with “`throw()`” exception specifications lack such optimization flexibility, as do functions with no exception specification at all. The situation can be summarized this way:
 
 ```cpp
-RetType function(params) noexcept;     // most optimizable
+RetType function(params) noexcept;  // most optimizable
 
-RetType function(params) throw();      // less optimizable
+RetType function(params) throw();  // less optimizable
 
-RetType function(params);              // less optimizable
+RetType function(params);  // less optimizable
 ```
 
 This alone is sufficient reason to declare functions `noexcept` whenever you know they won’t produce exceptions.
@@ -37,9 +37,9 @@ std::vector<Widget> vw;
 
 Widget w;
 
-…                        // work with w
+…  // work with w
 
-vw.push_back(w);         // add w to vw
+vw.push_back(w);  // add w to vw
 
 …
 ```
@@ -64,8 +64,8 @@ void swap(T (&a)[N],                                    // see
 template <class T1, class T2>
 struct pair {
   …
-  void swap(pair& p) noexcept(noexcept(swap(first, p.first)) &&
-                              noexcept(swap(second, p.second)));
+  void swap(pair& p) noexcept(noexcept(swap(first, p.first))
+                              && noexcept(swap(second, p.second)));
   …
 };
 ```
@@ -91,8 +91,8 @@ If you’re writing a function with a wide contract and you know it won’t emit
 Now suppose that `f` has a precondition: the length of its `std::string` parameter doesn’t exceed 32 characters. If `f` were to be called with a `std::string` whose length is greater than 32, behavior would be undefined, because a precondition violation *by definition* results in undefined behavior. `f` is under no obligation to check this precondition, because functions may assume that their preconditions are satisfied. (Callers are responsible for ensuring that such assumptions are valid.) Even with a precondition, then, declaring `f` `noexcept` seems  appropriate:
 
 ```cpp
-void f(const std::string& s) noexcept;    // precondition:
-                                          // s.length() <= 32
+void f(const std::string& s) noexcept;  // precondition:
+                                        // s.length() <= 32
 ```
 
 But suppose that `f`’s implementer chooses to check for precondition violations. Checking isn’t required, but it’s also not forbidden, and checking the precondition could be useful, e.g., during system testing. Debugging an exception that’s been thrown is generally easier than trying to track down the cause of undefined behavior. But how should a precondition violation be reported such that a test harness or a client error handler could detect it? A straightforward approach would be to throw a “precondition was violated” exception, but if `f` is declared `noexcept`, that would be impossible; throwing an exception would lead to program termination. For this reason, library designers who distinguish wide from narrow contracts generally reserve `noexcept` for functions with wide contracts.
@@ -100,16 +100,15 @@ But suppose that `f`’s implementer chooses to check for precondition violation
 As a final point, let me elaborate on my earlier observation that compilers typically offer no help in identifying inconsistencies between function implementations and their exception specifications. Consider this code, which is perfectly legal:
 
 ```cpp
-void setup();           // functions defined elsewhere
+void setup();  // functions defined elsewhere
 void cleanup();
 
-void doWork() noexcept
-{
-  setup();              // set up work to be done
+void doWork() noexcept {
+  setup();  // set up work to be done
 
-  …                     // do the actual work
+  …  // do the actual work
 
-  cleanup();            // perform cleanup actions
+  cleanup();  // perform cleanup actions
 }
 ```
 

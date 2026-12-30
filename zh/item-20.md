@@ -7,17 +7,17 @@
 这种关系在指针生成的时刻就已存在。`std::weak_ptr` 一般者是通过 `std::shared_ptr` 来创建的。当使用 `std::shared_ptr` 完成初始化 `std::weak_ptr` 的时刻，两者就指涉到了相同位置，但 `std::weak_ptr` 并不影响所指涉到的对象的引用计数：
 
 ```cpp
-auto spw =                     // spw构造成完成后，
-  std::make_shared<Widget>();  // 指涉到Widget的引I用计数置为1
-                               // （有关std::make_shared的信息
-                               // 参见条款21）
+auto spw =                       // spw构造成完成后，
+    std::make_shared<Widget>();  // 指涉到Widget的引I用计数置为1
+                                 // （有关std::make_shared的信息
+                                 // 参见条款21）
 std::weak_ptr<Widget> wpw(spw);  // wpw和 spw指涉到同---个Widget。
                                  // 引用计数保持为1
 …
 
-spw = nullptr;                   // 引用计数变为0，
-                                 // Widget对象被析构。
-                                 // wpw空悬
+spw = nullptr;  // 引用计数变为0，
+                // Widget对象被析构。
+                // wpw空悬
 ```
 
 `std::weak_ptr` 的空悬，也被称作失效（`expired`）。可以直接测试：
@@ -31,9 +31,9 @@ if (wpw.expired()) …  // 若wpw不再指涉到任何对象
 你需要的是一个原子操作来完成 `std::weak_ptr` 是否失效的校验，以及在未失效的条件下提供对所指涉到的对象的访问。这个操作可以通过由 `std::weak_ptr` 创建 `std::shared_ptr` 来实现。该操作有两种形式，选择哪一种取决于由 `std::weak_ptr` 来创建 `std::shared_ptr` 时若该 `std::weak_ptr` 失效，期望得到什么结果。一种形式是 `std::weak_ptr::lock`，它返回一个 `std::shared_ptr`。如果 `std::weak_ptr` 已经失效，则 `std::shared_ptr` 为空：
 
 ```cpp
-std::shared_ptr<Widget> spw1 = wpw.lock();      // 若 wpw 失效，则 spw1 为空
+std::shared_ptr<Widget> spw1 = wpw.lock();  // 若 wpw 失效，则 spw1 为空
 
-auto spw2 = wpw.lock();                         // 同上，但使用 auto
+auto spw2 = wpw.lock();  // 同上，但使用 auto
 ```
 
 另一种形式是用 `std::weak_ptr` 作为实参来构造 `std::shared_ptr`。这样，如果 `std::weak_ptr` 失效的话，抛出异常：
@@ -56,18 +56,16 @@ std::unique_ptr<const Widget> loadWidget(WidgetID id);
 这里是带缓存的 loadWidget 的一个快速而粗糙的实现版本：
 
 ```cpp
-std::shared_ptr<const Widget> fastLoadWidget(WidgetID id)
-{
-  static std::unordered_map<WidgetID,
-                            std::weak_ptr<const Widget>> cache;
+std::shared_ptr<const Widget> fastLoadWidget(WidgetID id) {
+  static std::unordered_map<WidgetID, std::weak_ptr<const Widget>> cache;
 
   auto objPtr = cache[id].lock();  // objPtr 的型别是std::shared_ptr
                                    // 指涉到缓存的对象
                                    // （如果对象不在缓存中，则返回空指针）
 
-  if (!objPtr) {                   // 如果对象不在缓存中，
-    objPtr = loadWidget(id);       // 则加载之
-    cache[id] = objPtr;            // 1并缓存之
+  if (!objPtr) {                 // 如果对象不在缓存中，
+    objPtr    = loadWidget(id);  // 则加载之
+    cache[id] = objPtr;          // 1并缓存之
   }
   return objPtr;
 }

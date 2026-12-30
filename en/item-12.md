@@ -7,24 +7,24 @@ Because “overriding” sounds a lot like “overloading,” yet is completely 
 ```cpp
 class Base {
 public:
-  virtual void doWork();         // base class virtual function
+  virtual void doWork();  // base class virtual function
   …
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
-  virtual void doWork();         // overrides Base::doWork
-  …                              // ("virtual" is optional
-};                               // here)
+  virtual void doWork();  // overrides Base::doWork
+  …                     // ("virtual" is optional
+};  // here)
 
-std::unique_ptr<Base> upb =      // create base class pointer
-  std::make_unique<Derived>();   // to derived class object;
-                                 // see Item 21 for info on
-…                                // std::make_unique
+std::unique_ptr<Base> upb =       // create base class pointer
+    std::make_unique<Derived>();  // to derived class object;
+                                  // see Item 21 for info on
+…                               // std::make_unique
 
-upb->doWork();                   // call doWork through base
-                                 // class ptr; derived class
-                                 // function is invoked
+upb->doWork();  // call doWork through base
+                // class ptr; derived class
+                // function is invoked
 ```
 
 For overriding to occur, several requirements must be met:
@@ -47,25 +47,25 @@ To these constraints, which were also part of C++98, C++11 adds one more:
 class Widget {
 public:
   …
-  void doWork() &;       // this version of doWork applies
-                         // only when *this is an lvalue
+  void doWork() &;  // this version of doWork applies
+                    // only when *this is an lvalue
 
-  void doWork() &&;      // this version of doWork applies
-};                       // only when *this is an rvalue
-
-…
-
-Widget makeWidget();     // factory function (returns rvalue)
-
-Widget w;                // normal object (an lvalue)
+  void doWork() &&;  // this version of doWork applies
+};  // only when *this is an rvalue
 
 …
 
-w.doWork();              // calls Widget::doWork for lvalues
-                         // (i.e., Widget::doWork &)
+Widget makeWidget();  // factory function (returns rvalue)
 
-makeWidget().doWork();   // calls Widget::doWork for rvalues
-                         // (i.e., Widget::doWork &&)
+Widget w;  // normal object (an lvalue)
+
+…
+
+w.doWork();  // calls Widget::doWork for lvalues
+             // (i.e., Widget::doWork &)
+
+makeWidget().doWork();  // calls Widget::doWork for rvalues
+                        // (i.e., Widget::doWork &&)
 ```
 
 I’ll say more about member functions with reference qualifiers later, but for now, simply note that if a virtual function in a base class has a reference qualifier, derived class overrides of that function must have exactly the same reference qualifier. If they don’t, the declared functions will still exist in the derived class, but they won’t override anything in the base class.
@@ -78,15 +78,15 @@ public:
   virtual void mf1() const;
   virtual void mf2(int x);
   virtual void mf3() &;
-  void mf4() const;
+  void         mf4() const;
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1();
   virtual void mf2(unsigned int x);
   virtual void mf3() &&;
-  void mf4() const;
+  void         mf4() const;
 };
 ```
 
@@ -105,7 +105,7 @@ You may think, “Hey, in practice, these things will elicit compiler warnings, 
 Because declaring derived class overrides is important to get right, but easy to get wrong, C++11 gives you a way to make explicit that a derived class function is supposed to override a base class version: declare it `override`. Applying this to the example above would yield this derived class:
 
 ```cpp
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1() override;
   virtual void mf2(unsigned int x) override;
@@ -127,13 +127,13 @@ public:
   virtual void mf4() const;
 };
 
-class Derived: public Base {
+class Derived : public Base {
 public:
   virtual void mf1() const override;
   virtual void mf2(int x) override;
   virtual void mf3() & override;
-  void mf4() const override;          // adding "virtual" is OK,
-};                                    // but not necessary
+  void         mf4() const override;  // adding "virtual" is OK,
+};  // but not necessary
 ```
 
 Note that in this example, part of getting things to work involves declaring `mf4` virtual in `Base`. Most overriding-related errors occur in derived classes, but it’s possible for things to be incorrect in base classes, too.
@@ -143,11 +143,11 @@ A policy of using `override` on all your derived class overrides can do more tha
 C++ has always had keywords, but C++11 introduces two *contextual keywords*, `override` and `final`.[2] These keywords have the characteristic that they are reserved, but only in certain contexts. In the case of `override`, it has a reserved meaning only when it occurs at the end of a member function declaration. That means that if you have legacy code that already uses the name `override`, you don’t need to change it for C++11:
 
 ```cpp
-class Warning {           // potential legacy class from C++98
+class Warning {  // potential legacy class from C++98
 public:
   …
-  void override();        // legal in both C++98 and C++11
-  …                       // (with the same meaning)
+  void override();  // legal in both C++98 and C++11
+  …               // (with the same meaning)
 };
 ```
 
@@ -156,13 +156,13 @@ That’s all there is to say about `override`, but it’s not all there is to sa
 If we want to write a function that accepts only lvalue arguments, we declare a non-`const` lvalue reference parameter:
 
 ```cpp
-void doSomething(Widget& w);      // accepts only lvalue Widgets
+void doSomething(Widget& w);  // accepts only lvalue Widgets
 ```
 
 If we want to write a function that accepts only rvalue arguments, we declare an rvalue reference parameter:
 
 ```cpp
-void doSomething(Widget&& w);     // accepts only rvalue Widgets
+void doSomething(Widget&& w);  // accepts only rvalue Widgets
 ```
 
 Member function reference qualifiers simply make it possible to draw the same distinction for the object on which a member function is invoked, i.e., `*this`. It’s precisely analogous to the `const` at the end of a member function declaration, which indicates that the object on which the member function is invoked (i.e., `*this`) is `const`.
@@ -172,8 +172,8 @@ The need for reference-qualified member functions is not common, but it can aris
 ```cpp
 class Widget {
 public:
-  using DataType = std::vector<double>;      // see Item 9 for
-  …                                          // info on "using"
+  using DataType = std::vector<double>;  // see Item 9 for
+  …                                    // info on "using"
 
   DataType& data() { return values; }
   …
@@ -189,7 +189,7 @@ This is hardly the most encapsulated design that’s seen the light of day, but 
 Widget w;
 …
 
-auto vals1 = w.data();               // copy w.values into vals1
+auto vals1 = w.data();  // copy w.values into vals1
 ```
 
 The return type of `Widget::data` is an lvalue reference (a `std::vector<double>&`, to be precise), and because lvalue references are defined to be lvalues, we’re initializing `vals1` from an lvalue. `vals1` is thus copy constructed from `w.values`, just as the comment says.
@@ -203,8 +203,8 @@ Widget makeWidget();
 and we want to initialize a variable with the `std::vector` inside the `Widget` returned from `makeWidget`:
 
 ```cpp
-auto vals2 = makeWidget().data();    // copy values inside the
-                                     // Widget into vals2
+auto vals2 = makeWidget().data();  // copy values inside the
+                                   // Widget into vals2
 ```
 
 Again, `Widgets::data` returns an lvalue reference, and, again, the lvalue reference is an lvalue, so, again, our new object (`vals2`) is copy constructed from `values` inside the `Widget`. This time, though, the `Widget` is the temporary object returned from `makeWidget` (i.e., an rvalue), so copying the `std::vector` inside it is a waste of time. It’d be preferable to move it, but, because `data` is returning an lvalue reference, the rules of C++ require that compilers generate code for a copy. (There’s some wiggle room for optimization through what is known as the “as if rule,” but you’d be foolish to rely on your compilers finding a way to take advantage of it.)
@@ -217,11 +217,15 @@ public:
   using DataType = std::vector<double>;
   …
 
-  DataType& data() &                // for lvalue Widgets,
-  { return values; }                // return lvalue
+  DataType& data() &  // for lvalue Widgets,
+  {
+    return values;
+  }  // return lvalue
 
-  DataType data() &&                // for rvalue Widgets,
-  { return std::move(values); }     // return rvalue
+  DataType data() &&  // for rvalue Widgets,
+  {
+    return std::move(values);
+  }  // return rvalue
   …
 
 private:
@@ -232,9 +236,9 @@ private:
 Notice the differing return types from the `data` overloads. The lvalue reference overload returns an lvalue reference (i.e., an lvalue), and the rvalue reference overload returns a temporary object (i.e., an rvalue). This means that client code now behaves as we’d like:
 
 ```cpp
-auto vals1 = w.data();             // calls lvalue overload for
-                                   // Widget::data, copy-
-                                   // constructs vals1
+auto vals1 = w.data();  // calls lvalue overload for
+                        // Widget::data, copy-
+                        // constructs vals1
 
 auto vals2 = makeWidget().data();  // calls rvalue overload for
                                    // Widget::data, move-

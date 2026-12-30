@@ -32,9 +32,11 @@ private:
 ```cpp
 class Widget {
 public:
-  template<typename T>
-  void setName(T&& newName)             // newName是个
-  { name = std::forward<T>(newName); }  // 万能引用
+  template <typename T>
+  void setName(T&& newName)  // newName是个
+  {
+    name = std::forward<T>(newName);
+  }  // 万能引用
 
   …
 };
@@ -47,25 +49,27 @@ public:
 ```cpp
 class Widget {
 public:
-  template<typename T>
-  void setName(T&& newName)            // 万能引用
-  { name = std::move(newName); }       // 可以编译，但是
-  …                                    // 糟糕透顶！
+  template <typename T>
+  void setName(T&& newName)  // 万能引用
+  {
+    name = std::move(newName);
+  }    // 可以编译，但是
+  …  // 糟糕透顶！
 
 private:
-  std::string name;
+  std::string                        name;
   std::shared_ptr<SomeDataStructure> p;
 };
 
-std::string getWidgetName();           // 工厂函数
+std::string getWidgetName();  // 工厂函数
 
 Widget w;
 
-auto n = getWidgetName();              // n 是个局部变量
+auto n = getWidgetName();  // n 是个局部变量
 
-w.setName(n);                          // 将 n 移入了 w！
+w.setName(n);  // 将 n 移入了 w！
 
-…                                      // n 的值变得未知
+…  // n 的值变得未知
 ```
 
 这里，局部变量 n 被传递给 w.`setName`，而调用者会合情合理地假定这是一个对 n 的只读操作。但由于 `setName` 函数内部使用了 `std::move` 把它的引用形参无条件地强制转换到右值，n 的值就会被移入 w.`name`。这么一来，调用完 `setName` 函数返回时，n 将变成一个不确定的值。这样的行为会让调用者绝望，甚至抓狂。
@@ -76,10 +80,14 @@ w.setName(n);                          // 将 n 移入了 w！
 class Widget {
 public:
   void setName(const std::string& newName)  // 从常量左值
-  { name = newName; }                       // 取得赋值
+  {
+    name = newName;
+  }  // 取得赋值
 
-  void setName(std::string&& newName)       // 从右值
-  { name = std::move(newName); }            // 取得赋值
+  void setName(std::string&& newName)  // 从右值
+  {
+    name = std::move(newName);
+  }  // 取得赋值
 
   …
 };
@@ -96,10 +104,10 @@ w.setName("Adela Novak");
 然而，依左值和右值的重载的最严重问题并不是代码膨胀或者对习惯用法的背离，甚至也不是运行期的效率折损，而是这种设计的可扩展性太差。`Widget`::`setName` 只有一个形参，因此两个重载就够了，但是对于那些有多个形参的函数，每个形参都需要一个左值和一个右值，从而重载函数的个数会呈几何级数增长：有 n 个形参，就需要 2"个重载函数。更糟糕的是有些函数（实际上是函数模板）会有无穷多个形参，而每个形参都可能是左值或是右值。这种函数的榜样就是 `std::make_shared`，如果谈到 C++14，那就还有 `std::make_unique`（参见[条款 21](./item-21.md)）。看看它们最常用的重载版本的声明部分：
 
 ```cpp
-template<class T, class... Args>            // 选自C++11
+template <class T, class... Args>           // 选自C++11
 shared_ptr<T> make_shared(Args&&... args);  // 标准
 
-template<class T, class... Args>            // 选自C++14
+template <class T, class... Args>           // 选自C++14
 unique_ptr<T> make_unique(Args&&... args);  // 标准
 ```
 
@@ -108,18 +116,18 @@ unique_ptr<T> make_unique(Args&&... args);  // 标准
 好吧，只能说通常这是你应该做的。而且，你最终是会这么做的。但一开始这并不一定就是你想做的。有些情况下，你会想要在单一函数内将某个对象不止一次地绑定到右值引用或者万能引用，而且你想保证完成对该对象的其他所有操作之前，其值不被移走。在这种情况下，你就得仅在最后一次使用该引用时，对其实施 `std::move`（右值引用）或 `std::forward`（万能引用）。例如：
 
 ```cpp
-template<typename T>                       // text是个
-void setSignText(T&& text)                 // 万能引用
+template <typename T>       // text是个
+void setSignText(T&& text)  // 万能引用
 {
-  sign.setText(text);                      // 使用text，
-                                           // 但不改动其值
+  sign.setText(text);  // 使用text，
+                       // 但不改动其值
 
-  auto now =                               // 取得当前时间
-    std::chrono::system_clock::now();
+  auto now =  // 取得当前时间
+      std::chrono::system_clock::now();
 
   signHistory.add(now,
                   std::forward<T>(text));  // 有条件地
-}                                          // 将text强制转换成右值型别
+}  // 将text强制转换成右值型别
 ```
 
 在这里，我们想要保证 `text` 的值不会被 sign.setText 修改，因为还要在调用 signHistory.add 时使用该值。因此，`std::forward` 仅仅实施在该万能引用最后一次使用的场合。
@@ -129,23 +137,21 @@ void setSignText(T&& text)                 // 万能引用
 在按值返回的函数中，如果返回的是绑定到一个右值引用或一个万能引用的对象，则当你返回该引用时，应该对其实施 `std::move` 或者 `std::forward`。为了明白为什么要这样做，考虑一个 `operator`+ 函数，用以实现矩阵加法。位于运算符左侧的矩阵已知是个右值（因此它的存储空间可以复用，以保存矩阵的和）：
 
 ```cpp
-Matrix                    // 按值返回
-operator+(Matrix&& lhs, const Matrix& rhs)
-{
+Matrix  // 按值返回
+operator+(Matrix&& lhs, const Matrix& rhs) {
   lhs += rhs;
   return std::move(lhs);  // 将1hs移入
-}                         // 返回值
+}  // 返回值
 ```
 
 通过在返回语句中把 `lhs` 强制转换成右值型别（经由 `std::move`），`lhs` 会被移入函数的返回值存储位置。如果把 `std::move` 的调用省去：
 
 ```cpp
-Matrix         // 同上
-operator+(Matrix&& lhs, const Matrix& rhs)
-{
+Matrix  // 同上
+operator+(Matrix&& lhs, const Matrix& rhs) {
   lhs += rhs;
   return lhs;  // 将lhs 复制入
-}              // 返回值
+}  // 返回值
 ```
 
 `lhs` 是个左值这一事实会强迫编译器将其复制入返回值存储位置。假定 `Matrix` 型别支持移动构造，这将比复制构造效率更高，从而在返回语句中使用 `std::move` 会产生更高效的代码。
@@ -155,13 +161,13 @@ operator+(Matrix&& lhs, const Matrix& rhs)
 对于万能引用和 `std::forward` 来说，情况类似。考虑函数模板 `reduceAndCopy`，它接收一个可能未约分的 `Fraction` 对象，实施约分，然后返回一个约分后值的副本。如果原始对象是一个右值，它的值应当被移动到返回值上（这样可以避免制造副本的成本）。但如果原始对象是一个左值，那就必须创建出实实在在的副本来。因此：
 
 ```cpp
-template<typename T>
-Fraction                         // 按值返回
-reduceAndCopy(T&& frac)          // 万能引用形参
+template <typename T>
+Fraction                 // 按值返回
+reduceAndCopy(T&& frac)  // 万能引用形参
 {
   frac.reduce();
   return std::forward<T>(frac);  // 对于右值．是移入返回值
-}                                // 对于左值，是复制人返回值
+}  // 对于左值，是复制人返回值
 ```
 
 如果省去对 `std::forward` 的调用，则 `frac` 会无条件地复制入到 `reduceAndCopy` 的返回值。
@@ -171,24 +177,24 @@ reduceAndCopy(T&& frac)          // 万能引用形参
 ```cpp
 Widget makeWidget()  // makeWidget的“复制”版本
 {
-  Widget w;          // 局部变量
-                     // 操作W
+  Widget w;  // 局部变量
+             // 操作W
 
   …
 
-  return w;          // 将w“复制”入返回值
+  return w;  // 将w“复制”入返回值
 }
 ```
 
 从而可以通过将“复制”转换为移动来“优化”：
 
 ```cpp
-Widget makeWidget()     // makeWidget的移动版本
+Widget makeWidget()  // makeWidget的移动版本
 {
   Widget w;
   …
   return std::move(w);  // 将w移入返回值
-}                       // （别这样做！）
+}  // （别这样做！）
 ```
 
 我有意使用了引号，来说明这里的推理是错误的。但错在哪里呢？
@@ -232,12 +238,11 @@ Widget makeWidget()  // 同上例
 编译器必须要么省略 w 的复制操作，要么让函数进行特别处理，以与下面这样的代码等价：
 
 ```cpp
-Widget makeWidget()
-{
+Widget makeWidget() {
   Widget w;
   …
   return std::move(w);  // W会作为右值处理，
-}                       // 原因是复制省略没有实施
+}  // 原因是复制省略没有实施
 ```
 
 上述情况与按值传递的函数形参类似。它们作为函数返回值时，不适合实施复制省略，但编译器必须在其返回时作为右值处理。以结果论，如果你的代码看起来是这样的：
@@ -253,8 +258,7 @@ Widget makeWidget(Widget w)  // 按值传递的形参，
 在编译器必须处理上面这段代码，以使它们与以下代码等价：
 
 ```cpp
-Widget makeWidget(Widget w)
-{
+Widget makeWidget(Widget w) {
   …
   return std::move(w);  // 将w作为右值处理
 }

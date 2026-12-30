@@ -5,16 +5,16 @@
 欲声明指涉到某型别 T 的右值引用，就写作 T&&。于是理所当然地，当你在代码中看到“T&&”时，会把它当作一个右值引用。哎呀，其实并没有这么简单：
 
 ```cpp
-void f(Widget&& param);    // 右值引用
+void f(Widget&& param);  // 右值引用
 
 Widget&& var1 = Widget();  // 右值引用
-auto&& var2 = var1;              // 非右值引用
+auto&&   var2 = var1;      // 非右值引用
 
-template<typename T>
+template <typename T>
 void f(std::vector<T>&& param);  // 右值引用
 
-template<typename T>
-void f(T&& param);               // 非右值引用
+template <typename T>
+void f(T&& param);  // 非右值引用
 ```
 
 实际上，“T&&”有两种不同的含义。其中一种含义，理所当然，是右值引用。正如期望，它们仅仅会绑定到右值，而其主要的存在理由（raison d'etre），在于识别出可移对象。
@@ -24,7 +24,7 @@ void f(T&& param);               // 非右值引用
 万能引用会在两种场景下现身。最常见的一种场景是函数模板的形参，比如这个来自上方示例代码的例子：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T&& param);  // param是个万能引用
 ```
 
@@ -37,8 +37,8 @@ auto&& var2 = var1;  // var2是个万能引用
 这两个场景的共同之处，在于它们都涉及型别推导。在模板 f 中，`param` 的型别是推导得到的；而在 var2 的声明语句中，var2 的型别也是推导得到的。相比之下，下面这些例子则不涉及型别推导（同样来自上面的示例代码）。如果你看到了“T&&”，却没有其涉及的型别推导，那么，你看到的就是个右值引用：
 
 ```cpp
-void f(Widget&& param);  // 不涉及型别推导；
-                         // param是个右值引用
+void f(Widget&& param);    // 不涉及型别推导；
+                           // param是个右值引用
 Widget&& var1 = Widget();  // 不涉及型别推导：
                            // var1是个右值引用
 ```
@@ -48,22 +48,22 @@ Widget&& var1 = Widget();  // 不涉及型别推导：
 因为万能引用首先是个引用，所以初始化是必需的。万能引用的初始化物会决定它代表的是个左值还是右值引用：如果初始化物是右值，万能引用就会对应到一个右值引用；如果初始化物是左值，万能引用就会对应到一个左值引用。对于作为函数形参的万能引用而言，初始化物在调用处提供：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T&& param);  // param是个万能引用
 
 Widget w;
-f(w);               // 左值被传递给f；
-                    // param的型别是Widget&（即l一个左值引用）
+f(w);  // 左值被传递给f；
+       // param的型别是Widget&（即l一个左值引用）
 
-f(std::move(w));    // 右值被传递给f；
-                    // param的型别是Widget&&（即-个右值引用）
+f(std::move(w));  // 右值被传递给f；
+                  // param的型别是Widget&&（即-个右值引用）
 ```
 
 若要使一个引用成为万能引用，其涉及型别推导是必要条件，但还不是充分条件。引用声明的形式也必须正确无误，并且该形式被限定得很死：必须得正好形如“T&&”才行。再来温习一下前述示例代码：
 
 ```cpp
-template<typename T>
-void f(std::vector<T>&& param); // param 是个右值引用
+template <typename T>
+void f(std::vector<T>&& param);  // param 是个右值引用
 ```
 
 当 f 被调用时，型别 T 将被推导（除非调用者显式指明了型别，这是一种我们不必操心的边界情况），但 `param` 的型别声明的形式不是“T&&”，而是“`std::vector`&lt;T&gt;&&”，这就排除了 `param` 是个万能引用的可能性。因此，`param` 是个右值引用，这个事实在你试图传递一个左值给 f 时编译器会很乐意为你确认出来：
@@ -76,15 +76,15 @@ f(v);  // 错误！不能给-个右值引用绑定个左值
 即使是一个 `const` 饰词的存在，也足以夺一个引用成为万能引用的资格：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(const T&& param);  // param是个右值引用
 ```
 
 如果你在一个模板内看到一个函数形参的型别写作“T&&”，你可能会想当然地认为它肯定是个万能引用。不能想当然。这是因为，“位于模板内”并不能保证“一定涉及型别推导”。考虑下面这个在 `std::vector` 内的 `push_back` 成员函数：
 
 ```cpp
-template<class T, class Allocator = allocator<T>>  // 来自
-class vector {                                     // C++标准
+template <class T, class Allocator = allocator<T>>  // 来自
+class vector {                                      // C++标准
 public:
   void push_back(T&& x);
   …
@@ -112,8 +112,8 @@ public:
 作为对比，同样是在 `std::vector` 内，和 `push_back` 概念上类似的成员函数 `emplace_back` 却实实在在地涉及型别推导：
 
 ```cpp
-template<class T, class Allocator = allocator<T>>  // 仍然来自
-class vector {                                     // C++标准
+template <class T, class Allocator = allocator<T>>  // 仍然来自
+class vector {                                      // C++标准
 public:
   template <class... Args>
   void emplace_back(Args&&... args);
@@ -126,7 +126,7 @@ public:
 `emplace_back` 的型别形参的名字是 `Args`，但它仍然是一个万能引用，这再次印证了我之前所说的话，即万能引用的形式必须是“T&&”，但没必要一定要取“T”这个名字。例如，下面的模板取用的是个万能引用，因为其形式（type&&）正确无误，并且 param 的型别乃是推导而来（再次强调，调用者显式指定型别的边界情况要予以排除）：
 
 ```cpp
-template<typename MyTemplateType>       // param是个
+template <typename MyTemplateType>      // param是个
 void someFunc(MyTemplateType&& param);  // 万能引用
 ```
 

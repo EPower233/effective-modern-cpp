@@ -20,7 +20,7 @@ f(expr);  // 以某表达式调用f
 在编译期，编译器会通过 `expr` 推导两个型别：一个是 T 的型别，另一个是 `ParamType` 的型别，这两个型别往往不一样。因为，`ParamType` 常会包含了一些饰词，如 `const` 或引用符号等限定词。例如，若模板声明如下：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(const T& param);  // ParamType是constT&
 ```
 
@@ -45,7 +45,7 @@ f(x);  // 以..-个int调用f
 这么一来，我们就有了三种型别推导场景进行分情况考察。在对它们逐一考察时，我们仍采用前述模板和调用的一般形式。
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(ParamType param);
 
 f(expr);  // 从expr 来推导T和 ParamType 的型别
@@ -62,22 +62,22 @@ f(expr);  // 从expr 来推导T和 ParamType 的型别
 例如，我们的模式如下：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T& param);  // param是个引用
 ```
 
 又声明了下列变量：
 
 ```cpp
-int x = 27;         // x的型别是int
-const int cx = x;   // cx的型别是constint
-const int& rx = x;  // rx是x的型别为constint的引引用
+int        x  = 27;  // x的型别是int
+const int  cx = x;   // cx的型别是constint
+const int& rx = x;   // rx是x的型别为constint的引引用
 ```
 
 在各次调用中，对 `param` 和 T 的型别推导结果如下：
 
 ```cpp
-f(x);   // 丫的型别是int，param的型别是int&
+f(x);  // 丫的型别是int，param的型别是int&
 
 f(cx);  // T的型别是constint，param的型别是constint&
 
@@ -93,18 +93,18 @@ f(rx);  // T的型别是const int，param的型别是constint&
 如果我们将形参型别从 T&改为 `const T&`，结果会有一点变化，但这些变化并没有什么出人意料之处。`cx` 和 `rx` 的常量性仍然得到了满足，但是由于我们现在会假定 `param` 具有 `const` 引用型别，T 的型别推导结果中包含 `const` 也就没有必要了。
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(const T& param);  // param现在是个const引I用了
 
-int x = 27;              // 同前
-const int cx = x;        // 同前
-const int& rx = x;       // 同前
+int        x  = 27;  // 同前
+const int  cx = x;   // 同前
+const int& rx = x;   // 同前
 
-f(x);                    // T的型别是int，param的型别是constint&
+f(x);  // T的型别是int，param的型别是constint&
 
-f(cx);                   // T的型别是int，param的型别是constint&
+f(cx);  // T的型别是int，param的型别是constint&
 
-f(rx);                   // T的型别是int，param的型别是constint&
+f(rx);  // T的型别是int，param的型别是constint&
 ```
 
 一如前例，`rx` 的引用性在型别推导过程中是被忽略的。
@@ -112,14 +112,14 @@ f(rx);                   // T的型别是int，param的型别是constint&
 如果 `param` 是个指针（或指涉到 `const` 对象的指针）而非引用，运作方式本质上并无不同：
 
 ```cpp
-template<typename T>
-void f(T* param);    // param现在是个指针了
+template <typename T>
+void f(T* param);  // param现在是个指针了
 
-int x = 27;          // 同前
-const int *px = &x;  // px是指涉到x的指针，型别为constint
+int        x  = 27;  // 同前
+const int* px = &x;  // px是指涉到x的指针，型别为constint
 f(&x);               // T的型别是int，param的型别是int*
 
-f(px);               // T的型别是constint，param的型别是const int*
+f(px);  // T的型别是constint，param的型别是const int*
 ```
 
 读到这里，也许你已经开始呵欠连连，脑袋发沉。因为 C++ 的型别推导规则对于引用和指针形参的运作方式是如此自然，还要把它们一一写下真是无聊。一切都那么明显！这正符合你对于型别推导系统的期望。
@@ -135,23 +135,23 @@ f(px);               // T的型别是constint，param的型别是const int*
 例如：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T&& param);  // param现在是个万能引用
 
-int x = 27;         // 同前
-const int cx = x;   // 同前
-const int& rx = x;  // 同前
+int        x  = 27;  // 同前
+const int  cx = x;   // 同前
+const int& rx = x;   // 同前
 
-f(x);               // ×是个左值，所以T的型别是int&，param的型别也是int&
+f(x);  // ×是个左值，所以T的型别是int&，param的型别也是int&
 
-f(cx);              // cx是个左值，所以T的型别是constint&，
-                    // param的型别也是constint&
+f(cx);  // cx是个左值，所以T的型别是constint&，
+        // param的型别也是constint&
 
-f(rx);              // rx是个左值，所以T的型别是constint&，
-                    // param的型别也是constint&
+f(rx);  // rx是个左值，所以T的型别是constint&，
+        // param的型别也是constint&
 
-f(27);              // 27是个右值，所以T的型别是int，
-                    // 这么一来，param的型别就成了int&&
+f(27);  // 27是个右值，所以T的型别是int，
+        // 这么一来，param的型别就成了int&&
 ```
 
 [条款 24](./item-24.md) 详尽解释了为何上述例子会产生这样的结果。关键之处在于，万能引用形参的型别推导规则不同于左值引用和右值引用形参。具体地，当遇到万能引用时，型别推导规则会区分实参是左值还是右值。而非万能引用是从来不会作这样的区分的。
@@ -161,7 +161,7 @@ f(27);              // 27是个右值，所以T的型别是int，
 当 `ParamType` 既非指针也非引用时，我们面对的就是所谓按值传递了：
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T param);  // param 现在是按值传递
 ```
 
@@ -174,15 +174,15 @@ void f(T param);  // param 现在是按值传递
 所以，
 
 ```cpp
-int x = 27;         // 同前
-const int cx = x;   // 同前
-const int& rx = x;  // 同前
+int        x  = 27;  // 同前
+const int  cx = x;   // 同前
+const int& rx = x;   // 同前
 
-f(x);               // T和param的型别都是int
+f(x);  // T和param的型别都是int
 
-f(cx);              // T和param的型别还都是int
+f(cx);  // T和param的型别还都是int
 
-f(rx);              // T和param的型别仍都是int
+f(rx);  // T和param的型别仍都是int
 ```
 
 请注意，即使 `cx` 和 `rx` 代表 `const` 值，`param` 仍然不具有 `const` 型别。这是合理的。`param` 是个完全独立于 `cx` 和 `rx` 存在的对象——是 `cx` 和 `rx` 的一个副本。从而 `cx` 和 `rx` 不可修改这一事实并不能说明 `param` 是否可以修改。正是由于这一原因，`expr` 的常量性以及挥发性（volatileness，若有）可以在推导 `param` 的型别时加以忽略：仅仅由于 `expr` 不可修改，并不能断定其副本也不可修改。
@@ -190,13 +190,13 @@ f(rx);              // T和param的型别仍都是int
 需要重点说明的是，`const`（和 `volatile`）仅会在按值形参处被忽略。正如此前所见，若形参是 `const` 的引用或指针，`expr` 的常量性会在型别推导过程中加以保留。但是，考虑这种情况：`expr` 是个指涉到 `const` 对象的 `const` 指针，且 `expr` 按值传给 `param`:
 
 ```cpp
-template<typename T>
-void f(T param);         // param 仍按值传递
+template <typename T>
+void f(T param);  // param 仍按值传递
 
 const char* const ptr =  // ptr是个指涉到const对象的const指针
-  "Fun with pointers";
+    "Fun with pointers";
 
-f(ptr);                  // 传递型别为constchar*const的实参
+f(ptr);  // 传递型别为constchar*const的实参
 ```
 
 这里，位于星号右侧的 `const` 将 `ptr` 声明为 cost：`ptr` 不可以指涉到其他内存位置，也不可被置为 null&#91;位于星号左侧的 `const` 则将 `ptr` 指涉到的对象（那个字符串）为 `const`，即该字符串不可修改&#93;。可 `ptr` 被传递给 f 时，这个指针本身将会按比特复制给 `param`。换言之，`ptr` 这个指针自己会被按值传递。依照按值传递形参的型别推导规则，`ptr` 的常量性会被忽略，`param` 的型别会被推导为 `const` `char`&#42;，即一个可修改的、指涉到一个 `const` 字符串的指针。在型别推导的过程中，`ptr` 指涉到的对象的常量性会得到保留，但其自身的常量性则会在以复制方式创建新指针 `param` 的过程中被忽略。
@@ -208,7 +208,7 @@ f(ptr);                  // 传递型别为constchar*const的实参
 ```cpp
 const char name[] = "J. P. Briggs";  // name 的型别是 const char[13]
 
-const char * ptrToName = name;       // 数组退化成指针
+const char* ptrToName = name;  // 数组退化成指针
 ```
 
 这里，型别为 `const` `char`&#42;的指针 `ptrToName` 是通过 `name` 来初始化的，而后者的型别是 `const` `char`&#91;13&#93;。这两个型别（`const` `char`&#42;和 `const` `char`&#91;13&#93;）并不统一，但是因为数组到指针的退化规则地存在，上述代码能够通过编译。
@@ -216,7 +216,7 @@ const char * ptrToName = name;       // 数组退化成指针
 但当一个数组传递给持有按值形参的模板时，又会怎样呢？
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T param);  // 持有按值形参的模板
 f(name);          // T和param的型别会被推导成什么呢？
 ```
@@ -244,7 +244,7 @@ f(name);  // name是个数组，但T的型别却被推导成constchar*
 难点来了。尽管函数无法声明真正的数组型别的形参，它们却能够将形参声明成数组的引用！所以，如果我们修改模板 f，指定按引用方式传递其实参，
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(T& param);  // 按引用方式传递形参的模板
 ```
 
@@ -261,7 +261,7 @@ f(name);  // f传递---个数组
 ```cpp
 // 以编译期常量形式返回数组尺寸
 // （该数组形参未起名字，因为我们只关心其含有的元素个数）
-template<typename T, std::size_t N>                 // 关于 constexpr
+template <typename T, std::size_t N>                // 关于 constexpr
 constexpr std::size_t arraySize(T (&)[N]) noexcept  // 和 noexcept
 {                                                   // 的说明，
   return N;                                         // 请参考下文
@@ -271,9 +271,9 @@ constexpr std::size_t arraySize(T (&)[N]) noexcept  // 和 noexcept
 如[条款 15](./item-15.md) 所释，将该函数声明为 `constexpr`，能够使得其返回值在编译期就可用。从而就可以在声明一个数组时，指定其尺寸和另一数组相同，而后者的尺寸则从花括号初始化式（braced initializer）计算得出：
 
 ```cpp
-int keyVals[] = { 1, 3, 7, 9, 11, 22, 35 };  // keyVals含有7个元素
+int keyVals[] = {1, 3, 7, 9, 11, 22, 35};  // keyVals含有7个元素
 
-int mappedVals[arraySize(keyVals)];          // mappedVals被指定与之相同
+int mappedVals[arraySize(keyVals)];  // mappedVals被指定与之相同
 ```
 
 当然，身为一名现代 C++ 程序员，相对于内建数组，你自然会优先选用 `std::array`:
@@ -291,17 +291,17 @@ std::array<int, arraySize(keyVals)> mappedVals;  // mappedVals 也指定为 7 �
 ```cpp
 void someFunc(int, double);  // someFunc是个函数，
                              // 其型别为void(int，double)
-template<typename T>
-void f1(T param);   // 在f1中，param按值传递
+template <typename T>
+void f1(T param);  // 在f1中，param按值传递
 
-template<typename T>
+template <typename T>
 void f2(T& param);  // 在f1中，param按引i用传递
 
-f1(someFunc);       // param被推导为函数指针，
-                    // 具体型别是void（*)（int，double）
+f1(someFunc);  // param被推导为函数指针，
+               // 具体型别是void（*)（int，double）
 
-f2(someFunc);       // param被推导为函数引i用，
-                    // 具体型别是void（&)（int，double）
+f2(someFunc);  // param被推导为函数引i用，
+               // 具体型别是void（&)（int，double）
 ```
 
 在实践中，这些型别推导结果和前面讲过的没什么不一样。不过，如果你打算了解数组向指针的退化，那么就顺便也了解一下函数向针对的退化好了。

@@ -1,0 +1,79 @@
+{
+  "slug": "effective-modern-cpp",
+  "pages": {
+    "item-18.md": [
+      {
+        "zh": "investments",
+        "en": "investments",
+        "use": "en",
+        "zhCaption": "Investment 及其三个派生类",
+        "enCaption": "Investment and its three derived classes",
+        "sha256": "eabf1e54cfcfb7c156d0fab7641365e90cf599fbc4db0deaed2e95707e1b1205"
+      }
+    ],
+    "item-19.md": [
+      {
+        "zh": "shared-ptr",
+        "en": "shared-ptr",
+        "use": "localized",
+        "zhCaption": "shared_ptr 的对象指针与控制块",
+        "enCaption": "A shared pointer, its object and its control block",
+        "sha256": "f216ef34692860ce14030d44faff275ddd5d6404e1dd3e32122cc7ed3ac07050"
+      }
+    ],
+    "item-20.md": [
+      {
+        "zh": "owners",
+        "en": "owners",
+        "use": "en",
+        "zhCaption": "A 和 C 共享 B 的所有权",
+        "enCaption": "A and C share ownership of B",
+        "sha256": "2f0fd96207c0b6413a2a51448302f96d47ff6b480652a16bad903d941d0bb091"
+      },
+      {
+        "zh": "back-pointer",
+        "en": "back-pointer",
+        "use": "en",
+        "zhCaption": "从 B 到 A 的回指",
+        "enCaption": "Adding a back pointer from B to A",
+        "sha256": "32de0f7f98be49505bfd279f2df15c5f76212db9465812884fc819349fd450d0"
+      }
+    ],
+    "item-29.md": [
+      {
+        "zh": "vector-move",
+        "en": "vector-move",
+        "use": "en",
+        "zhCaption": "移动 vector 时转移存储区",
+        "enCaption": "Moving a vector transfers its storage",
+        "sha256": "daeba936416e70384c5929b2a799608c6e7e6275c638771ed1f00de405762930"
+      },
+      {
+        "zh": "array-move",
+        "en": "array-move",
+        "use": "localized",
+        "zhCaption": "移动 array 时逐个移动元素",
+        "enCaption": "Moving an array moves its elements individually",
+        "sha256": "f9f9cbea90841eab5651459856656627ecf53ac477df526b13978e6401a6fb22"
+      }
+    ],
+    "item-38.md": [
+      {
+        "zh": "future",
+        "en": "future",
+        "use": "localized",
+        "zhCaption": "期值与承诺连接调用方和被调用方",
+        "enCaption": "The future and the promise connect caller and callee",
+        "sha256": "7a48be1dec28292091b07539945c6f79d51b7cb6ef77b8c1c8e64111f992a763"
+      },
+      {
+        "zh": "shared-state",
+        "en": "shared-state",
+        "use": "localized",
+        "zhCaption": "共享状态存放异步计算的结果",
+        "enCaption": "The shared state holds the result of the asynchronous computation",
+        "sha256": "93b21d784ea497f3bfc038b545bd9e1cda38a7b9f9298d256f2f6eb6c8a3ec54"
+      }
+    ]
+  }
+}

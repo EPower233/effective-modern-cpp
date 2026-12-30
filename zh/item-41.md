@@ -6,11 +6,15 @@
 class Widget {
 public:
   void addName(const std::string& newName)  // 接受左值
-  { names.push_back(newName); }             // 对其实施复制
+  {
+    names.push_back(newName);
+  }  // 对其实施复制
 
-  void addName(std::string&& newName)       // 接受右值
-  { names.push_back(std::move(newName)); }  // 对其实施移动
-                                            // 关于std：：move的用法，参见条款25
+  void addName(std::string&& newName)  // 接受右值
+  {
+    names.push_back(std::move(newName));
+  }  // 对其实施移动
+     // 关于std：：move的用法，参见条款25
 private:
   std::vector<std::string> names;
 };
@@ -27,13 +31,12 @@ private:
 ```cpp
 class Widget {
 public:
-  template<typename T>                          // 接受左值
+  template <typename T>                         // 接受左值
   void addName(T&& newName)                     // 也接受右值
   {                                             // 对左值实施复制
     names.push_back(std::forward<T>(newName));  // 对右值实施移动
-  }                                             // 关于std：：forward的用法，参见条款25
+  }  // 关于std：：forward的用法，参见条款25
   …
-
 };
 ```
 
@@ -48,11 +51,12 @@ public:
 ```cpp
 class Widget {
 public:
-  void addName(std::string newName)         // 既接受左值
-  { names.push_back(std::move(newName)); }  // 也接受右值，对后者实施移动
+  void addName(std::string newName)  // 既接受左值
+  {
+    names.push_back(std::move(newName));
+  }  // 也接受右值，对后者实施移动
 
   …
-
 };
 ```
 
@@ -69,7 +73,7 @@ Widget w;
 
 std::string name("Bart");
 
-w.addName(name);            // 在调addName时传人左值
+w.addName(name);  // 在调addName时传人左值
 
 …
 
@@ -86,11 +90,9 @@ w.addName(name + "Jenne");  // 在调addName时传人右值
 ```cpp
 class Widget {  // 途径：
 public:         // 针对左值和右值重载
-  void addName(const std::string& newName)
-  { names.push_back(newName); }
+  void addName(const std::string& newName) { names.push_back(newName); }
 
-  void addName(std::string&& newName)
-  { names.push_back(std::move(newName)); }
+  void addName(std::string&& newName) { names.push_back(std::move(newName)); }
   …
 
 private:
@@ -99,16 +101,16 @@ private:
 
 class Widget {  // 途径二：
 public:         // 使用万能引用
-  template<typename T>
-  void addName(T&& newName)
-  { names.push_back(std::forward<T>(newName)); }
+  template <typename T>
+  void addName(T&& newName) {
+    names.push_back(std::forward<T>(newName));
+  }
   …
 };
 
 class Widget {  // 途径三：
 public:         // 按值传递
-  void addName(std::string newName)
-  { names.push_back(std::move(newName)); }
+  void addName(std::string newName) { names.push_back(std::move(newName)); }
   …
 };
 ```
@@ -124,7 +126,7 @@ Widget w;
 
 std::string name("Bart");
 
-w.addName(name);            // 传入左值
+w.addName(name);  // 传入左值
 
 …
 
@@ -157,8 +159,7 @@ w.addName(name + "Jenne");  // 传入右值
 class Widget {
 public:
   …
-  void setPtr(std::unique_ptr<std::string>&& ptr)
-  { p = std::move(ptr); }
+  void setPtr(std::unique_ptr<std::string>&& ptr) { p = std::move(ptr); }
 
 private:
   std::unique_ptr<std::string> p;
@@ -183,8 +184,7 @@ class Widget {
 public:
   …
 
-  void setPtr(std::unique_ptr<std::string> ptr)
-  { p = std::move(ptr); }
+  void setPtr(std::unique_ptr<std::string> ptr) { p = std::move(ptr); }
 
   …
 };
@@ -201,13 +201,10 @@ public:
 ```cpp
 class Widget {
 public:
-  void addName(std::string newName)
-  {
-    if ((newName.length() >= minLen) &&
-        (newName.length() <= maxLen))
-      {
-        names.push_back(std::move(newName));
-      }
+  void addName(std::string newName) {
+    if ((newName.length() >= minLen) && (newName.length() <= maxLen)) {
+      names.push_back(std::move(newName));
+    }
   }
   …
 
@@ -226,15 +223,17 @@ private:
 class Password {
 public:
   explicit Password(std::string pwd)  // 按值传递
-  : text(std::move(pwd)) {}           // 对text实施构造
+      : text(std::move(pwd)) {}       // 对text实施构造
 
-  void changeTo(std::string newPwd)   // 按值传递
-  { text = std::move(newPwd); }       // 对text实施赋值
+  void changeTo(std::string newPwd)  // 按值传递
+  {
+    text = std::move(newPwd);
+  }  // 对text实施赋值
 
   …
 
 private:
-  std::string text;                   // 表示密文
+  std::string text;  // 表示密文
 };
 ```
 
@@ -267,9 +266,8 @@ public:
 
   void changeTo(const std::string& newPwd)  // 为左值而准备的重载
   {
-
-    text = newPwd;                          // 在下式成立的前提下，可以复用text的内存
-                                            // text.capacity() >= newPwd.size()
+    text = newPwd;  // 在下式成立的前提下，可以复用text的内存
+                    // text.capacity() >= newPwd.size()
   }
 
 private:
@@ -292,21 +290,25 @@ private:
 还有一个与效率无关，但仍需要之牢记的议题是，不同于按引用传递，按值传递较容易遭遇切片问题。这个问题在 C++98 中已是老生常谈，所以我不会展开，但是如果你有个函数被设计用以接受一个基类型别或从它派生的任何型别的形参，你肯定不会想要声明该型别的按值传递形参，因为传入的任何可能的派生型别对象的派生类特征都将被“截切”掉：
 
 ```cpp
-class Widget { ... };                          // 基类
+class Widget {
+  ...
+};  // 基类
 
-class SpecialWidget: public Widget { ... };     // 派生类
+class SpecialWidget : public Widget {
+  ...
+};  // 派生类
 
-void processWidget(Widget w);                  // 为任何 Widget 而设计的函数
-                                               // 包括派生型别
-                                               // 会受到切片问题的侵害
+void processWidget(Widget w);  // 为任何 Widget 而设计的函数
+                               // 包括派生型别
+                               // 会受到切片问题的侵害
 ...
 
 SpecialWidget sw;
 
 ...
 
-processWidget(sw);                     // processWidget 看到的只是
-                                       // 一个 Widget 而非 SpecialWidget 型别的对象！
+processWidget(sw);  // processWidget 看到的只是
+                    // 一个 Widget 而非 SpecialWidget 型别的对象！
 ```
 
 如果你对切片问题尚不熟悉，搜索引擎和互联网是你的朋友，那上面的相关信息汗牛充栋。你会了解到，切片问题的存在是按值传递在 C++98 中如此声名狼藉的另一原因（比影响性能更甚）。为何你在初学 C++ 程序设计时就会被告知的事项之一，就是避免按值传递用户自定义型别对象，这也不无理由。

@@ -19,39 +19,39 @@
 我们可能会撰写出这样的代码：
 
 ```cpp
-constexpr auto tenMillion = 10000000;         // 关于 constexpr
-                                              // 参见条款15
+constexpr auto tenMillion = 10000000;  // 关于 constexpr
+                                       // 参见条款15
 
-bool doWork(std::function<bool(int)> filter,  // 返回值代表
-            int maxVal = tenMillion)          // 计算是否执行了
-                                              // 关于std::function
-                                              // 参见条款2
+bool doWork(std::function<bool(int)> filter,               // 返回值代表
+            int                      maxVal = tenMillion)  // 计算是否执行了
+                                                           // 关于std::function
+                                                           // 参见条款2
 {
-
-  std::vector<int> goodVals;                  // 筛出的值
+  std::vector<int> goodVals;  // 筛出的值
 
   std::thread t([&filter, maxVal, &goodVals]  // 遍历 goodVals
                 {
-                  for (auto i = 0; i <= maxVal; ++i)
-                   { if (filter(i)) goodVals.push_back(i); }
+                  for (auto i = 0; i <= maxVal; ++i) {
+                    if (filter(i)) goodVals.push_back(i);
+                  }
                 });
 
-  auto nh = t.native_handle();                // 使用t的低值句柄设定t的优先级
+  auto nh = t.native_handle();  // 使用t的低值句柄设定t的优先级
   …
   if (conditionsAreSatisfied()) {
-    t.join();                                 // 让t结束执行
+    t.join();  // 让t结束执行
     performComputation(goodVals);
-    return true;                              // 计算已实施
+    return true;  // 计算已实施
   }
 
-  return false;                               // 计算未实施
+  return false;  // 计算未实施
 }
 ```
 
 在我解释这个代码为何有毛病之前，先说明 `tenMillion` 的初始值在 C++14 中可以更具可读性，这利用了 C++14 能把单引号作为数字分隔符的能力：
 
 ```cpp
-constexpr auto tenMillion = 10'000'000;        // C++14
+constexpr auto tenMillion = 10'000'000;  // C++14
 ```
 
 我还想提一下在线程 t 开始执行之后才去设置它的优先级，这有点像老话说的，烈马已经脱缰跑走后才关上马的门。更好设计是以暂停状态启动线程 t（因而可以在它执行计算之前调整其优先级），但我不想在这里展示那部分代码来分散你的注意力。如果你感觉没看到这段代码更会分散注意力的话，请翻到[条款 39](./item-39.md)，因为那里展示了如何启动处于暂停状态的线程。
@@ -77,28 +77,25 @@ constexpr auto tenMillion = 10'000'000;        // C++14
 ```cpp
 class ThreadRAII {
 public:
-  enum class DtorAction { join, detach };      // 关于枚举类，参见条款 10
+  enum class DtorAction { join, detach };  // 关于枚举类，参见条款 10
 
-  ThreadRAII(std::thread&& t, DtorAction a)    // 在析构函数中
-  : action(a), t(std::move(t)) {}              // 在 t 上采取行动 a
+  ThreadRAII(std::thread&& t, DtorAction a)  // 在析构函数中
+      : action(a), t(std::move(t)) {}        // 在 t 上采取行动 a
 
-  ~ThreadRAII()
-  {                                            // 可联结性测试见下
-    if(t.joinable()) {
-
-      if(action == DtorAction::join) {
+  ~ThreadRAII() {  // 可联结性测试见下
+    if (t.joinable()) {
+      if (action == DtorAction::join) {
         t.join();
       } else {
         t.detach();
       }
-
     }
   }
 
-  std::thread& get() { return t; }             // 见下
+  std::thread& get() { return t; }  // 见下
 
 private:
-  DtorAction action;
+  DtorAction  action;
   std::thread t;
 };
 ```
@@ -119,7 +116,6 @@ private:
 
 ```cpp
 if (t.joinable()) {
-
   if (action == DtorAction::join) {
     t.join();
   } else {
@@ -134,17 +130,16 @@ if (t.joinable()) {
 
 ```cpp
 bool doWork(std::function<bool(int)> filter,  // 同前
-            int maxVal = tenMillion)
-{
-  std::vector<int> goodVals;                  // 同前
+            int                      maxVal = tenMillion) {
+  std::vector<int> goodVals;  // 同前
 
-  ThreadRAII t(                               // 使用RAII对象
-    std::thread([&filter, maxVal, &goodVals]
-                {
-                  for (auto i = 0; i <= maxVal; ++i)
-                    { if (filter(i)) goodVals.push_back(i); }
-                }),
-                ThreadRAII::DtorAction::join  // RAII action
+  ThreadRAII t(  // 使用RAII对象
+      std::thread([&filter, maxVal, &goodVals] {
+        for (auto i = 0; i <= maxVal; ++i) {
+          if (filter(i)) goodVals.push_back(i);
+        }
+      }),
+      ThreadRAII::DtorAction::join  // RAII action
   );
 
   auto nh = t.get().native_handle();
@@ -169,23 +164,22 @@ bool doWork(std::function<bool(int)> filter,  // 同前
 ```cpp
 class ThreadRAII {
 public:
-  enum class DtorAction { join, detach };         // 同前
+  enum class DtorAction { join, detach };  // 同前
 
-  ThreadRAII(std::thread&& t, DtorAction a)       // 同前
-  : action(a), t(std::move(t)) {}
+  ThreadRAII(std::thread&& t, DtorAction a)  // 同前
+      : action(a), t(std::move(t)) {}
 
-  ~ThreadRAII()
-  {                                               // 同前
+  ~ThreadRAII() {  // 同前
     …
   }
 
-  ThreadRAII(ThreadRAII&&) = default;             // 支持
+  ThreadRAII(ThreadRAII&&)            = default;  // 支持
   ThreadRAII& operator=(ThreadRAII&&) = default;  // 移动操作
 
-  std::thread& get() { return t; }                // 同前
+  std::thread& get() { return t; }  // 同前
 
-private:                                          // 同前
-  DtorAction action;
+private:  // 同前
+  DtorAction  action;
   std::thread t;
 };
 ```

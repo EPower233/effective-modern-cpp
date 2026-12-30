@@ -7,8 +7,9 @@ The vocabulary associated with lambdas can be confusing. Here’s a brief refres
 - A *lambda expression* is just that: an expression. It’s part of the source code. In
 
 ```cpp
-std::find_if(container.begin(), container.end(),
-             [](int val) { return 0 < val && val < 10; });
+std::find_if(container.begin(), container.end(), [](int val) {
+  return 0 < val && val < 10;
+});
 ```
 
 the highlighted expression is the lambda.
@@ -21,20 +22,18 @@ A lambda is often used to create a closure that’s used only as an argument to 
 
 ```cpp
 {
-
-  int x;                                 // x is local variable
+  int x;  // x is local variable
   …
 
-  auto c1 =                              // c1 is copy of the
-    [x](int y) { return x * y > 55; };   // closure produced
-                                         // by the lambda
+  auto c1 =                               // c1 is copy of the
+      [x](int y) { return x * y > 55; };  // closure produced
+                                          // by the lambda
 
-  auto c2 = c1;                          // c2 is copy of c1
+  auto c2 = c1;  // c2 is copy of c1
 
-  auto c3 = c2;                          // c3 is copy of c2
+  auto c3 = c2;  // c3 is copy of c2
 
   …
-
 }
 ```
 

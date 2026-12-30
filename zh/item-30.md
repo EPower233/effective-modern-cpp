@@ -9,8 +9,8 @@
 假设有某函数 f，尔后我们打算撰写一个函数（其实是函数模板）将 f 作为转发目标。欲达此目的，我们需要核心代码如下：
 
 ```cpp
-template<typename T>
-void fwd(T&& param)           // 接受任意实参
+template <typename T>
+void fwd(T&& param)  // 接受任意实参
 {
   f(std::forward<T>(param));  // 转发该实参到f
 }
@@ -19,8 +19,8 @@ void fwd(T&& param)           // 接受任意实参
 转发函数，天然就应该是泛型的。`fwd` 模板就是个例子，它接受任意型别的实参，然后无论接受了什么都加以转发。对于这样的泛型，一种符合逻辑的拓展就是使得转发函数不只是模板，而且是可变长形参模板，从而能够接受任意数量的实参，可变长形参形式的 `fwd` 长成这样：
 
 ```cpp
-template<typename... Ts>
-void fwd(Ts&&... params)           // 接受任意实参
+template <typename... Ts>
+void fwd(Ts&&... params)  // 接受任意实参
 {
   f(std::forward<Ts>(params)...);  // 转发所有实参到f
 }
@@ -31,9 +31,9 @@ void fwd(Ts&&... params)           // 接受任意实参
 给定目标函数 f 和转发函数 `fwd`，当以某特定实参调用 f 会执行某操作，而用同一实参调用 `fwd` 会执行不同的操作，则称完美转发失败：
 
 ```cpp
-f( expression );    // 如果本语句执行了某操作，
-fwd( expression );  // 而本语句执行了不同的操作，
-                    // 则称fwd完美转发expression到f失败
+f(expression);    // 如果本语句执行了某操作，
+fwd(expression);  // 而本语句执行了不同的操作，
+                  // 则称fwd完美转发expression到f失败
 ```
 
 有若干种实参会导致该失败。重要之处在于知道这几种实参是什么，以及如何绕过它们。现在就让我们开始逐一讲述这些不能实施完美转发的实参吧。
@@ -49,14 +49,14 @@ void f(const std::vector<int>& v);
 在此情况下，以大括号初始化物调用 f 可以通过编译：
 
 ```cpp
-f({ 1, 2, 3 });  // 没问题，
-                 // “{1，2，3}”会隐式转换为std::vector<int>
+f({1, 2, 3});  // 没问题，
+               // “{1，2，3}”会隐式转换为std::vector<int>
 ```
 
 但如果把同一大括号初始化物传递给 `fwd` 则无法通过编译：
 
 ```cpp
-fwd({ 1, 2, 3 });  // 错误！无法通过编译
+fwd({1, 2, 3});  // 错误！无法通过编译
 ```
 
 原因在于，大括号初始化物的运用，就是一种完美转发失败的情形。
@@ -74,10 +74,10 @@ fwd({ 1, 2, 3 });  // 错误！无法通过编译
 有意思的事情来了，[条款 2](./item-02.md) 曾经说明过，`auto` 变量在以大括号初始化物完成初始化时，型别推导可以成功。这样的变量会被视为 `std::initializer_list` 型别对象，这么一来，如果转发函数的形参的推导型别结果应为 `std::initializer_list` 的话，就有了一个简单易行的绕行手法——先用 `auto` 声明一个局部变量，然后将该局部变量传递给转发函数：
 
 ```cpp
-auto il = { 1, 2, 3 };  // il的型别推导结果为
-                        // std::initializer_list<int>
+auto il = {1, 2, 3};  // il的型别推导结果为
+                      // std::initializer_list<int>
 
-fwd(il);                // 没问题，将i1完美转发给f
+fwd(il);  // 没问题，将i1完美转发给f
 ```
 
 ## 0 和 `NULL` 用作空指针
@@ -98,7 +98,7 @@ public:
 …
 
 std::vector<int> widgetData;
-widgetData.reserve(Widget::MinVals);      // 此处用到了MinVals
+widgetData.reserve(Widget::MinVals);  // 此处用到了MinVals
 ```
 
 在这里，尽管 `Widget`::`MinVals`（以下简称 MinVals）并无定义，我们还是利用了 `MinVals` 来指定 `widgetData` 的初始容量。编译器绕过了 `MinVals` 缺少定义的事实（编译器的行为是这样规定的），手法是把值 28 塞到所有提及 `MinVals` 之处。未为 `MinVals` 的值保留存储这一事实并不会带来问题。如果产生了对 `MinVals` 实施取址的需求（例如，有人创建了一个指涉到 `MinVals` 的指针），`MinVals` 就得要求存储方可（因此指针才能够指涉到它），然后上面这段代码虽然仍能够通过编译，但是如果不为 `MinVals` 提供定义，它在链接期就会遭遇失败。
@@ -177,9 +177,9 @@ fwd(processVal);  // 错误！哪个processVal重载版本?
 同一个问题，会出现在使用函数模板来代替（或附加于）重载函数名字的场合。函数模板不是只代表一个函数，而是代表着许许多多函数：
 
 ```cpp
-template<typename T>
+template <typename T>
 T workOnVal(T param)  // 处理值的模板
-{ ... }
+    {...}
 
 fwd(workOnVal);  // 错误！workOnVal的哪个实例?
 ```
@@ -187,12 +187,12 @@ fwd(workOnVal);  // 错误！workOnVal的哪个实例?
 欲让像 `fwd` 这种实施完美转发的函数接受重载函数名字或者模板名字，只有手动指定需要转发的那个重载版本或者实例。例如，可以创建一个与 f 的形参同一型别的函数指针，尔后用 `processVal` 和 workOnVal 初始化那个指针（这可以使得适当的 `processVal` 重载版本得以选择或适当的 workOnVal 实例得以生成），再后将指针传递给 `fwd`:
 
 ```cpp
-using ProcessFuncType =                      // 相当于创建一个typedef；
-  int (*)(int);                              // 参见条款9
+using ProcessFuncType =  // 相当于创建一个typedef；
+    int (*)(int);        // 参见条款9
 
 ProcessFuncType processValPtr = processVal;  // 指定了需要的processVal签名
 
-fwd(processValPtr);                          // 没问题
+fwd(processValPtr);                            // 没问题
 fwd(static_cast<ProcessFuncType>(workOnVal));  // 也没问题
 ```
 
@@ -204,11 +204,7 @@ fwd(static_cast<ProcessFuncType>(workOnVal));  // 也没问题
 
 ```cpp
 struct IPv4Header {
-  std::uint32_t version:4,
-                IHL:4,
-                DSCP:6,
-                ECN:2,
-                totalLength:16;
+  std::uint32_t version : 4, IHL : 4, DSCP : 6, ECN : 2, totalLength : 16;
   …
 };
 ```
@@ -220,7 +216,7 @@ void f(std::size_t sz);  // 待调用的函数
 
 IPv4Header h;
 …
-f(h.totalLength);        // 没问题
+f(h.totalLength);  // 没问题
 ```
 
 但是，如果是经由 `fwd` 把 h.totalLength 转发给 f，就是另一回事了：

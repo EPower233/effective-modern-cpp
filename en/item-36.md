@@ -9,13 +9,13 @@ When you call `std::async` to execute a function (or other callable object), you
 Perhaps surprisingly, `std::async`’s default launch policy—the one it uses if you don’t expressly specify one—is neither of these. Rather, it’s these or-ed together. The following two calls have exactly the same meaning:
 
 ```cpp
-auto fut1 = std::async(f);                     // run f using
-                                               // default launch
-                                               // policy
+auto fut1 = std::async(f);  // run f using
+                            // default launch
+                            // policy
 
-auto fut2 = std::async(std::launch::async |    // run f either
-                       std::launch::deferred,  // async or
-                       f);                     // deferred
+auto fut2 = std::async(std::launch::async |        // run f either
+                           std::launch::deferred,  // async or
+                       f);                         // deferred
 ```
 
 The default policy thus permits `f` to be run either asynchronously or synchronously. As [Item 35](./item-35.md) points out, this flexibility permits `std::async` and the thread-management components of the Standard Library to assume responsibility for thread creation and destruction, avoidance of oversubscription, and load balancing. That’s among the things that make concurrent programming with `std::async` so convenient.
@@ -23,7 +23,7 @@ The default policy thus permits `f` to be run either asynchronously or synchrono
 But using `std::async` with the default launch policy has some interesting implications. Given a thread `t` executing this statement,
 
 ```cpp
-auto fut = std::async(f);   // run f using default launch policy
+auto fut = std::async(f);  // run f using default launch policy
 ```
 
 - **It’s not possible to predict whether** `f` **will run concurrently with** `t`, because `f` might be scheduled to run deferred.
@@ -35,29 +35,29 @@ auto fut = std::async(f);   // run f using default launch policy
 The default launch policy’s scheduling flexibility often mixes poorly with the use of `thread_local` variables, because it means that if `f` reads or writes such *thread-local storage* (TLS), it’s not possible to predict which thread’s variables will be accessed:
 
 ```cpp
-auto fut = std::async(f);        // TLS for f possibly for
-                                 // independent thread, but
-                                 // possibly for thread
-                                 // invoking get or wait on fut
+auto fut = std::async(f);  // TLS for f possibly for
+                           // independent thread, but
+                           // possibly for thread
+                           // invoking get or wait on fut
 ```
 
 It also affects `wait`-based loops using timeouts, because calling `wait_for` or `wait_until` on a task (see [Item 35](./item-35.md)) that’s deferred yields the value `std::launch::deferred`. This means that the following loop, which looks like it should eventually terminate, may, in reality, run forever:
 
 ```cpp
-using namespace std::literals;        // for C++14 duration
-                                      // suffixes; see Item 34
+using namespace std::literals;  // for C++14 duration
+                                // suffixes; see Item 34
 
-void f()                              // f sleeps for 1 second,
-{                                     // then returns
+void f()  // f sleeps for 1 second,
+{         // then returns
   std::this_thread::sleep_for(1s);
 }
 
-auto fut = std::async(f);             // run f asynchronously
-                                      // (conceptually)
+auto fut = std::async(f);  // run f asynchronously
+                           // (conceptually)
 
-while (fut.wait_for(100ms) !=         // loop until f has
-       std::future_status::ready)     // finished running...
-{                                     // which may never happen!
+while (fut.wait_for(100ms) !=      // loop until f has
+       std::future_status::ready)  // finished running...
+{                                  // which may never happen!
   …
 }
 ```
@@ -69,25 +69,24 @@ This kind of bug is easy to overlook during development and unit testing, becaus
 The fix is simple: just check the future corresponding to the `std::async` call to see whether the task is deferred, and, if so, avoid entering the timeout-based loop. Unfortunately, there’s no direct way to ask a future whether its task is deferred. Instead, you have to call a timeout-based function—a function such as `wait_for`. In this case, you don’t really want to wait for anything, you just want to see if the return value is `std::future_status::deferred`, so stifle your mild disbelief at the necessary circumlocution and call `wait_for` with a zero timeout:
 
 ```cpp
-auto fut = std::async(f);                  // as above
+auto fut = std::async(f);  // as above
 
-if (fut.wait_for(0s) ==                    // if task is
-    std::future_status::deferred)          // deferred...
+if (fut.wait_for(0s) ==            // if task is
+    std::future_status::deferred)  // deferred...
 {
-                        // ...use wait or get on fut
-  …                     // to call f synchronously
+  // ...use wait or get on fut
+  …  // to call f synchronously
 
-} else {                // task isn't deferred
-  while (fut.wait_for(100ms) !=            // infinite loop not
-         std::future_status::ready) {      // possible (assuming
-                                           // f finishes)
+} else {                               // task isn't deferred
+  while (fut.wait_for(100ms) !=        // infinite loop not
+         std::future_status::ready) {  // possible (assuming
+                                       // f finishes)
 
-    …                  // task is neither deferred nor ready,
-                       // so do concurrent work until it's ready
+    …  // task is neither deferred nor ready,
+         // so do concurrent work until it's ready
   }
 
-  …                    // fut is ready
-
+  …  // fut is ready
 }
 ```
 
@@ -111,10 +110,10 @@ auto fut = std::async(std::launch::async, f);  // launch f
 In fact, having a function that acts like `std::async`, but that automatically uses `std::launch::async` as the launch policy, is a convenient tool to have around, so it’s nice that it’s easy to write. Here’s the C++11 version:
 
 ```cpp
-template<typename F, typename... Ts>
-inline
-std::future<typename std::result_of<F(Ts...)>::type>
-reallyAsync(F&& f, Ts&&... params)       // return future
+template <typename F, typename... Ts>
+inline std::future<typename std::result_of<F(Ts...)>::type> reallyAsync(
+    F&& f,
+    Ts&&... params)                      // return future
 {                                        // for asynchronous
   return std::async(std::launch::async,  // call to f(params...)
                     std::forward<F>(f),
@@ -127,19 +126,17 @@ This function receives a callable object `f` and zero or more parameters `params
 `reallyAsync` is used just like `std::async`:
 
 ```cpp
-auto fut = reallyAsync(f);         // run f asynchronously;
-                                   // throw if std::async
-                                   // would throw
+auto fut = reallyAsync(f);  // run f asynchronously;
+                            // throw if std::async
+                            // would throw
 ```
 
 In C++14, the ability to deduce `reallyAsync`’s return type streamlines the function declaration:
 
 ```cpp
-template<typename F, typename... Ts>
-inline
-auto                                           // C++14
-reallyAsync(F&& f, Ts&&... params)
-{
+template <typename F, typename... Ts>
+inline auto  // C++14
+reallyAsync(F&& f, Ts&&... params) {
   return std::async(std::launch::async,
                     std::forward<F>(f),
                     std::forward<Ts>(params)...);

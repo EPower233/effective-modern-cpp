@@ -7,12 +7,10 @@ It’s useful to approach `std::move` and `std::forward` in terms of what they *
 To make the story more concrete, here’s a sample implementation of `std::move` in C++11. It’s not fully conforming to the details of the Standard, but it’s very close.
 
 ```cpp
-template<typename T>                       // in namespace std
-typename remove_reference<T>::type&&
-move(T&& param)
-{
-  using ReturnType =                       // alias declaration;
-    typename remove_reference<T>::type&&;  // see Item 9
+template <typename T>  // in namespace std
+typename remove_reference<T>::type&& move(T&& param) {
+  using ReturnType =                         // alias declaration;
+      typename remove_reference<T>::type&&;  // see Item 9
 
   return static_cast<ReturnType>(param);
 }
@@ -25,8 +23,8 @@ The “`&&`” part of the function’s return type implies that `std::move` ret
 As an aside, `std::move` can be implemented with less fuss in C++14. Thanks to function return type deduction (see [Item 3](./item-03.md)) and to the Standard Library’s alias template `std::remove_reference_t` (see [Item 9](./item-09.md)), `std::move` can be written this way:
 
 ```cpp
-template<typename T>                          // C++14; still in
-decltype(auto) move(T&& param)                // namespace std
+template <typename T>           // C++14; still in
+decltype(auto) move(T&& param)  // namespace std
 {
   using ReturnType = remove_reference_t<T>&&;
   return static_cast<ReturnType>(param);
@@ -45,8 +43,8 @@ In truth, rvalues are only *usually* candidates for moving. Suppose you’re wri
 class Annotation {
 public:
   explicit Annotation(std::string text);  // param to be copied,
-  …                                       // so per Item 41,
-};                                        // pass by value
+  …                                     // so per Item 41,
+};  // pass by value
 ```
 
 But `Annotation`’s constructor needs only to read `text`’s value. It doesn’t need to modify it. In accord with the time-honored tradition of using `const` whenever possible, you revise your declaration such that `text` is `const`:
@@ -65,10 +63,10 @@ To avoid paying for a copy operation when copying `text` into a data member, you
 class Annotation {
 public:
   explicit Annotation(const std::string text)
-  : value(std::move(text))  // "move" text into value; this code
-  { … }                     // doesn't do what it seems to!
+      : value(std::move(text))  // "move" text into value; this code
+        { … }                   // doesn't do what it seems to!
 
-  …
+        …
 
 private:
   std::string value;
@@ -80,11 +78,11 @@ This code compiles. This code links. This code runs. This code sets the data mem
 Consider the effect that has when compilers have to determine which `std::string` constructor to call. There are two possibilities:
 
 ```cpp
-class string {            // std::string is actually a
-public:                   // typedef for std::basic_string<char>
+class string {  // std::string is actually a
+public:         // typedef for std::basic_string<char>
   …
-  string(const string& rhs);    // copy ctor
-  string(string&& rhs);         // move ctor
+  string(const string& rhs);  // copy ctor
+  string(string&& rhs);       // move ctor
   …
 };
 ```
@@ -96,14 +94,14 @@ There are two lessons to be drawn from this example. First, don’t declare obje
 The story for `std::forward` is similar to that for `std::move`, but whereas `std::move` *unconditionally* casts its argument to an rvalue, `std::forward` does it only under certain conditions. `std::forward` is a *conditional* cast. To understand when it casts and when it doesn’t, recall how `std::forward` is typically used. The most common scenario is a function template taking a universal reference parameter that is to be passed to another function:
 
 ```cpp
-void process(const Widget& lvalArg);     // process lvalues
-void process(Widget&& rvalArg);          // process rvalues
+void process(const Widget& lvalArg);  // process lvalues
+void process(Widget&& rvalArg);       // process rvalues
 
-template<typename T>                     // template that passes
-void logAndProcess(T&& param)            // param to process
+template <typename T>          // template that passes
+void logAndProcess(T&& param)  // param to process
 {
-  auto now =                             // get current time
-    std::chrono::system_clock::now();
+  auto now =  // get current time
+      std::chrono::system_clock::now();
 
   makeLogEntry("Calling 'process'", now);
   process(std::forward<T>(param));
@@ -115,8 +113,8 @@ Consider two calls to `logAndProcess`, one with an lvalue, the other with an rva
 ```cpp
 Widget w;
 
-logAndProcess(w);                  // call with lvalue
-logAndProcess(std::move(w));       // call with rvalue
+logAndProcess(w);             // call with lvalue
+logAndProcess(std::move(w));  // call with rvalue
 ```
 
 Inside `logAndProcess`, the parameter `param` is passed to the function `process`. `process` is overloaded for lvalues and rvalues. When we call `logAndProcess` with an lvalue, we naturally expect that lvalue to be forwarded to `process` as an lvalue, and when we call `logAndProcess` with an rvalue, we expect the rvalue overload of `process` to be invoked.
@@ -132,14 +130,13 @@ Given that both `std::move` and `std::forward` boil down to casts, the only diff
 ```cpp
 class Widget {
 public:
-  Widget(Widget&& rhs)
-  : s(std::move(rhs.s))
-  { ++moveCtorCalls; }
+  Widget(Widget&& rhs) : s(std::move(rhs.s)) { ++moveCtorCalls; }
 
   …
+
 private:
   static std::size_t moveCtorCalls;
-  std::string s;
+  std::string        s;
 };
 ```
 
@@ -148,12 +145,13 @@ To implement the same behavior with `std::forward`, the code would look like thi
 ```cpp
 class Widget {
 public:
-  Widget(Widget&& rhs)                      // unconventional,
-  : s(std::forward<std::string>(rhs.s))     // undesirable
-  { ++moveCtorCalls; }                      // implementation
+  Widget(Widget&& rhs)                       // unconventional,
+      : s(std::forward<std::string>(rhs.s))  // undesirable
+  {
+    ++moveCtorCalls;
+  }  // implementation
 
   …
-
 };
 ```
 

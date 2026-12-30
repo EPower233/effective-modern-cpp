@@ -3,15 +3,16 @@
 If you’ve ever had to combat excessive build times, you’re familiar with the *Pimpl* (“pointer to implementation”) *Idiom*. That’s the technique whereby you replace the data members of a class with a pointer to an implementation class (or struct), put the data members that used to be in the primary class into the implementation class, and access those data members indirectly through the pointer. For example, suppose `Widget` looks like  this:
 
 ```cpp
-class Widget {                     // in header "widget.h"
+class Widget {  // in header "widget.h"
 public:
   Widget();
   …
+
 private:
-  std::string name;
+  std::string         name;
   std::vector<double> data;
-  Gadget g1, g2, g3;               // Gadget is some user-
-};                                 // defined type
+  Gadget              g1, g2, g3;  // Gadget is some user-
+};  // defined type
 ```
 
 Because `Widget`’s data members are of types `std::string`, `std::vector`, and `Gadget`, headers for those types must be present for `Widget` to compile, and that means that `Widget` clients must #`include` `<string>`, `<vector>`, and `gadget.h`. Those headers increase the compilation time for `Widget` clients, plus they make those clients dependent on the contents of the headers. If a header’s content changes, `Widget` clients must recompile. The standard headers `<string>` and `<vector>` don’t change very often, but it could be that `gadget.h` is subject to frequent revision.
@@ -19,15 +20,15 @@ Because `Widget`’s data members are of types `std::string`, `std::vector`, and
 Applying the Pimpl Idiom in C++98 could have `Widget` replace its data members with a raw pointer to a struct that has been declared, but not defined:
 
 ```cpp
-class Widget {                 // still in header "widget.h"
+class Widget {  // still in header "widget.h"
 public:
   Widget();
-  ~Widget();                   // dtor is needed—see below
+  ~Widget();  // dtor is needed—see below
   …
 
 private:
-  struct Impl;                 // declare implementation struct
-  Impl *pImpl;                 // and pointer to it
+  struct Impl;  // declare implementation struct
+  Impl* pImpl;  // and pointer to it
 };
 ```
 
@@ -43,18 +44,20 @@ Part 1 of the Pimpl Idiom is the declaration of a data member that’s a pointer
 #include <string>
 #include <vector>
 
-struct Widget::Impl {          // definition of Widget::Impl
-  std::string name;            // with data members formerly
-  std::vector<double> data;    // in Widget
-  Gadget g1, g2, g3;
+struct Widget::Impl {        // definition of Widget::Impl
+  std::string         name;  // with data members formerly
+  std::vector<double> data;  // in Widget
+  Gadget              g1, g2, g3;
 };
 
-Widget::Widget()               // allocate data members for
-: pImpl(new Impl)              // this Widget object
+Widget::Widget()       // allocate data members for
+    : pImpl(new Impl)  // this Widget object
 {}
 
-Widget::~Widget()              // destroy data members for
-{ delete pImpl; }              // this object
+Widget::~Widget()  // destroy data members for
+{
+  delete pImpl;
+}  // this object
 ```
 
 Here I’m showing `#include` directives to make clear that the overall dependencies on the headers for `std::string`, `std::vector`, and `Gadget` continue to exist. However, these dependencies have been moved from `widget.h` (which is visible to and used by `Widget` clients) to `widget.cpp` (which is visible to and used only by the `Widget` implementer). I’ve also highlighted the code that dynamically allocates and deallocates the `Impl` object. The need to deallocate this object when a `Widget` is destroyed is what necessitates the `Widget` destructor.
@@ -62,15 +65,15 @@ Here I’m showing `#include` directives to make clear that the overall dependen
 But I’ve shown you C++98 code, and that reeks of a bygone millennium. It uses raw pointers and raw `new` and raw `delete` and it’s all just so…raw. This chapter is built on the idea that smart pointers are preferable to raw pointers, and if what we want is to dynamically allocate a `Widget::Impl` object inside the `Widget` constructor and have it destroyed at the same time the `Widget` is, `std::unique_ptr` (see [Item 18](./item-18.md)) is precisely the tool we need. Replacing the raw `pImpl` pointer with a `std::unique_ptr` yields this code for the header file,
 
 ```cpp
-class Widget {                      // in "widget.h"
+class Widget {  // in "widget.h"
 public:
   Widget();
   …
 
 private:
   struct Impl;
-  std::unique_ptr<Impl> pImpl;      // use smart pointer
-};                                  // instead of raw pointer
+  std::unique_ptr<Impl> pImpl;  // use smart pointer
+};  // instead of raw pointer
 ```
 
 and this for the implementation file:
@@ -81,15 +84,15 @@ and this for the implementation file:
 #include <string>
 #include <vector>
 
-struct Widget::Impl {               // as before
-  std::string name;
+struct Widget::Impl {  // as before
+  std::string         name;
   std::vector<double> data;
-  Gadget g1, g2, g3;
+  Gadget              g1, g2, g3;
 };
 
-Widget::Widget()                    // per Item 21, create
-: pImpl(std::make_unique<Impl>())   // std::unique_ptr
-{}                                  // via std::make_unique
+Widget::Widget()                       // per Item 21, create
+    : pImpl(std::make_unique<Impl>())  // std::unique_ptr
+{}                                     // via std::make_unique
 ```
 
 You’ll note that the `Widget` destructor is no longer present. That’s because we have no code to put into it. `std::unique_ptr` automatically deletes what it points to when it (the `std::unique_ptr`) is destroyed, so we need not delete anything ourselves. That’s one of the attractions of smart pointers: they eliminate the need for us to sully our hands with manual resource release.
@@ -99,7 +102,7 @@ This code compiles, but, alas, the most trivial client use doesn’t:
 ```cpp
 #include "widget.h"
 
-Widget w;                           // error!
+Widget w;  // error!
 ```
 
 The error message you receive depends on the compiler you’re using, but the text generally mentions something about applying `sizeof` or `delete` to an incomplete type. Those operations aren’t among the things you can do with such types.
@@ -113,13 +116,13 @@ To fix the problem, you just need to make sure that at the point where the code 
 Arranging for that is simple. Declare `Widget`’s destructor in `widget.h`, but don’t define it there:
 
 ```cpp
-class Widget {                     // as before, in "widget.h"
+class Widget {  // as before, in "widget.h"
 public:
   Widget();
-  ~Widget();                       // declaration only
+  ~Widget();  // declaration only
   …
 
-private:                           // as before
+private:  // as before
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -133,40 +136,39 @@ Define it in `widget.cpp` after `Widget::Impl` has been defined:
 #include <string>
 #include <vector>
 
-  struct Widget::Impl {            // as before, definition of
-  std::string name;                // Widget::Impl
+struct Widget::Impl {        // as before, definition of
+  std::string         name;  // Widget::Impl
   std::vector<double> data;
-  Gadget g1, g2, g3;
+  Gadget              g1, g2, g3;
 };
 
-Widget::Widget()                   // as before
-: pImpl(std::make_unique<Impl>())
-{}
+Widget::Widget()  // as before
+    : pImpl(std::make_unique<Impl>()) {}
 
-Widget::~Widget()                  // ~Widget definition
+Widget::~Widget()  // ~Widget definition
 {}
 ```
 
 This works well, and it requires the least typing, but if you want to emphasize that the compiler-generated destructor would do the right thing—that the only reason you declared it was to cause its definition to be generated in `Widget`’s implementation file, you can define the destructor body with “`=` `default`”:
 
 ```cpp
-Widget::~Widget() = default;       // same effect as above
+Widget::~Widget() = default;  // same effect as above
 ```
 
 Classes using the Pimpl Idiom are natural candidates for move support, because compiler-generated move operations do exactly what’s desired: perform a move on the underlying `std::unique_ptr`. As [Item 17](./item-17.md) explains, the declaration of a destructor in `Widget` prevents compilers from generating the move operations, so if you want move support, you must declare the functions yourself. Given that the compiler-generated versions would behave correctly, you’re likely to be tempted to implement them as follows:
 
 ```cpp
-class Widget {                                 // still in
-public:                                        // "widget.h"
+class Widget {  // still in
+public:         // "widget.h"
   Widget();
   ~Widget();
 
-  Widget(Widget&& rhs) = default;              // right idea,
-  Widget& operator=(Widget&& rhs) = default;   // wrong code!
+  Widget(Widget&& rhs)            = default;  // right idea,
+  Widget& operator=(Widget&& rhs) = default;  // wrong code!
 
   …
 
-private:                                       // as before
+private:  // as before
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -177,34 +179,35 @@ This approach leads to the same kind of problem as declaring the class without a
 Because the problem is the same as before, so is the fix—move the definition of the move operations into the implementation file:
 
 ```cpp
-class Widget {                       // still in "widget.h"
+class Widget {  // still in "widget.h"
 public:
   Widget();
   ~Widget();
 
-  Widget(Widget&& rhs);              // declarations
-  Widget& operator=(Widget&& rhs);   // only
+  Widget(Widget&& rhs);             // declarations
+  Widget& operator=(Widget&& rhs);  // only
 
   …
 
-private:                             // as before
+private:  // as before
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
 
 #include <string>                    // as before,
-…                                    // in "widget.cpp"
+…                // in "widget.cpp"
 
-struct Widget::Impl { … };           // as before
+struct Widget::Impl {
+  …
+};  // as before
 
-Widget::Widget()                     // as before
-: pImpl(std::make_unique<Impl>())
-{}
+Widget::Widget()  // as before
+    : pImpl(std::make_unique<Impl>()) {}
 
-Widget::~Widget() = default;         // as before
+Widget::~Widget() = default;  // as before
 
-Widget::Widget(Widget&& rhs) = default;              // defini-
-Widget& Widget::operator=(Widget&& rhs) = default;   // tions
+Widget::Widget(Widget&& rhs)            = default;  // defini-
+Widget& Widget::operator=(Widget&& rhs) = default;  // tions
 ```
 
 The Pimpl Idiom is a way to reduce compilation dependencies between a class’s implementation and the class’s clients, but, conceptually, use of the idiom doesn’t change what the class represents. The original `Widget` class contained `std::string`, `std::vector`, and `Gadget` data members, and, assuming that `Gadget`s, like `std::string`s and s`td::vector`s, can be copied, it would make sense for `Widget` to support the copy operations. We have to write these functions ourselves, because (1) compilers won’t generate copy operations for classes with move-only types like `std::unique_ptr` and (2) even if they did, the generated functions would copy only the `std::unique_ptr` (i.e., perform a *shallow copy*), and we want to copy what the pointer points to (i.e., perform a *deep copy*).
@@ -212,30 +215,31 @@ The Pimpl Idiom is a way to reduce compilation dependencies between a class’s 
 In a ritual that is by now familiar, we declare the functions in the header file and implement them in the implementation file:
 
 ```cpp
-class Widget {                         // still in "widget.h"
+class Widget {  // still in "widget.h"
 public:
-  …                                    // other funcs, as before
+  …  // other funcs, as before
 
-  Widget(const Widget& rhs);              // declarations
-  Widget& operator=(const Widget& rhs);   // only
+  Widget(const Widget& rhs);             // declarations
+  Widget& operator=(const Widget& rhs);  // only
 
-private:                                  // as before
+private:  // as before
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
 
 #include "widget.h"                  // as before,
-…                                    // in "widget.cpp"
+…                  // in "widget.cpp"
 
-struct Widget::Impl { … };           // as before
+struct Widget::Impl {
+  …
+};  // as before
 
-Widget::~Widget() = default;         // other funcs, as before
+Widget::~Widget() = default;  // other funcs, as before
 
-Widget::Widget(const Widget& rhs)              // copy ctor
-: pImpl(std::make_unique<Impl>(*rhs.pImpl))
-{}
+Widget::Widget(const Widget& rhs)  // copy ctor
+    : pImpl(std::make_unique<Impl>(*rhs.pImpl)) {}
 
-Widget& Widget::operator=(const Widget& rhs)   // copy operator=
+Widget& Widget::operator=(const Widget& rhs)  // copy operator=
 {
   *pImpl = *rhs.pImpl;
   return *this;
@@ -247,15 +251,15 @@ Both function implementations are conventional. In each case, we simply copy the
 For purposes of implementing the Pimpl Idiom, `std::unique_ptr` is the smart pointer to use, because the `pImpl` pointer inside an object (e.g., inside a `Widget`) has exclusive ownership of the corresponding implementation object (e.g., the `Widget::Impl` object). Still, it’s interesting to note that if we were to use `std::shared_ptr` instead of `std::unique_ptr` for `pImpl`, we’d find that the advice of this Item no longer applied. There’d be no need to declare a destructor in `Widget`, and without a user-declared destructor, compilers would happily generate the move operations, which would do exactly what we’d want them to. That is, given this code in `widget.h`,
 
 ```cpp
-class Widget {                     // in "widget.h"
+class Widget {  // in "widget.h"
 public:
   Widget();
-  …                                // no declarations for dtor
-                                   // or move operations
+  …  // no declarations for dtor
+       // or move operations
 private:
   struct Impl;
-  std::shared_ptr<Impl> pImpl;     // std::shared_ptr
-};                                 // instead of std::unique_ptr
+  std::shared_ptr<Impl> pImpl;  // std::shared_ptr
+};  // instead of std::unique_ptr
 ```
 
 and this client code that `#include`s `widget.h`,
@@ -263,9 +267,9 @@ and this client code that `#include`s `widget.h`,
 ```cpp
 Widget w1;
 
-auto w2(std::move(w1));            // move-construct w2
+auto w2(std::move(w1));  // move-construct w2
 
-w1 = std::move(w2);                // move-assign w1
+w1 = std::move(w2);  // move-assign w1
 ```
 
 everything would compile and run as we’d hope: `w1` would be default constructed, its value would be moved into `w2`, that value would be moved back into `w1`, and then both `w1` and `w2` would be destroyed (thus causing the pointed-to `Widget::Impl` object to be destroyed).

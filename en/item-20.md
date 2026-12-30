@@ -8,7 +8,7 @@ The relationship begins at birth. `std::weak_ptr`s are typically created from `s
 
 ```cpp
 auto spw =                       // after spw is constructed,
-  std::make_shared<Widget>();    // the pointed-to Widget's
+    std::make_shared<Widget>();  // the pointed-to Widget's
                                  // ref count (RC) is 1. (See
                                  // Item 21 for info on
                                  // std::make_shared.)
@@ -18,16 +18,17 @@ std::weak_ptr<Widget> wpw(spw);  // wpw points to same Widget
                                  // as spw. RC remains 1
 …
 
-spw = nullptr;                   // RC goes to 0, and the
-                                 // Widget is destroyed.
-                                 // wpw now dangles
+spw = nullptr;  // RC goes to 0, and the
+                // Widget is destroyed.
+                // wpw now dangles
 ```
 
 `std::weak_ptr`s that dangle are said to have *expired*. You can test for this directly,
 
 ```cpp
-if (wpw.expired()) …             // if wpw doesn't point
-                                 // to an object…
+if (wpw.expired())
+…   // if wpw doesn't point
+    // to an object…
 ```
 
 but often what you desire is a check to see if a `std::weak_ptr` has expired and, if it hasn’t (i.e., if it’s not dangling), to access the object it points to. This is easier desired than done. Because `std::weak_ptr`s lack dereferencing operations, there’s no way to write the code. Even if there were, separating the check and the dereference would introduce a race condition: between the call to `expired` and the dereferencing action, another thread might reassign or destroy the last `std::shared_ptr` pointing to the object, thus causing that object to be destroyed. In that case, your dereference would yield undefined behavior.
@@ -38,15 +39,15 @@ What you need is an atomic operation that checks to see if the `std::weak_ptr` h
 std::shared_ptr<Widget> spw1 = wpw.lock();  // if wpw's expired,
                                             // spw1 is null
 
-auto spw2 = wpw.lock();                     // same as above,
-                                            // but uses auto
+auto spw2 = wpw.lock();  // same as above,
+                         // but uses auto
 ```
 
 The other form is the `std::shared_ptr` constructor taking a `std::weak_ptr` as an argument. In this case, if the `std::weak_ptr` has expired, an exception is thrown:
 
 ```cpp
-std::shared_ptr<Widget> spw3(wpw);    // if wpw's expired,
-                                      // throw std::bad_weak_ptr
+std::shared_ptr<Widget> spw3(wpw);  // if wpw's expired,
+                                    // throw std::bad_weak_ptr
 ```
 
 But you’re probably still wondering about how `std::weak_ptr`s can be useful. Consider a factory function that produces smart pointers to read-only objects based on a unique ID. In accord with [Item 18](./item-18.md)’s advice regarding factory function return types, it returns a `std::unique_ptr`:
@@ -62,18 +63,16 @@ For this caching factory function, a `std::unique_ptr` return type is not a good
 Here’s a quick-and-dirty implementation of a caching version of `loadWidget`:
 
 ```cpp
-std::shared_ptr<const Widget> fastLoadWidget(WidgetID id)
-{
-  static std::unordered_map<WidgetID,
-                            std::weak_ptr<const Widget>> cache;
+std::shared_ptr<const Widget> fastLoadWidget(WidgetID id) {
+  static std::unordered_map<WidgetID, std::weak_ptr<const Widget>> cache;
 
-  auto objPtr = cache[id].lock();   // objPtr is std::shared_ptr
-                                    // to cached object (or null
-                                    // if object's not in cache)
+  auto objPtr = cache[id].lock();  // objPtr is std::shared_ptr
+                                   // to cached object (or null
+                                   // if object's not in cache)
 
-  if (!objPtr) {                    // if not in cache,
-    objPtr = loadWidget(id);        // load it
-    cache[id] = objPtr;             // cache it
+  if (!objPtr) {                 // if not in cache,
+    objPtr    = loadWidget(id);  // load it
+    cache[id] = objPtr;          // cache it
   }
   return objPtr;
 }

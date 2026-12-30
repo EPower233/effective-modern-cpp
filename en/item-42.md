@@ -5,9 +5,9 @@ If you have a container holding, say, `std::string`s, it seems logical that when
 Logical though this may be, it’s not always true. Consider this code:
 
 ```cpp
-std::vector<std::string> vs;         // container of std::string
+std::vector<std::string> vs;  // container of std::string
 
-vs.push_back("xyzzy");               // add string literal
+vs.push_back("xyzzy");  // add string literal
 ```
 
 Here, the container holds `std::string`s, but what you have in hand—what you’re actually trying to `push_back`—is a string literal, i.e., a sequence of characters inside quotes. A string literal is not a `std::string`, and that means that the argument you’re passing to `push_back` is not of the type held by the container.
@@ -15,13 +15,13 @@ Here, the container holds `std::string`s, but what you have in hand—what you�
 `push_back` for `std::vector` is overloaded for lvalues and rvalues as follows:
 
 ```cpp
-template <class T,                           // from the C++11
-          class Allocator = allocator<T>>    // Standard
+template <class T,                         // from the C++11
+          class Allocator = allocator<T>>  // Standard
 class vector {
 public:
   …
-  void push_back(const T& x);                // insert lvalue
-  void push_back(T&& x);                     // insert rvalue
+  void push_back(const T& x);  // insert lvalue
+  void push_back(T&& x);       // insert rvalue
   …
 };
 ```
@@ -56,15 +56,15 @@ Because you’re a C++ programmer, there’s an above-average chance you’re a 
 `emplace_back` does exactly what we desire: it uses whatever arguments are passed to it to construct a `std::string` directly inside the `std::vector`. No temporaries are involved:
 
 ```cpp
-vs.emplace_back("xyzzy");   // construct std::string inside
-                            // vs directly from "xyzzy"
+vs.emplace_back("xyzzy");  // construct std::string inside
+                           // vs directly from "xyzzy"
 ```
 
 `emplace_back` uses perfect forwarding, so, as long as you don’t bump into one of perfect forwarding’s limitations (see [Item 30](./item-30.md)), you can pass any number of arguments of any combination of types through `emplace_back`. For example, if you’d like to create a `std::string` in `vs` via the `std::string` constructor taking a character and a repeat count, this would do it:
 
 ```cpp
-vs.emplace_back(50, 'x');   // insert std::string consisting
-                            // of 50 'x' characters
+vs.emplace_back(50, 'x');  // insert std::string consisting
+                           // of 50 'x' characters
 ```
 
 `emplace_back` is available for every standard container that supports `push_back`. Similarly, every standard container that supports `push_front` supports `emplace_front`. And every standard container that supports `insert` (which is all but `std::forward_list` and `std::array`) supports `emplace`. The associative containers offer `emplace_hint` to complement their `insert` functions that take a “hint” iterator, and `std::forward_list` has `emplace_after` to match its `insert_after`.
@@ -80,10 +80,10 @@ std::string queenOfDisco("Donna Summer");
 both of the following calls are valid, and both have the same net effect on the container:
 
 ```cpp
-vs.push_back(queenOfDisco);       // copy-construct queenOfDisco
-                                  // at end of vs
+vs.push_back(queenOfDisco);  // copy-construct queenOfDisco
+                             // at end of vs
 
-vs.emplace_back(queenOfDisco);    // ditto
+vs.emplace_back(queenOfDisco);  // ditto
 ```
 
 Emplacement functions can thus do everything insertion functions can. They sometimes do it more efficiently, and, at least in theory, they should never do it less efficiently. So why not use them all the time?
@@ -95,12 +95,12 @@ That’s not very satisfying, of course, so you’ll be pleased to learn that th
 - **The value being added is constructed into the container, not assigned.**  The example that opened this Item (adding a `std::string` with the value `"xyzzy"` to a `std::vector` `vs`) showed the value being added to the end of `vs`—to a place where no object yet existed. The new value therefore had to be constructed into the `std::vector`. If we revise the example such that the new `std::string` goes into a location already occupied by an object, it’s a different story. Consider:
 
 ```cpp
-std::vector<std::string> vs;         // as before
+std::vector<std::string> vs;  // as before
 
-…                                    // add elements to vs
+…  // add elements to vs
 
-vs.emplace(vs.begin(), "xyzzy");     // add "xyzzy" to
-                                     // beginning of vs
+vs.emplace(vs.begin(), "xyzzy");  // add "xyzzy" to
+                                  // beginning of vs
 ```
 
 For this code, few implementations will construct the added `std::string` into the memory occupied by `vs[0]`. Instead, they’ll move-assign the value into place. But move assignment requires an object to move from, and that means that a temporary object will need to be created to be the source of the move. Because the primary advantage of emplacement over insertion is that temporary objects are neither created nor destroyed, when the value being added is put into the container via assignment, emplacement’s edge tends to disappear.
@@ -116,12 +116,12 @@ Node-based containers virtually always use construction to add new values, and m
 The following calls from earlier in this Item satisfy all the criteria above. They also run faster than the corresponding calls to `push_back`.
 
 ```cpp
-vs.emplace_back("xyzzy");   // construct new value at end of
-                            // container; don't pass the type in
-                            // container; don't use container
-                            // rejecting duplicates
+vs.emplace_back("xyzzy");  // construct new value at end of
+                           // container; don't pass the type in
+                           // container; don't use container
+                           // rejecting duplicates
 
-vs.emplace_back(50, 'x');   // ditto
+vs.emplace_back(50, 'x');  // ditto
 ```
 
 When deciding whether to use emplacement functions, two other issues are worth keeping in mind. The first regards resource management. Suppose you have a container of `std::shared_ptr<Widget>`s,
@@ -147,7 +147,7 @@ ptrs.push_back(std::shared_ptr<Widget>(new Widget, killWidget));
 It could also look like this, though the meaning would be the same:
 
 ```cpp
-ptrs.push_back({ new Widget, killWidget });
+ptrs.push_back({new Widget, killWidget});
 ```
 
 Either way, a temporary `std::shared_ptr` would be constructed before calling `push_back`. `push_back`’s parameter is a reference to a `std::shared_ptr`, so there has to be a `std::shared_ptr` for this parameter to refer to.
@@ -179,10 +179,10 @@ In calls to the insertion functions of containers holding resource-managing obje
 Frankly, you shouldn’t be passing expressions like “`new` `Widget`” to `emplace_back` or `push_back` or most any other function, anyway, because, as [Item 21](./item-21.md) explains, this leads to the possibility of exception safety problems of the kind we just examined. Closing the door requires taking the pointer from “`new` `Widget`” and turning it over to a resource-managing object in a standalone statement, then passing that object as an rvalue to the function you originally wanted to pass “`new` `Widget`” to. ([Item 21](./item-21.md) covers this technique in more detail.) The code using `push_back` should therefore be written more like this:
 
 ```cpp
-std::shared_ptr<Widget> spw(new Widget,    // create Widget and
-                            killWidget);   // have spw manage it
+std::shared_ptr<Widget> spw(new Widget,   // create Widget and
+                            killWidget);  // have spw manage it
 
-ptrs.push_back(std::move(spw));            // add spw as rvalue
+ptrs.push_back(std::move(spw));  // add spw as rvalue
 ```
 
 The `emplace_back` version is similar:
@@ -203,20 +203,20 @@ std::vector<std::regex> regexes;
 Distracted by your colleagues’ quarreling over the ideal number of times per day to check one’s Facebook account, you accidentally write the following seemingly meaningless code:
 
 ```cpp
-regexes.emplace_back(nullptr);    // add nullptr to container
-                                  // of regexes?
+regexes.emplace_back(nullptr);  // add nullptr to container
+                                // of regexes?
 ```
 
 You don’t notice the error as you type it, and your compilers accept the code without complaint, so you end up wasting a bunch of time debugging. At some point, you discover that you have inserted a null pointer into your container of regular expressions. But how is that possible? Pointers aren’t regular expressions, and if you tried to do something like this,
 
 ```cpp
-std::regex r = nullptr;           // error! won't compile
+std::regex r = nullptr;  // error! won't compile
 ```
 
 compilers would reject your code. Interestingly, they would also reject it if you called `push_back` instead of `emplace_back`:
 
 ```cpp
-regexes.push_back(nullptr);       // error! won't compile
+regexes.push_back(nullptr);  // error! won't compile
 ```
 
 The curious behavior you’re experiencing stems from the fact that `std::regex` objects can be constructed from character strings. That’s what makes useful code like this legal:
@@ -228,9 +228,9 @@ std::regex upperCaseWord("[A-Z]+");
 Creation of a `std::regex` from a character string can exact a comparatively large runtime cost, so, to minimize the likelihood that such an expense will be incurred unintentionally, the `std::regex` constructor taking a `const` `char*` pointer is `explicit`. That’s why these lines don’t compile:
 
 ```cpp
-std::regex r = nullptr;           // error! won't compile
+std::regex r = nullptr;  // error! won't compile
 
-regexes.push_back(nullptr);       // error! won't compile
+regexes.push_back(nullptr);  // error! won't compile
 ```
 
 In both cases, we’re requesting an implicit conversion from a pointer to a `std::regex`, and the `explicit`ness of that constructor prevents such conversions.
@@ -238,7 +238,7 @@ In both cases, we’re requesting an implicit conversion from a pointer to a `st
 In the call to `emplace_back`, however, we’re not claiming to pass a `std::regex` object. Instead, we’re passing a *constructor argument* for a `std::regex` object. That’s not considered an implicit conversion request. Rather, it’s viewed as if you’d written this code:
 
 ```cpp
-std::regex r(nullptr);           // compiles
+std::regex r(nullptr);  // compiles
 ```
 
 If the laconic comment “compiles” suggests a lack of enthusiasm, that’s good, because this code, though it will compile, has undefined behavior. The `std::regex` constructor taking a `const` `char*` pointer requires that the pointed-to string comprise a valid regular expression, and the null pointer fails that requirement. If you write and compile such code, the best you can hope for is that it crashes at runtime. If you’re not so lucky, you and your debugger could be in for a special bonding experience.
@@ -246,9 +246,9 @@ If the laconic comment “compiles” suggests a lack of enthusiasm, that’s go
 Setting aside `push_back`, `emplace_back`, and bonding for a moment, notice how these very similar initialization syntaxes yield different results:
 
 ```cpp
-std::regex r1 = nullptr;         // error! won't compile
+std::regex r1 = nullptr;  // error! won't compile
 
-std::regex r2(nullptr);          // compiles
+std::regex r2(nullptr);  // compiles
 ```
 
 In the official terminology of the Standard, the syntax used to initialize `r1` (employing the equals sign) corresponds to what is known as *copy initialization*. In contrast, the syntax used to initialize `r2` (with the parentheses, although braces may be used instead) yields what is called *direct initialization*. Copy initialization is not permitted to use `explicit` constructors. Direct initialization is. That’s why the line initializing `r1` doesn’t compile, but the line initializing `r2` does.
@@ -260,8 +260,8 @@ regexes.emplace_back(nullptr);  // compiles. Direct init permits
                                 // use of explicit std::regex
                                 // ctor taking a pointer
 
-regexes.push_back(nullptr);     // error! copy init forbids
-                                // use of that ctor
+regexes.push_back(nullptr);  // error! copy init forbids
+                             // use of that ctor
 ```
 
 The lesson to take away is that when you use an emplacement function, be especially careful to make sure you’re passing the correct arguments, because even `explicit` constructors will be considered by compilers as they try to find a way to interpret your code as valid.

@@ -3,9 +3,8 @@
 Let’s begin by leveling the playing field for `std::make_unique` and `std::make_shared`. `std::make_shared` is part of C++11, but, sadly, `std::make_unique` isn’t. It joined the Standard Library as of C++14. If you’re using C++11, never fear, because a basic version of `std::make_unique` is easy to write yourself. Here, look:
 
 ```cpp
-template<typename T, typename... Ts>
-std::unique_ptr<T> make_unique(Ts&&... params)
-{
+template <typename T, typename... Ts>
+std::unique_ptr<T> make_unique(Ts&&... params) {
   return std::unique_ptr<T>(new T(std::forward<Ts>(params)...));
 }
 ```
@@ -17,13 +16,13 @@ As you can see, `make_unique` just perfect-forwards its parameters to the constr
 Even the most trivial comparison of smart pointer creation using and not using a `make` function reveals the first reason why using such functions is preferable. Consider:
 
 ```cpp
-auto upw1(std::make_unique<Widget>());      // with make func
+auto upw1(std::make_unique<Widget>());  // with make func
 
-std::unique_ptr<Widget> upw2(new Widget);   // without make func
+std::unique_ptr<Widget> upw2(new Widget);  // without make func
 
-auto spw1(std::make_shared<Widget>());      // with make func
+auto spw1(std::make_shared<Widget>());  // with make func
 
-std::shared_ptr<Widget> spw2(new Widget);   // without make func
+std::shared_ptr<Widget> spw2(new Widget);  // without make func
 ```
 
 I’ve highlighted the essential difference: the versions using `new` repeat the type being created, but the `make` functions don’t. Repeating types runs afoul of a key tenet of software engineering: code duplication should be avoided. Duplication in source code increases compilation times, can lead to bloated object code, and generally renders a code base more difficult to work with. It often evolves into inconsistent code, and inconsistency in a code base often leads to bugs. Besides, typing something twice takes more effort than typing it once, and who’s not a fan of reducing their typing burden?
@@ -73,8 +72,8 @@ If such code is generated and, at runtime, `computePriority` produces an excepti
 Using `std::make_shared` avoids this problem. Calling code would look like this:
 
 ```cpp
-processWidget(std::make_shared<Widget>(),   // no potential
-              computePriority());           // resource leak
+processWidget(std::make_shared<Widget>(),  // no potential
+              computePriority());          // resource leak
 ```
 
 At runtime, either `std::make_shared` or `computePriority` will be called first. If it’s `std::make_shared`, the raw pointer to the dynamically allocated `Widget` is safely stored in the returned `std::shared_ptr` before `computePriority` is called. If `computePriority` then yields an exception, the `std::shared_ptr` destructor will see to it that the `Widget` it owns is destroyed. And if `computePriority` is called first and yields an exception, `std::make_shared` will not be invoked, and there will hence be no dynamically allocated `Widget` to worry about.
@@ -110,8 +109,7 @@ auto widgetDeleter = [](Widget* pw) { … };
 creating a smart pointer using it is straightforward using `new`:
 
 ```cpp
-std::unique_ptr<Widget, decltype(widgetDeleter)>
-  upw(new Widget, widgetDeleter);
+std::unique_ptr<Widget, decltype(widgetDeleter)> upw(new Widget, widgetDeleter);
 
 std::shared_ptr<Widget> spw(new Widget, widgetDeleter);
 ```
@@ -132,7 +130,7 @@ The good news is that it’s not indeterminate: both calls create `std::vector`s
 
 ```cpp
 // create std::initializer_list
-auto initList = { 10, 20 };
+auto initList = {10, 20};
 
 // create std::vector using std::initializer_list ctor
 auto spv = std::make_shared<std::vector<int>>(initList);
@@ -151,46 +149,50 @@ As long as `std::weak_ptr`s refer to a control block (i.e., the weak count is gr
 If the object type is quite large and the time between destruction of the last `std::shared_ptr` and the last `std::weak_ptr` is significant, a lag can occur between when an object is destroyed and when the memory it occupied is freed:
 
 ```cpp
-class ReallyBigType { … };
+class ReallyBigType {
+  …
+};
 
 auto pBigObj =                          // create very large
-  std::make_shared<ReallyBigType>();    // object via
+    std::make_shared<ReallyBigType>();  // object via
                                         // std::make_shared
 
-…            // create std::shared_ptrs and std::weak_ptrs to
-             // large object, use them to work with it
+…  // create std::shared_ptrs and std::weak_ptrs to
+     // large object, use them to work with it
 
-…            // final std::shared_ptr to object destroyed here,
-             // but std::weak_ptrs to it remain
+…  // final std::shared_ptr to object destroyed here,
+     // but std::weak_ptrs to it remain
 
-…            // during this period, memory formerly occupied
-             // by large object remains allocated
+…  // during this period, memory formerly occupied
+     // by large object remains allocated
 
-…            // final std::weak_ptr to object destroyed here;
-             // memory for control block and object is released
+…  // final std::weak_ptr to object destroyed here;
+     // memory for control block and object is released
 ```
 
 With a direct use of `new`, the memory for the `ReallyBigType` object can be released as soon as the last `std::shared_ptr` to it is destroyed:
 
 ```cpp
-class ReallyBigType { … };              // as before
+class ReallyBigType {
+  …
+};  // as before
 
 std::shared_ptr<ReallyBigType> pBigObj(new ReallyBigType);
-                                        // create very large
-                                        // object via new
+// create very large
+// object via new
 
-…            // as before, create std::shared_ptrs and
-             // std::weak_ptrs to object, use them with it
+…  // as before, create std::shared_ptrs and
+     // std::weak_ptrs to object, use them with it
 
-…            // final std::shared_ptr to object destroyed here,
-             // but std::weak_ptrs to it remain;
-             // memory for object is deallocated
+…  // final std::shared_ptr to object destroyed here,
+     // but std::weak_ptrs to it remain;
+     // memory for object is deallocated
 
-…            // during this period, only memory for the
-             // control block remains allocated
+…  // during this period, only memory for the
+     // control block remains allocated
 
-…            // final std::weak_ptr to object destroyed here;
-             // memory for control block is released
+…  // final std::weak_ptr to object destroyed here;
+     // memory for control block is released
 ```
 
 Should you find yourself in a situation where use of `std::make_shared` is impossible or inappropriate, you’ll want to guard yourself against the kind of exception-safety problems we saw earlier. The best way to do that is to make sure that when you use `new` directly, you immediately pass the result to a smart pointer constructor in *a statement that does nothing else*. This prevents compilers from generating code that could emit an exception between the use of `new` and invocation of the constructor for the smart pointer that will manage the `new`ed object.
@@ -199,19 +201,19 @@ As an example, consider a minor revision to the exception-unsafe call to the `pr
 
 ```cpp
 void processWidget(std::shared_ptr<Widget> spw,  // as before
-                   int priority);
+                   int                     priority);
 
-void cusDel(Widget *ptr);                        // custom
-                                                 // deleter
+void cusDel(Widget* ptr);  // custom
+                           // deleter
 ```
 
 Here’s the exception-unsafe call:
 
 ```cpp
-processWidget(                                   // as before,
-  std::shared_ptr<Widget>(new Widget, cusDel),   // potential
-  computePriority()                              // resource
-);                                               // leak!
+processWidget(                                    // as before,
+    std::shared_ptr<Widget>(new Widget, cusDel),  // potential
+    computePriority()                             // resource
+);                                                // leak!
 ```
 
 Recall: if `computePriority` is called after “`new` `Widget`” but before the `std::shared_ptr` constructor, and if `computePriority` yields an exception, the dynamically allocated `Widget` will be leaked.
@@ -221,8 +223,8 @@ Here the use of a custom deleter precludes use of `std::make_shared`, so the way
 ```cpp
 std::shared_ptr<Widget> spw(new Widget, cusDel);
 
-processWidget(spw, computePriority());     // correct, but not
-                                           // optimal; see below
+processWidget(spw, computePriority());  // correct, but not
+                                        // optimal; see below
 ```
 
 This works, because a `std::shared_ptr` assumes ownership of the raw pointer passed to its constructor, even if that constructor yields an exception. In this example, if `spw`’s constructor throws an exception (e.g., due to an inability to dynamically allocate memory for a control block), it’s still guaranteed that `cusDel` will be invoked on the pointer resulting from “`new` `Widget`”.
@@ -230,23 +232,21 @@ This works, because a `std::shared_ptr` assumes ownership of the raw pointer pas
 The minor performance hitch is that in the exception-unsafe call, we’re passing an rvalue to `processWidget`,
 
 ```cpp
-processWidget(
-  std::shared_ptr<Widget>(new Widget, cusDel),  // arg is rvalue
-  computePriority()
-);
+processWidget(std::shared_ptr<Widget>(new Widget, cusDel),  // arg is rvalue
+              computePriority());
 ```
 
 but in the exception-safe call, we’re passing an lvalue:
 
 ```cpp
-processWidget(spw, computePriority());          // arg is lvalue
+processWidget(spw, computePriority());  // arg is lvalue
 ```
 
 Because `processWidget`’s `std::shared_ptr` parameter is passed by value, construction from an rvalue entails only a move, while construction from an lvalue requires a copy. For `std::shared_ptr`, the difference can be significant, because copying a `std::shared_ptr` requires an atomic increment of its reference count, while moving a `std::shared_ptr` requires no reference count manipulation at all. For the exception-safe code to achieve the level of performance of the exception-unsafe code, we need to apply `std::move` to `spw` to turn it into an rvalue (see [Item 23](./item-23.md)):
 
 ```cpp
-processWidget(std::move(spw),            // both efficient and
-              computePriority());        // exception safe
+processWidget(std::move(spw),      // both efficient and
+              computePriority());  // exception safe
 ```
 
 That’s interesting and worth knowing, but it’s also typically irrelevant, because you’ll rarely have a reason not to use a `make` function. And unless you have a compelling reason for doing otherwise, using a `make` function is what you should do.

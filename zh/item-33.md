@@ -3,7 +3,7 @@
 泛型 `lambda` 式（generic `lambda`）是 C++14 最振奋人心的特性之一-——-lambda 可以在形参规格中使用 `auto`。这个特性的实现十分直截了当：闭包类中的 `operator()`采用模板实现。例如，给定下述 `lambda` 式：
 
 ```cpp
-auto f = [](auto x){ return func(normalize(x)); };
+auto f = [](auto x) { return func(normalize(x)); };
 ```
 
 则闭包类的函数调用运算符如下所示：
@@ -11,9 +11,11 @@ auto f = [](auto x){ return func(normalize(x)); };
 ```cpp
 class SomeCompilerGeneratedClassName {
 public:
-  template<typename T>            // auto型别的返回值
-  auto operator()(T x) const      // 参见条款3
-  { return func(normalize(x)); }  // 闭包类的其他功能
+  template <typename T>       // auto型别的返回值
+  auto operator()(T x) const  // 参见条款3
+  {
+    return func(normalize(x));
+  }  // 闭包类的其他功能
 
   …
 };
@@ -39,9 +41,8 @@ auto f = [](auto&& x)
 但是，再看下[条款 28](./item-28.md) 中 `std::forward` 的 C++14 实现：
 
 ```cpp
-template<typename T>  // 在名字空间std中
-T&& forward(remove_reference_t<T>& param)
-{
+template <typename T>  // 在名字空间std中
+T&& forward(remove_reference_t<T>& param) {
   return static_cast<T&&>(param);
 }
 ```
@@ -59,10 +60,10 @@ Widget&& forward(Widget& param)  // T取值Widget时
 但是，如果用户代码想要完美转发 `Widget` 的同一右值，但是这次没有遵从惯例将 T 指定为非引用型别，而是将 T 指定为右值引用，这会导致什么结果？这就是需要思考的问题，T 指定为 widget&&将会发生什么事情。在 `std::forward` 完成初步的实例化并实施了 `std::remove_reference_t` 之后，但在引用折叠（再参见[条款 28](./item-28.md)）发生之前，`std::forward` 如下所示：
 
 ```cpp
-Widget&& && forward(Widget& param)  // T取值Widget&&时
+Widget&&&& forward(Widget& param)  // T取值Widget&&时
 {
-// std::forward的实例化结果
-  return static_cast<Widget&& &&>(param);  // （在引用折叠发生之前）
+  // std::forward的实例化结果
+  return static_cast<Widget&&&&>(param);  // （在引用折叠发生之前）
 }
 ```
 
@@ -71,7 +72,7 @@ Widget&& && forward(Widget& param)  // T取值Widget&&时
 ```cpp
 Widget&& forward(Widget& param)  // T取值Widget&&时
 {
-// std::forward的实例化结果
+  // std::forward的实例化结果
   return static_cast<Widget&&>(param);  // （在引用折叠发生之后）
 }
 ```
@@ -81,23 +82,17 @@ Widget&& forward(Widget& param)  // T取值Widget&&时
 这个结果非常不错，因为如果传递给我们的 `lambda` 式的形参 x 是个右值，`decltype`（x）产生的是右值引用型别。我们之前已经知道了，传递左值给我们的 `lambda` 式时，`decltype`（x）会产生传递给 `std::forward` 的符合惯例的型别，而现在我们又知道对于右值而言，虽然说 `decltype`（x）产生的型别并不符合传递给 `std::forward` 的型别形参的惯例，但是产生的结果与符合惯例的型别殊途同归。所以，无论左值还是右值，把 `decltype`(x）传递给 `std::forward` 都能给出想要的结果。是故，我们的完美转发 `lambda` 式可以编写如下：
 
 ```cpp
-auto f =
-  [](auto&& param)
-  {
-    return
-      func(normalize(std::forward<decltype(param)>(param)));
-  };
+auto f = [](auto&& param) {
+  return func(normalize(std::forward<decltype(param)>(param)));
+};
 ```
 
 在此基础上稍加改动，就可以得到可以接受多个形参的完美转发 `lambda` 式版本，因为 C++14 中的 `lambda` 能够接受可变长形参：
 
 ```cpp
-auto f =
-  [](auto&&... params)
-  {
-    return
-    func(normalize(std::forward<decltype(params)>(params)...));
-  };
+auto f = [](auto&&... params) {
+  return func(normalize(std::forward<decltype(params)>(params)...));
+};
 ```
 
 ## 要点速记

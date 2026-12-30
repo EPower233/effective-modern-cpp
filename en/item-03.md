@@ -5,30 +5,31 @@
 We’ll begin with the typical cases—the ones harboring no surprises. In contrast to what happens during type deduction for templates and `auto` (see Items 1 and 2), `decltype` typically parrots back the exact type of the name or expression you give it:
 
 ```cpp
-const int i = 0;           // decltype(i) is const int
+const int i = 0;  // decltype(i) is const int
 
-bool f(const Widget& w);   // decltype(w) is const Widget&
-                           // decltype(f) is bool(const Widget&)
+bool f(const Widget& w);  // decltype(w) is const Widget&
+                          // decltype(f) is bool(const Widget&)
 
 struct Point {
-  int x, y;                // decltype(Point::x) is int
-};                         // decltype(Point::y) is int
+  int x, y;  // decltype(Point::x) is int
+};  // decltype(Point::y) is int
 
-Widget w;                  // decltype(w) is Widget
+Widget w;  // decltype(w) is Widget
 
-if (f(w)) …                // decltype(f(w)) is bool
+if (f(w))
+  …  // decltype(f(w)) is bool
 
-template<typename T>       // simplified version of std::vector
-class vector {
-public:
-  …
-  T& operator[](std::size_t index);
-  …
-};
+      template <typename T>  // simplified version of std::vector
+      class vector {
+  public:
+    …
+    T& operator[](std::size_t index);
+    …
+  };
 
-vector<int> v;             // decltype(v) is vector<int>
+vector<int> v;  // decltype(v) is vector<int>
 …
-if (v[0] == 0) …           // decltype(v[0]) is int&
+if (v[0] == 0) …  // decltype(v[0]) is int&
 ```
 
 See? No surprises.
@@ -40,9 +41,9 @@ In C++11, perhaps the primary use for `decltype` is declaring function templates
 `decltype` makes it easy to express that. Here’s a first cut at the template we’d like to write, showing the use of `decltype` to compute the return type. The template needs a bit of refinement, but we’ll defer that for now:
 
 ```cpp
-template<typename Container, typename Index>    // works, but
-auto authAndAccess(Container& c, Index i)       // requires
-  -> decltype(c[i])                             // refinement
+template <typename Container, typename Index>  // works, but
+auto authAndAccess(Container& c, Index i)      // requires
+    -> decltype(c[i])                          // refinement
 {
   authenticateUser();
   return c[i];
@@ -56,11 +57,11 @@ With this declaration, `authAndAccess` returns whatever type `operator[]` return
 C++11 permits return types for single-statement lambdas to be deduced, and C++14 extends this to both all lambdas and all functions, including those with multiple statements. In the case of `authAndAccess`, that means that in C++14 we can omit the trailing return type, leaving just the leading `auto`. With that form of declaration, `auto` *does* mean that type deduction will take place. In particular, it means that compilers will deduce the function’s return type from the function’s implementation:
 
 ```cpp
-template<typename Container, typename Index>    // C++14;
-auto authAndAccess(Container& c, Index i)       // not quite
-{                                               // correct
+template <typename Container, typename Index>  // C++14;
+auto authAndAccess(Container& c, Index i)      // not quite
+{                                              // correct
   authenticateUser();
-  return c[i];                  // return type deduced from c[i]
+  return c[i];  // return type deduced from c[i]
 }
 ```
 
@@ -79,7 +80,7 @@ Here, `d[5]` returns an `int&`, but `auto` return type deduction for `authAndAcc
 To get `authAndAccess` to work as we’d like, we need to use `decltype` type deduction for its return type, i.e., to specify that `authAndAccess` should return exactly the same type that the expression `c[i]` returns. The guardians of C++, anticipating the need to use `decltype` type deduction rules in some cases where types are inferred, make this possible in C++14 through the `decltype(auto)` specifier. What may initially seem contradictory (`decltype` *and* `auto`?) actually makes perfect sense: `auto` specifies that the type is to be deduced, and `decltype` says that `decltype` rules should be used during the deduction. We can thus write `authAndAccess` like this:
 
 ```cpp
-template<typename Container, typename Index>   // C++14; works,
+template <typename Container, typename Index>  // C++14; works,
 decltype(auto)                                 // but still
 authAndAccess(Container& c, Index i)           // requires
 {                                              // refinement
@@ -97,12 +98,12 @@ Widget w;
 
 const Widget& cw = w;
 
-auto myWidget1 = cw;             // auto type deduction:
-                                 // myWidget1's type is Widget
+auto myWidget1 = cw;  // auto type deduction:
+                      // myWidget1's type is Widget
 
-decltype(auto) myWidget2 = cw;   // decltype type deduction:
-                                 // myWidget2's type is
-                                 //   const Widget&
+decltype(auto) myWidget2 = cw;  // decltype type deduction:
+                                // myWidget2's type is
+                                //   const Widget&
 ```
 
 But two things are bothering you, I know. One is the refinement to `authAndAccess` I mentioned, but have not yet described. Let’s address that now.
@@ -110,7 +111,7 @@ But two things are bothering you, I know. One is the refinement to `authAndAcces
 Look again at the declaration for the C++14 version of `authAndAccess`:
 
 ```cpp
-template<typename Container, typename Index>
+template <typename Container, typename Index>
 decltype(auto) authAndAccess(Container& c, Index i);
 ```
 
@@ -119,7 +120,7 @@ The container is passed by lvalue-reference-to-non-`const`, because returning a 
 Admittedly, passing an rvalue container to `authAndAccess` is an edge case. An rvalue container, being a temporary object, would typically be destroyed at the end of the statement containing the call to `authAndAccess`, and that means that a reference to an element in that container (which is typically what `authAndAccess` would return) would dangle at the end of the statement that created it. Still, it could make sense to pass a temporary object to `authAndAccess`. A client might simply want to make a copy of an element in the temporary container, for example:
 
 ```cpp
-std::deque<std::string> makeStringDeque();   // factory function
+std::deque<std::string> makeStringDeque();  // factory function
 
 // make copy of 5th element of deque returned
 // from makeStringDeque
@@ -129,9 +130,9 @@ auto s = authAndAccess(makeStringDeque(), 5);
 Supporting such use means we need to revise the declaration for `authAndAccess` to accept both lvalues and rvalues. Overloading would work (one overload would declare an lvalue reference parameter, the other an rvalue reference parameter), but then we’d have two functions to maintain. A way to avoid that is to have `authAndAccess` employ a reference parameter that can bind to lvalues *and* rvalues, and [Item 24](./item-24.md) explains that that’s exactly what universal references do. `authAndAccess` can therefore be declared like this:
 
 ```cpp
-template<typename Container, typename Index>    // c is now a
-decltype(auto) authAndAccess(Container&& c,     // universal
-                             Index i);          // reference
+template <typename Container, typename Index>  // c is now a
+decltype(auto) authAndAccess(Container&& c,    // universal
+                             Index       i);   // reference
 ```
 
 In this template, we don’t know what type of container we’re operating on, and that means we’re equally ignorant of the type of index objects it uses. Employing pass-by-value for objects of an unknown type generally risks the performance hit of unnecessary copying, the behavioral problems of object slicing (see [Item 41](./item-41.md)), and the sting of our coworkers’ derision, but in the case of container indices, following the example of the Standard Library for index values (e.g., in `operator[]` for `std::string`, `std::vector`, and `std::deque`) seems reasonable, so we’ll stick with pass-by-value for them.
@@ -139,9 +140,9 @@ In this template, we don’t know what type of container we’re operating on, a
 However, we need to update the template’s implementation to bring it into accord with [Item 25](./item-25.md)’s admonition to apply `std::forward` to universal references:
 
 ```cpp
-template<typename Container, typename Index>       // final
-decltype(auto)                                     // C++14
-authAndAccess(Container&& c, Index i)              // version
+template <typename Container, typename Index>  // final
+decltype(auto)                                 // C++14
+authAndAccess(Container&& c, Index i)          // version
 {
   authenticateUser();
   return std::forward<Container>(c)[i];
@@ -151,11 +152,10 @@ authAndAccess(Container&& c, Index i)              // version
 This should do everything we want, but it requires a C++14 compiler. If you don’t have one, you’ll need to use the C++11 version of the template. It’s the same as its C++14 counterpart, except that you have to specify the return type yourself:
 
 ```cpp
-template<typename Container, typename Index>       // final
-auto                                               // C++11
-authAndAccess(Container&& c, Index i)              // version
--> decltype(std::forward<Container>(c)[i])
-{
+template <typename Container, typename Index>  // final
+auto                                           // C++11
+authAndAccess(Container&& c, Index i)          // version
+    -> decltype(std::forward<Container>(c)[i]) {
   authenticateUser();
   return std::forward<Container>(c)[i];
 }
@@ -178,18 +178,16 @@ int x = 0;
 In C++11, this is little more than a curiosity, but in conjunction with C++14’s support for `decltype(auto)`, it means that a seemingly trivial change in the way you write a `return` statement can affect the deduced type for a function:
 
 ```cpp
-decltype(auto) f1()
-{
+decltype(auto) f1() {
   int x = 0;
   …
-  return x;        // decltype(x) is int, so f1 returns int
+  return x;  // decltype(x) is int, so f1 returns int
 }
 
-decltype(auto) f2()
-{
+decltype(auto) f2() {
   int x = 0;
   …
-  return (x);      // decltype((x)) is int&, so f2 returns int&
+  return (x);  // decltype((x)) is int&, so f2 returns int&
 }
 ```
 

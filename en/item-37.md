@@ -19,41 +19,42 @@ Our preference would be to employ a task-based design for this (see [Item 35](./
 We could come up with code like this:
 
 ```cpp
-constexpr auto tenMillion = 10000000;         // see Item 15
-                                              // for constexpr
+constexpr auto tenMillion = 10000000;  // see Item 15
+                                       // for constexpr
 
-bool doWork(std::function<bool(int)> filter,  // returns whether
-            int maxVal = tenMillion)          // computation was
-{                                             // performed; see
-                                              // Item 2 for
-                                              // std::function
+bool doWork(std::function<bool(int)> filter,               // returns whether
+            int                      maxVal = tenMillion)  // computation was
+{                                                          // performed; see
+                                                           // Item 2 for
+                                                           // std::function
 
-  std::vector<int> goodVals;                  // values that
-                                              // satisfy filter
+  std::vector<int> goodVals;  // values that
+                              // satisfy filter
 
   std::thread t([&filter, maxVal, &goodVals]  // populate
                 {                             // goodVals
-                  for (auto i = 0; i <= maxVal; ++i)
-                   { if (filter(i)) goodVals.push_back(i); }
+                  for (auto i = 0; i <= maxVal; ++i) {
+                    if (filter(i)) goodVals.push_back(i);
+                  }
                 });
 
-  auto nh = t.native_handle();                // use t's native
-  …                                           // handle to set
-                                              // t's priority
+  auto nh = t.native_handle();  // use t's native
+  …                           // handle to set
+                                // t's priority
   if (conditionsAreSatisfied()) {
-    t.join();                                 // let t finish
+    t.join();  // let t finish
     performComputation(goodVals);
-    return true;                              // computation was
-  }                                           // performed
+    return true;  // computation was
+  }  // performed
 
-  return false;                               // computation was
-}                                             // not performed
+  return false;  // computation was
+}  // not performed
 ```
 
 Before I explain why this code is problematic, I’ll remark that `tenMillion`’s initializing value can be made more readable in C++14 by taking advantage of C++14’s ability to use an apostrophe as a digit separator:
 
 ```cpp
-constexpr auto tenMillion = 10'000'000;       // C++14
+constexpr auto tenMillion = 10'000'000;  // C++14
 ```
 
 I’ll also remark that setting `t`’s priority after it has started running is a bit like closing the proverbial barn door after the equally proverbial horse has bolted. A better design would be to start `t` in a suspended state (thus making it possible to adjust its priority before it does any computation), but I don’t want to distract you with that code. If you’re more distracted by the code’s absence, turn to [Item 39](./item-39.md), because it shows how to start threads suspended.
@@ -79,29 +80,27 @@ Fortunately, it’s not difficult to write one yourself. For example, the follow
 ```cpp
 class ThreadRAII {
 public:
-  enum class DtorAction { join, detach };    // see Item 10 for
-                                             // enum class info
+  enum class DtorAction { join, detach };  // see Item 10 for
+                                           // enum class info
 
   ThreadRAII(std::thread&& t, DtorAction a)  // in dtor, take
-  : action(a), t(std::move(t)) {}            // action a on t
+      : action(a), t(std::move(t)) {}        // action a on t
 
-  ~ThreadRAII()
-  {                                          // see below for
-    if (t.joinable()) {                      // joinability test
+  ~ThreadRAII() {        // see below for
+    if (t.joinable()) {  // joinability test
 
       if (action == DtorAction::join) {
         t.join();
       } else {
         t.detach();
       }
-
     }
   }
 
-  std::thread& get() { return t; }           // see below
+  std::thread& get() { return t; }  // see below
 
 private:
-  DtorAction action;
+  DtorAction  action;
   std::thread t;
 };
 ```
@@ -120,7 +119,6 @@ If you’re worried that in this code,
 
 ```cpp
 if (t.joinable()) {
-
   if (action == DtorAction::join) {
     t.join();
   } else {
@@ -135,17 +133,16 @@ Employing `ThreadRAII` in our `doWork` example would look like this:
 
 ```cpp
 bool doWork(std::function<bool(int)> filter,  // as before
-            int maxVal = tenMillion)
-{
-  std::vector<int> goodVals;                  // as before
+            int                      maxVal = tenMillion) {
+  std::vector<int> goodVals;  // as before
 
-  ThreadRAII t(                               // use RAII object
-    std::thread([&filter, maxVal, &goodVals]
-                {
-                  for (auto i = 0; i <= maxVal; ++i)
-                    { if (filter(i)) goodVals.push_back(i); }
-                }),
-                ThreadRAII::DtorAction::join  // RAII action
+  ThreadRAII t(  // use RAII object
+      std::thread([&filter, maxVal, &goodVals] {
+        for (auto i = 0; i <= maxVal; ++i) {
+          if (filter(i)) goodVals.push_back(i);
+        }
+      }),
+      ThreadRAII::DtorAction::join  // RAII action
   );
 
   auto nh = t.get().native_handle();
@@ -170,23 +167,22 @@ Alas, [Item 39](./item-39.md) demonstrates that using `ThreadRAII` to perform a 
 ```cpp
 class ThreadRAII {
 public:
-  enum class DtorAction { join, detach };           // as before
+  enum class DtorAction { join, detach };  // as before
 
-  ThreadRAII(std::thread&& t, DtorAction a)         // as before
-  : action(a), t(std::move(t)) {}
+  ThreadRAII(std::thread&& t, DtorAction a)  // as before
+      : action(a), t(std::move(t)) {}
 
-  ~ThreadRAII()
-  {
-    …                                               // as before
+  ~ThreadRAII() {
+    …  // as before
   }
 
-  ThreadRAII(ThreadRAII&&) = default;               // support
-  ThreadRAII& operator=(ThreadRAII&&) = default;    // moving
+  ThreadRAII(ThreadRAII&&)            = default;  // support
+  ThreadRAII& operator=(ThreadRAII&&) = default;  // moving
 
-  std::thread& get() { return t; }                  // as before
+  std::thread& get() { return t; }  // as before
 
-private:                                            // as before
-  DtorAction action;
+private:  // as before
+  DtorAction  action;
   std::thread t;
 };
 ```

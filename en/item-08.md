@@ -7,14 +7,14 @@ Practically speaking, the same is true of `NULL`. There is some uncertainty in t
 In C++98, the primary implication of this was that overloading on pointer and integral types could lead to surprises. Passing `0` or `NULL` to such overloads never called a pointer overload:
 
 ```cpp
-void f(int);        // three overloads of f
+void f(int);  // three overloads of f
 void f(bool);
 void f(void*);
 
-f(0);               // calls f(int), not f(void*)
+f(0);  // calls f(int), not f(void*)
 
-f(NULL);            // might not compile, but typically calls
-                    // f(int). Never calls f(void*)
+f(NULL);  // might not compile, but typically calls
+          // f(int). Never calls f(void*)
 ```
 
 The uncertainty regarding the behavior of `f(NULL)` is a reflection of the leeway granted to implementations regarding the type of `NULL`. If `NULL` is defined to be, say, `0L` (i.e., `0` as a `long`), the call is ambiguous, because conversion from `long` to `int`, `long` to `bool`, and `0L` to `void*` are considered equally good. The interesting thing about that call is the contradiction between the *apparent* meaning of the source code (“I’m calling `f` with `NULL`—the null pointer”) and its *actual* meaning (“I’m calling `f` with some kind of integer—not the null pointer”). This counterintuitive behavior is what led to the guideline for C++98 programmers to avoid overloading on pointer and integral types. That guideline remains valid in C++11, because, the advice of this Item notwithstanding, it’s likely that some developers will continue to use `0` and `NULL`, even though `nullptr` is a better choice.
@@ -24,7 +24,7 @@ The uncertainty regarding the behavior of `f(NULL)` is a reflection of the leewa
 Calling the overloaded function `f` with `nullptr` calls the `void*` overload (i.e., the pointer overload), because `nullptr` can’t be viewed as anything integral:
 
 ```cpp
-f(nullptr);         // calls f(void*) overload
+f(nullptr);  // calls f(void*) overload
 ```
 
 Using `nullptr` instead of `0` or `NULL` thus avoids overload resolution surprises, but that’s not its only advantage. It can also improve code clarity, especially when `auto` variables are involved. For example, suppose you encounter this in a code base:
@@ -60,42 +60,38 @@ bool   f3(Widget* pw);                   // mutex is locked
 Calling code that wants to pass null pointers could look like this:
 
 ```cpp
-std::mutex f1m, f2m, f3m;         // mutexes for f1, f2, and f3
+std::mutex f1m, f2m, f3m;  // mutexes for f1, f2, and f3
 
-using MuxGuard =                  // C++11 typedef; see Item 9
-  std::lock_guard<std::mutex>;
+using MuxGuard =  // C++11 typedef; see Item 9
+    std::lock_guard<std::mutex>;
 …
 
 {
-  MuxGuard g(f1m);            // lock mutex for f1
-  auto result = f1(0);        // pass 0 as null ptr to f1
-}                             // unlock mutex
-
-…
-
-{
-  MuxGuard g(f2m);            // lock mutex for f2
-  auto result = f2(NULL);     // pass NULL as null ptr to f2
-}                             // unlock mutex
+  MuxGuard g(f1m);          // lock mutex for f1
+  auto     result = f1(0);  // pass 0 as null ptr to f1
+}  // unlock mutex
 
 …
 
 {
-  MuxGuard g(f3m);            // lock mutex for f3
-  auto result = f3(nullptr);  // pass nullptr as null ptr to f3
-}                             // unlock mutex
+  MuxGuard g(f2m);             // lock mutex for f2
+  auto     result = f2(NULL);  // pass NULL as null ptr to f2
+}  // unlock mutex
+
+…
+
+{
+  MuxGuard g(f3m);                // lock mutex for f3
+  auto     result = f3(nullptr);  // pass nullptr as null ptr to f3
+}  // unlock mutex
 ```
 
 The failure to use `nullptr` in the first two calls in this code is sad, but the code works, and that counts for something. However, the repeated pattern in the calling code—lock mutex, call function, unlock mutex—is more than sad. It’s disturbing. This kind of source code duplication is one of the things that templates are designed to avoid, so let’s templatize the pattern:
 
 ```cpp
-template<typename FuncType,
-         typename MuxType,
-         typename PtrType>
-auto lockAndCall(FuncType func,
-                 MuxType& mutex,
-                 PtrType ptr) -> decltype(func(ptr))
-{
+template <typename FuncType, typename MuxType, typename PtrType>
+auto lockAndCall(FuncType func, MuxType& mutex, PtrType ptr)
+    -> decltype(func(ptr)) {
   MuxGuard g(mutex);
   return func(ptr);
 }
@@ -104,13 +100,12 @@ auto lockAndCall(FuncType func,
 If the return type of this function (`auto` `…` `->` `decltype(func(ptr)`) has you scratching your head, do your head a favor and navigate to [Item 3](./item-03.md), which explains what’s going on. There you’ll see that in C++14, the return type could be reduced to a simple `decltype(auto)`:
 
 ```cpp
-template<typename FuncType,
-         typename MuxType,
-         typename PtrType>
-decltype(auto) lockAndCall(FuncType func,        // C++14
+template <typename FuncType,
+          typename MuxType,
+          typename PtrType>
+decltype(auto) lockAndCall(FuncType func,  // C++14
                            MuxType& mutex,
-                           PtrType ptr)
-{
+                           PtrType  ptr) {
   MuxGuard g(mutex);
   return func(ptr);
 }
@@ -119,14 +114,14 @@ decltype(auto) lockAndCall(FuncType func,        // C++14
 Given the `lockAndCall` template (either version), callers can write code like this:
 
 ```cpp
-auto result1 = lockAndCall(f1, f1m, 0);          // error!
+auto result1 = lockAndCall(f1, f1m, 0);  // error!
 
 …
 
-auto result2 = lockAndCall(f2, f2m, NULL);       // error!
+auto result2 = lockAndCall(f2, f2m, NULL);  // error!
 
 …
-auto result3 = lockAndCall(f3, f3m, nullptr);    // fine
+auto result3 = lockAndCall(f3, f3m, nullptr);  // fine
 ```
 
 Well, they can write it, but, as the comments indicate, in two of the three cases, the code won’t compile. The problem in the first call is that when `0` is passed to `lockAndCall`, template type deduction kicks in to figure out its type. The type of `0` is, was, and always will be `int`, so that’s the type of the parameter `ptr` inside the instantiation of this call to `lockAndCall`. Unfortunately, this means that in the call to `func` inside `lockAndCall`, an `int` is being passed, and that’s not compatible with the `std::shared_ptr<Widget>` parameter that `f1` expects. The `0` passed in the call to `lockAndCall` was intended to represent a null pointer, but what actually got passed was a run-of-the-mill `int`. Trying to pass this `int` to `f1` as a `std::shared_ptr<Widget>` is a type error. The call to `lockAndCall` with `0` fails because inside the template, an `int` is being passed to a function that requires a `std::shared_ptr<Widget>`.

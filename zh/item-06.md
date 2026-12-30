@@ -15,13 +15,13 @@ Widget w;
 bool highPriority = features(w)[5];  // w具有高优先级吗?
 …
 
-processWidget(w, highPriority);      // 按照w的优先级来处理之
+processWidget(w, highPriority);  // 按照w的优先级来处理之
 ```
 
 这段代码没有什么问题，它会运行得很好。不过，只要我们做一个看似无害的改变，把 `highPriority` 从显式型别改成 `auto`，
 
 ```cpp
-auto highPriority = features(w)[5];    // w 具有高优先级吗？
+auto highPriority = features(w)[5];  // w 具有高优先级吗？
 ```
 
 情况顿时急转直下。所有的代码仍然可以编译，但是其行为则变得不再可以预期了：
@@ -86,17 +86,19 @@ auto someVar = “隐形”代理型别表达式;
 文档若不够，头文件来凑。源代码想要完全掩盖住代理对象是不太可能的。代理对象大多数是由客户意欲调用的函数所返回的，所以函数签名往往会反映出它们的存在。例如，以下是 `std::vector`&lt;`bool`&gt;::reference 的规格：
 
 ```cpp
-namespace std {                                  // 摘自 C++ 标准
+namespace std {  // 摘自 C++ 标准
 
-  template <class Allocator>
-  class vector<bool, Allocator> {
-  public:
-    ...
-    class reference { ... };
-
-    reference operator[](size_type n);
+template <class Allocator>
+class vector<bool, Allocator> {
+public:
+  ...
+  class reference {
     ...
   };
+
+  reference operator[](size_type n);
+  ...
+};
 }
 ```
 

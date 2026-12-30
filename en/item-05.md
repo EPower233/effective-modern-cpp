@@ -11,12 +11,11 @@ Wait. Damn. I forgot to initialize `x`, so its value is indeterminate. Maybe. It
 Never mind. Let’s move on to the simple joy of declaring a local variable to be initialized by dereferencing an iterator:
 
 ```cpp
-template<typename It>    // algorithm to dwim ("do what I mean")
-void dwim(It b, It e)    // for all elements in range from
-{                        // b to e
+template <typename It>  // algorithm to dwim ("do what I mean")
+void dwim(It b, It e)   // for all elements in range from
+{                       // b to e
   while (b != e) {
-    typename std::iterator_traits<It>::value_type
-      currValue = *b;
+    typename std::iterator_traits<It>::value_type currValue = *b;
     …
   }
 }
@@ -31,19 +30,18 @@ Damn, damn, damn! Programming in C++ is not the joyous experience it should be!
 Well, it didn’t used to be. But as of C++11, all these issues go away, courtesy of `auto`. `auto` variables have their type deduced from their initializer, so they must be initialized. That means you can wave goodbye to a host of uninitialized variable problems as you speed by on the modern C++ superhighway:
 
 ```cpp
-int x1;                     // potentially uninitialized
+int x1;  // potentially uninitialized
 
-auto x2;                    // error! initializer required
+auto x2;  // error! initializer required
 
-auto x3 = 0;                // fine, x's value is well-defined
+auto x3 = 0;  // fine, x's value is well-defined
 ```
 
 Said highway lacks the potholes associated with declaring a local variable whose value is that of a dereferenced iterator:
 
 ```cpp
-template<typename It>       // as before
-void dwim(It b, It e)
-{
+template <typename It>  // as before
+void dwim(It b, It e) {
   while (b != e) {
     auto currValue = *b;
     …
@@ -54,20 +52,20 @@ void dwim(It b, It e)
 And because `auto` uses type deduction (see [Item 2](./item-02.md)), it can represent types known only to compilers:
 
 ```cpp
-auto derefUPLess =                        // comparison func.
-  [](const std::unique_ptr<Widget>& p1,   // for Widgets
-     const std::unique_ptr<Widget>& p2)   // pointed to by
-  { return *p1 < *p2; };                  // std::unique_ptrs
+auto derefUPLess =                         // comparison func.
+    [](const std::unique_ptr<Widget>& p1,  // for Widgets
+       const std::unique_ptr<Widget>& p2)  // pointed to by
+{ return *p1 < *p2; };                     // std::unique_ptrs
 ```
 
 Very cool. In C++14, the temperature drops further, because parameters to lambda expressions may involve `auto`:
 
 ```cpp
-auto derefLess =                          // C++14 comparison
-  [](const auto& p1,                      // function for
-     const auto& p2)                      // values pointed
-  { return *p1 < *p2; };                  // to by anything
-                                          // pointer-like
+auto derefLess =        // C++14 comparison
+    [](const auto& p1,  // function for
+       const auto& p2)  // values pointed
+{ return *p1 < *p2; };  // to by anything
+                        // pointer-like
 ```
 
 Coolness notwithstanding, perhaps you’re thinking we don’t really need `auto` to declare a variable that holds a closure, because we can use a `std::function` object. It’s true, we can, but possibly that’s not what you were thinking. And maybe now you’re thinking “What’s a `std::function` object?” So let’s clear that up.
@@ -84,7 +82,8 @@ you’d write this:
 
 ```cpp
 std::function<bool(const std::unique_ptr<Widget>&,
-                   const std::unique_ptr<Widget>&)> func;
+                   const std::unique_ptr<Widget>&)>
+    func;
 ```
 
 Because lambda expressions yield callable objects, closures can be stored in `std::function` objects. That means we could declare the C++11 version of `derefUPLess` without using `auto` as follows:
@@ -92,9 +91,8 @@ Because lambda expressions yield callable objects, closures can be stored in `st
 ```cpp
 std::function<bool(const std::unique_ptr<Widget>&,
                    const std::unique_ptr<Widget>&)>
-  derefUPLess = [](const std::unique_ptr<Widget>& p1,
-                   const std::unique_ptr<Widget>& p2)
-                  { return *p1 < *p2; };
+    derefUPLess = [](const std::unique_ptr<Widget>& p1,
+                     const std::unique_ptr<Widget>& p2) { return *p1 < *p2; };
 ```
 
 It’s important to recognize that even setting aside the syntactic verbosity and need to repeat the parameter types, using `std::function` is not the same as using `auto`. An `auto`-declared variable holding a closure has the same type as the closure, and as such it uses only as much memory as the closure requires. The type of a `std::function`-declared variable holding a closure is an instantiation of the `std::function` template, and that has a fixed size for any given signature. This size may not be adequate for the closure it’s asked to store, and when that’s the case, the `std::function` constructor will allocate heap memory to store the closure. The result is that the `std::function` object typically uses more memory than the `auto`-declared object. And, thanks to implementation details that restrict inlining and yield indirect function calls, invoking a closure via a `std::function` object is almost certain to be slower than calling it via an `auto`-declared object. In other words, the `std::function` approach is generally bigger and slower than the `auto` approach, and it may yield out-of-memory exceptions, too. Plus, as you can see in the examples above, writing “`auto`” is a whole lot less work than writing the type of the `std::function` instantiation. In the competition between `auto` and `std::function` for holding a closure, it’s pretty much game, set, and match for `auto`. (A similar argument can be made for `auto` over `std::function` for holding the result of calls to `std::bind`, but in [Item 34](./item-34.md), I do my best to convince you to use lambdas instead of `std::bind`, anyway.)
@@ -121,9 +119,8 @@ Still unsure about the wisdom of using `auto`? Then consider this code:
 std::unordered_map<std::string, int> m;
 …
 
-for (const std::pair<std::string, int>& p : m)
-{
-  …                   // do something with p
+for (const std::pair<std::string, int>& p : m) {
+  …  // do something with p
 }
 ```
 
@@ -134,9 +131,8 @@ Recognizing what’s amiss requires remembering that the key part of a `std::uno
 Such unintentional type mismatches can be `auto`ed away:
 
 ```cpp
-for (const auto& p : m)
-{
-  …                             // as before
+for (const auto& p : m) {
+  …  // as before
 }
 ```
 

@@ -3,7 +3,7 @@
 [条款 23](./item-23.md) 曾经提及，实参在传递给函数模板时，推导出来的模板形参会将实参是左值还是右值的信息编码到结果型别中。但该条款未曾提及，这个编码操作只有在实参被用以初始化的形参为万能引用时才会发生。不过，有一个充分的理由来解释为什么当时不提这茬：万能引用是在[条款 24](./item-24.md) 中才介绍。把万能引用和左右值编码信息的论述综合起来，意思就是，以下面这个模板为例：
 
 ```cpp
-template<typename T>
+template <typename T>
 void func(T&& param);
 ```
 
@@ -14,11 +14,11 @@ void func(T&& param);
 ```cpp
 Widget widgetFactory();  // 返回右值的函数
 
-Widget w;                // 变量(左值)
+Widget w;  // 变量(左值)
 
-func(w);                 // 调用func并传人左值：T的推导结果型别为Widget&
+func(w);  // 调用func并传人左值：T的推导结果型别为Widget&
 
-func(widgetFactory());   // 调用func并传入左值：T的推导结果型别为Widget
+func(widgetFactory());  // 调用func并传入左值：T的推导结果型别为Widget
 ```
 
 两个对 `func` 的调用，传递的实参型别都为 `Widget`。不同之处仅在于，一个是左值而另一个是右值，而这个不同之处却导致了针对模板形参 T 得出了不同的型别推导结果。这个机制，正如我们将很快看到的，就是决定了万能引用是变成左值引用还是右值引用的机制，也是 `std::forward` 得以运作的机制。
@@ -34,10 +34,10 @@ auto& & rx = x;  // 错误！不可以声明“引用的引用”！
 但如果仔细琢磨一下，当左值被传递给接受万能引用的函数模板时会发生下面的状况：
 
 ```cpp
-template<typename T>
+template <typename T>
 void func(T&& param);  // 同前
 
-func(w);               // 调用func并传入左值：T的推导结果型别为Widget&
+func(w);  // 调用func并传入左值：T的推导结果型别为Widget&
 ```
 
 如果把 T 的推导结果型别（即 `Widget`&）代码实例化模板，不就得到下面的结果了吗：
@@ -63,9 +63,8 @@ void func(Widget& param);
 引用折叠是使 `std::forward` 得以运作的关键。如同[条款 25](./item-25.md) 所解释的那样，`std::forward` 会针对万能引用实施，这么一来，就会出现如下的常见用例：
 
 ```cpp
-template<typename T>
-void f(T&& fParam)
-{                                     // 完成一些操作
+template <typename T>
+void f(T&& fParam) {  // 完成一些操作
   …
 
   someFunc(std::forward<T>(fParam));  // 将fParam转发至someFunc
@@ -77,10 +76,8 @@ void f(T&& fParam)
 这里是 `std::forward` 的一种能够完成任务的实现：
 
 ```cpp
-template<typename T>  // 在名字空间std中
-T&& forward(typename
-              remove_reference<T>::type& param)
-{
+template <typename T>  // 在名字空间std中
+T&& forward(typename remove_reference<T>::type& param) {
   return static_cast<T&&>(param);
 }
 ```
@@ -106,7 +103,9 @@ Widget& && forward(Widget& param)
 
 ```cpp
 Widget& forward(Widget& param)  // 仍在名字空间std中
-{ return static_cast<Widget&>(param);  }
+{
+  return static_cast<Widget&>(param);
+}
 ```
 
 如你所见，当左值实参被传递给函数模板 f 时，`std::forward` 实例化结果是：接受一个左值引用，并返回一个左值引用。而 `std::forward` 内部的强制型别转换未做任何事情，因为 `param` 的型别已经是 `Widget`& 了，所以再要把它强制转换到 widget& 型别不会产生什么效果。综上，被传递给 `std::forward` 的左值实参会返回一个左值引用。根据定义，左值引用是左值，所以传递左值给 `std::forward` 会导致返回一个左值，符合认知。
@@ -114,16 +113,17 @@ Widget& forward(Widget& param)  // 仍在名字空间std中
 再假设传递给 f 的实参是右值 `Widget` 型别。在此情况下，f 的型别形参 T 的推导结果是个光秃秃的 widget。因此，f 内部的 `std::forward` 就成了 `std::forward`&lt;`Widget`&gt;。在 `std::forward` 的实现中，在 T 之处用 `Widget` 代入，就得出下面的代码：
 
 ```cpp
-Widget&& forward(typename
-                   remove_reference<Widget>::type& param)
-{ return static_cast<Widget&&>(param); }
+Widget&& forward(typename remove_reference<Widget>::type& param) {
+  return static_cast<Widget&&>(param);
+}
 ```
 
 针对非引用 `Widget` 型别实施 `std::remove_reference` 会产生和起始型别相同的结果（`Widget`），所以 `std::forward` 又变成了这样：
 
 ```cpp
-Widget&& forward(Widget& param)
-{ return static_cast<Widget&&>(param); }
+Widget&& forward(Widget& param) {
+  return static_cast<Widget&&>(param);
+}
 ```
 
 这里没有发生引用的引用，所以也就没有发生引用折叠，所以这也就已经是本次 `std::forward` 调用的最终实例化版本了。
@@ -133,7 +133,7 @@ Widget&& forward(Widget& param)
 在 C++14 中有了 `std::remove_reference_t`，从而 `std::forward` 的实现得以变得更加简明扼要：
 
 ```cpp
-template<typename T>                       // C++14
+template <typename T>                      // C++14
 T&& forward(remove_reference_t<T>& param)  // 仍在名字空间std中
 {
   return static_cast<T&&>(param);
@@ -143,13 +143,13 @@ T&& forward(remove_reference_t<T>& param)  // 仍在名字空间std中
 引用折叠会出现的语境有四种。第一种，最常见的一种，就是模板实例化。第二种，是 `auto` 变量的型别生成。技术细节本质上和模板实例化一模一样，因为 `auto` 变量的型别推导和模板的型别推导在本质上就是一模一样的（参见[条款 2](./item-02.md)）。重新反思下本条款前面出现过的一个例子：
 
 ```cpp
-template<typename T>
+template <typename T>
 void func(T&& param);
 
 Widget widgetFactory();  // 返回右值的函数
 
-Widget w;                // 变量（左值）
-func(w);  // 以左值调用函数，T的型别推导结果为 Widget&
+Widget w;               // 变量（左值）
+func(w);                // 以左值调用函数，T的型别推导结果为 Widget&
 func(widgetFactory());  // 以右值调用函数，T的型别推导结果为Widget
 ```
 
@@ -198,7 +198,7 @@ Widget&& w2 = widgetFactory();
 我曾在前面提及有四种会发生引用折叠的语境，不过目前只讨论过两种：模板实例化和 `auto` 型别生成。第三种语境是生成和使用 `typedef` 和别名声明（参见[条款 9](./item-09.md)）。如果在 `typedef` 的创建或者评估求值的过程中出现了引用的引用，引用折叠就会出手消灭之。例如，假设我们有个类模板 `Widget`，内嵌一个右值引用型别的 `typedef`,
 
 ```cpp
-template<typename T>
+template <typename T>
 class Widget {
 public:
   typedef T&& RvalueRefToT;

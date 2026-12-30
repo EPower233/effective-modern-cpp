@@ -5,16 +5,13 @@
 避免此类医学灾难倒也不难。用个 `typedef` 就行：
 
 ```cpp
-typedef
-  std::unique_ptr<std::unordered_map<std::string, std::string>>
-  UPtrMapSS;
+typedef std::unique_ptr<std::unordered_map<std::string, std::string>> UPtrMapSS;
 ```
 
 但 `typedef` 的 C++98 特征也太浓了。它在 C++11 中可以运作，这没问题，但 C++11 中还提供了别名声明（alias declaration）：
 
 ```cpp
-using UPtrMapSS =
-  std::unique_ptr<std::unordered_map<std::string, std::string>>;
+using UPtrMapSS = std::unique_ptr<std::unordered_map<std::string, std::string>>;
 ```
 
 既然 `typedef` 和别名声明完成的是一模一样的工作，那就有理由考虑是否有坚实的技术理由来说明应该优先选用其中一个，而非另一个。
@@ -24,8 +21,8 @@ using UPtrMapSS =
 ```cpp
 // FP的型别是一个指涉到函数的指针，该函数形参包括
 // 一个int和一个conststd::string&，没有返回值
-typedef void (*FP)(int, const std::string&);   // 使用typedef
-                                               // 和以上这句意义相同
+typedef void (*FP)(int, const std::string&);  // 使用typedef
+                                              // 和以上这句意义相同
 
 using FP = void (*)(int, const std::string&);  // 使用别名声明
 ```
@@ -35,17 +32,17 @@ using FP = void (*)(int, const std::string&);  // 使用别名声明
 但压倒性理由还是存在的，这就是模板。再说详细点，就是别名声明可以模板化（这种情况下它们被称为别名模板，alias `template`），`typedef` 就不行。它给予了 C++11 程序员一种直截了当的表达机制，用以表达 C++98 程序员不得不用嵌套在模板化的 `struct` 里的 `typedef` 才能硬搞出来的东西。比如，想要定义一个同义词，表达一个链表，它使用了一个自定义分配器 `MyAlloc`。在使用别名声明的前提下，这是小菜一碟：
 
 ```cpp
-template<typename T>                           // MyAllocList<T>
+template <typename T>                          // MyAllocList<T>
 using MyAllocList = std::list<T, MyAlloc<T>>;  // 是 std::list<T，MyAlloc<T>>
                                                // 的同义词
-MyAllocList<Widget> lw;  // 客户代码
+MyAllocList<Widget> lw;                        // 客户代码
 ```
 
 如果使用 `typedef` 的话，你几乎肯定要从头自己动手了：
 
 ```cpp
-template<typename T>  // MyAllocList<T>::type 是
-struct MyAllocList {  // std::list<T，MyAlloc<T>>的同义词
+template <typename T>  // MyAllocList<T>::type 是
+struct MyAllocList {   // std::list<T，MyAlloc<T>>的同义词
   typedef std::list<T, MyAlloc<T>> type;
 };
 
@@ -55,9 +52,9 @@ MyAllocList<Widget>::type lw;  // 客户代码
 但还有更坏情况。如果你想在模板内使用 `typedef` 来创建一个链表，它容纳的对象型别由模板形参指定的话，那你就要给 `typedef` 的名字加一个 `typename` 前缀：
 
 ```cpp
-template<typename T>
-class Widget {                         // Widget<T> 含一个
-private:                               // MyAllocList<T> 型别的数据成员
+template <typename T>
+class Widget {  // Widget<T> 含一个
+private:        // MyAllocList<T> 型别的数据成员
   typename MyAllocList<T>::type list;
   ...
 };
@@ -68,13 +65,13 @@ private:                               // MyAllocList<T> 型别的数据成员
 如果 `MyAllocList` 是使用别名模板来定义的，那么要写 `typename` 的要求就消失了（一起消失的还有那个“：:type”后缀）。
 
 ```cpp
-template<typename T>
-using MyAllocList = std::list<T, MyAlloc<T>>;   // 同前
+template <typename T>
+using MyAllocList = std::list<T, MyAlloc<T>>;  // 同前
 
-template<typename T>
+template <typename T>
 class Widget {
 private:
-  MyAllocList<T> list;         // 不再有“typename”和“::type”
+  MyAllocList<T> list;  // 不再有“typename”和“::type”
   ...
 };
 ```
@@ -86,13 +83,19 @@ private:
 例如，有些神经不太正常的人可能会写出这样的代码：
 
 ```cpp
-class Wine { … };
+class Wine {
+  …
+};
 
-template<>                 // 在T取值为wine型别时
+template <>                // 在T取值为wine型别时
 class MyAllocList<Wine> {  // MyAllocList 的特化
 private:
-  enum class WineType      // “enumclass”的相关信息参见条款10
-  { White, Red, Rose };
+  enum class WineType  // “enumclass”的相关信息参见条款10
+  {
+    White,
+    Red,
+    Rose
+  };
 
   WineType type;  // 在这个类中，type是个数据成员
   …
@@ -106,11 +109,11 @@ private:
 C++11 以型别特征（type trait）的形式给了程序员以执行此类变换的工具。型别特征是在头文件&lt;type&#95;traits&gt; 给出的一整套模板。该头文件中有几十个型别特征，它们并非都是执行型别变换功能的用途，但其中派此用途的部分则提供了可预测的接口。对给定待变换型别 T，其结果型别为 `std::transformation`&lt;T&gt;::type，例如：
 
 ```cpp
-std::remove_const<T>::type          // 由constT生成T
+std::remove_const<T>::type  // 由constT生成T
 
-std::remove_reference<T>::type      // 由T&或T&&生成T
+    std::remove_reference<T>::type  // 由T&或T&&生成T
 
-std::add_lvalue_reference<T>::type  // 由T生成T&
+        std::add_lvalue_reference<T>::type  // 由T生成T&
 ```
 
 以上注释只是给出这些变换的结论，所以不要太抠字眼。当你真的要把它们用于实际项目代码中时，肯定会查阅准确规格说明。
@@ -120,14 +123,14 @@ std::add_lvalue_reference<T>::type  // 由T生成T&
 C++11 之所以要这么做，有其历史原因，不过我这里不打算展开（那是一篇枯燥的长篇大论），反正由于标准委员会对于别名模板的好处后知后觉，所以他们到了 C++14 中才为 C++11 中的所有型别变换都加上了对应的别名模板。这些别名有一个公共形式：每个 C++11 中的变换 `std::transformation`&lt;T&gt;::type，都有一个 C++14 中名为 `std::transformation_t` 的对应别名模板。下面的例子能够清楚说明我想表达的意思：
 
 ```cpp
-std::remove_const<T>::type          // C++11:const TT
-std::remove_const_t<T>              // C++14中的等价物
+std::remove_const<T>::type  // C++11:const TT
+    std::remove_const_t<T>  // C++14中的等价物
 
-std::remove_reference<T>::type      // C++11:T&/T&&-,T
-std::remove_reference_t<T>          // C++14中的等价物
+            std::remove_reference<T>::type  // C++11:T&/T&&-,T
+            std::remove_reference_t<T>      // C++14中的等价物
 
-std::add_lvalue_reference<T>::type  // C++11:T→T&
-std::add_lvalue_reference_t<T>      // C++14中的等价物
+                    std::add_lvalue_reference<T>::type  // C++11:T→T&
+                    std::add_lvalue_reference_t<T>      // C++14中的等价物
 ```
 
 C++11 的基础设施在 C++14 中仍然可用，但我不知道为什么你还会用它们。即使你还没用上 C++14，自行写出这些别名声明也是连小孩子都会的功夫。要用的只涉及 C++11 的语言特性，而且连小孩子也会照葫芦画瓢对吧？如果你有 C++14 标准的电子版，那就更简单，只需要复制粘贴就可以了。我在这里把你扶上马送一程吧：
@@ -139,8 +142,7 @@ using remove_const_t = typename remove_const<T>::type;
 template <class T>
 using remove_reference_t = typename remove_reference<T>::type;
 template <class T>
-using add_lvalue_reference_t =
-  typename add_lvalue_reference<T>::type;
+using add_lvalue_reference_t = typename add_lvalue_reference<T>::type;
 ```
 
 看到了吧？没法更简单了。

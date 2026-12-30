@@ -25,25 +25,27 @@
 与 `std::unique_ptr` 类似（参见[条款 18](./item-18.md)），`std::shared_ptr` 也使用 `delete` 运算符作为其默认资源析构机制，但它同样支持自定义析构器。然而这种支持的设计却与 `std::unique_ptr` 有所不同。对于 `std::unique_ptr` 而言，析构器的型别是智能指针型别的一部分。但对于 `std::shared_ptr` 而言，却并非如此：
 
 ```cpp
-auto loggingDel = [](Widget *pw)  // 自定义析构器
-                  {               // （同条款18）
-                    makeLogEntry(pw);
-                    delete pw;
-                  };
+auto loggingDel = [](Widget* pw)  // 自定义析构器
+{                                 // （同条款18）
+  makeLogEntry(pw);
+  delete pw;
+};
 
-std::unique_ptr<                  // 析构器型别是
-  Widget, decltype(loggingDel)    // 智能指针型别的一部分
-  > upw(new Widget, loggingDel);
+std::unique_ptr<  // 析构器型别是
+    Widget,
+    decltype(loggingDel)  // 智能指针型别的一部分
+    >
+    upw(new Widget, loggingDel);
 
 std::shared_ptr<Widget>           // 析构器型别不是
-  spw(new Widget, loggingDel);    // 智能指针型别的--部分
+    spw(new Widget, loggingDel);  // 智能指针型别的--部分
 ```
 
 `std::shared_ptr` 的设计更具弹性。考虑两个 `std::shared_ptr`&lt;`Widget`&gt;，各有一个不同型别的自定义析构器（例如，由于该自定义析构器是通过 `lambda` 表达式指定的）：
 
 ```cpp
-auto customDeleter1 = [](Widget *pw) { … };    // 自定义析构器
-auto customDeleter2 = [](Widget *pw) { … };    // 各有不同型别
+auto customDeleter1 = [](Widget* pw) { … };  // 自定义析构器
+auto customDeleter2 = [](Widget* pw) { … };  // 各有不同型别
 
 std::shared_ptr<Widget> pw1(new Widget, customDeleter1);
 std::shared_ptr<Widget> pw2(new Widget, customDeleter2);
@@ -52,7 +54,7 @@ std::shared_ptr<Widget> pw2(new Widget, customDeleter2);
 由于 `pw1` 和 `pw2` 具有同一型别，因此它们可以被放置在元素型别为该对象型别的容器中：
 
 ```cpp
-std::vector<std::shared_ptr<Widget>> vpw{ pw1, pw2 };
+std::vector<std::shared_ptr<Widget>> vpw{pw1, pw2};
 ```
 
 它们也可以互相赋值，并且都可以被传递至要求 `std::shared_ptr`&lt;`Widget`&gt; 型别形参的函数。然而对于具有不同自定义析构器型别的 `std::unique_ptr` 来说，以上这些均无法实现，因为自定义析构器的型别会影响 `std::unique_ptr` 的型别。
@@ -78,7 +80,7 @@ std::vector<std::shared_ptr<Widget>> vpw{ pw1, pw2 };
 这些规则会导致一个后果：从同一个裸指针出发来构造不止一个 `std::shared_ptr` 的话，简直如同免费搭乘了粒子加速器向未定义行为直奔而去。因为这么一来，被指涉到的对象将会有多重的控制块。多重的控制块意味着多重的引用计数，而多重的引用计数意味着该对象将被析构多次（每个引用计数会导致一次析构）。这意味着，如下所示的代码会是行不通的、行不通的、行不通的（重要的话说三遍）：
 
 ```cpp
-auto pw = new Widget;                          // pw是个裸指针
+auto pw = new Widget;  // pw是个裸指针
 
 …
 
@@ -126,11 +128,10 @@ public:
 对 `Widget::process` 而言，有一种看似合理的方法来完成跟踪操作：
 
 ```cpp
-void Widget::process()
-{
-  …                                    // 处理对象本身
+void Widget::process() {
+  …                                   // 处理对象本身
   processedWidgets.emplace_back(this);  // 将处理完的Widget加入链表
-}                                       // 这种做法大错特错！
+}  // 这种做法大错特错！
 ```
 
 关于错误部分的注释说明了一切，或至少说明了大部分（错误的部分在于 `this` 指针的传递，而不是 `emplace_back` 的使用。如果不熟悉 `emplace_back`，参见[条款 42](./item-42.md)）。该代码能够通过编译，然而它把一个裸指针（`this`）传入了一个 `std::shared_ptr` 容器。由此构造的 `std::shared_ptr` 将为其所指涉到的 `Widget` 型别的对象（&#42;`this`）创建一个新的控制块。乍听之下，这似乎没有什么危害，直到你意识到，如果在已经指涉到该 widget 型别的对象的成员函数外部再套一层 `std::shared_ptr` 的话，未定义行为就将取得彻头彻尾的胜利。
@@ -138,7 +139,7 @@ void Widget::process()
 `std::shared_ptr` 的 API 为类似这种情况提供了一种基础设施，它可能有着一个 C++ 标准库中最古怪的名字：`std::enable_shared_from_this`。当你希望一个托管到 `std::shared_ptr` 的类能够安全地由 `this` 指针创建一个 `std::shared_ptr` 时，它将为你继承而来的基类提供一个模板。在我们的例子中，`Widget` 将继承自 `std::enable_shared_from_this`，如下所示：
 
 ```cpp
-class Widget: public std::enable_shared_from_this<Widget> {
+class Widget : public std::enable_shared_from_this<Widget> {
 public:
   …
   void process();
@@ -165,16 +166,16 @@ void Widget::process()  // 同前，处理对象本身
 为了避免用户在 `std::shared_ptr` 指涉到该对象前就调用了引发 `shared_from_this` 的成员函数，继承自 `std::enable_shared_from_this` 的类通常会将其构造函数声明为 `private` 访问层级，并且只允许用户通过调用返回 `std::shared_ptr` 的工厂函数来创建对象。例如，`Widget` 看起来可能会长成这样：
 
 ```cpp
-class Widget: public std::enable_shared_from_this<Widget> {
-public:            // 将实参完美转发给private构造函数的工厂函数
-  template<typename... Ts>
+class Widget : public std::enable_shared_from_this<Widget> {
+public:  // 将实参完美转发给private构造函数的工厂函数
+  template <typename... Ts>
   static std::shared_ptr<Widget> create(Ts&&... params);
 
   …
   void process();  // 同前
   …
 
-private:           // 构造函数
+private:  // 构造函数
   …
 };
 ```

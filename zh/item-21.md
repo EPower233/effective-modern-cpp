@@ -3,9 +3,8 @@
 让我们以把 `std::make_unique` 和 `std::make_shared` 放到同一起跑线作为本条款的开篇。`std::make_shared` 是 C++11 的一部分，但很可惜 `std::make_unique` 不是。它是在 C++14 中才加入标准库的。如果你在使用 C++11，不必担心，写出一个基础版本的 `std::make_unique` 易如反掌。请看这段代码：
 
 ```cpp
-template<typename T, typename... Ts>
-std::unique_ptr<T> make_unique(Ts&&... params)
-{
+template <typename T, typename... Ts>
+std::unique_ptr<T> make_unique(Ts&&... params) {
   return std::unique_ptr<T>(new T(std::forward<Ts>(params)...));
 }
 ```
@@ -21,11 +20,11 @@ std::unique_ptr<T> make_unique(Ts&&... params)
 即使对是否使用 `make` 系列函数来创建一个智能指针做最平凡的对比，也能揭示优先选用 `make` 系列函数的第一个原因。考虑如下代码：
 
 ```cpp
-auto upw1(std::make_unique<Widget>());     // 使用make系列函数
+auto upw1(std::make_unique<Widget>());  // 使用make系列函数
 
 std::unique_ptr<Widget> upw2(new Widget);  // 不使用make系列函数
 
-auto spw1(std::make_shared<Widget>());     // 使用make系列函数
+auto spw1(std::make_shared<Widget>());  // 使用make系列函数
 
 std::shared_ptr<Widget> spw2(new Widget);  // 不使用make 系列函数
 ```
@@ -115,9 +114,8 @@ auto widgetDeleter = [](Widget* pw) { … };
 欲创建一个使用该自定义析构器的智能指针，直接使用 `new` 表达式即可：
 
 ```cpp
-std::unique_ptr<Widget, decltype(widgetDeleter)>
-  upw(new Widget, widgetDeleter);
-std::shared_ptr<Widget> spw(new Widget, widgetDeleter);
+std::unique_ptr<Widget, decltype(widgetDeleter)> upw(new Widget, widgetDeleter);
+std::shared_ptr<Widget>                          spw(new Widget, widgetDeleter);
 ```
 
 使用 `make` 系列函数，就无法做到相同的事情。
@@ -136,7 +134,8 @@ auto spv = std::make_shared<std::vector<int>>(10, 20);
 
 ```cpp
 // 创建std::initializer_list型别的对象
-auto initList = { 10, 20 };  // 利用std：：initializer_list型别的构造函数创建std：:vector
+auto initList
+    = {10, 20};  // 利用std：：initializer_list型别的构造函数创建std：:vector
 
 auto spv = std::make_shared<std::vector<int>>(initList);
 ```
@@ -158,17 +157,19 @@ auto spv = std::make_shared<std::vector<int>>(initList);
 假如对象型别的尺寸很可观，且最后一个 `std::shared_ptr` 被析构和最后一个 `std::weak_ptr` 析构之间的时间间隔不能忽略时，在对象的析构和内存的释放之间就会产生延迟。
 
 ```cpp
-class ReallyBigType { ... };
+class ReallyBigType {
+  ...
+};
 
-auto pBigObj =                        // 通过 std::make_shared
-  std::make_shared<ReallyBigType>();  // 创建颇大的对象
-                                      // 创建指涉到大对象的多个std::shared_ptr和std::weak_ptr
-                                      // 并使用这些智能指针来操作该对象
-                                      // 最后一-个指涉到该对象的std::shared_ptr在此被析构，
-                                      // 但指涉到该对象的若干std::weak_ptr仍然存在
-                                      // 在此阶段，前述大对象所占用的内存仍处于分配未回收状态
-                                      // 最后一个指涉到该对象的std::weak_ptr在此被析构，
-                                      // 控制块和对象所占用的同---内存块在此得到释放
+auto pBigObj =                          // 通过 std::make_shared
+    std::make_shared<ReallyBigType>();  // 创建颇大的对象
+// 创建指涉到大对象的多个std::shared_ptr和std::weak_ptr
+// 并使用这些智能指针来操作该对象
+// 最后一-个指涉到该对象的std::shared_ptr在此被析构，
+// 但指涉到该对象的若干std::weak_ptr仍然存在
+// 在此阶段，前述大对象所占用的内存仍处于分配未回收状态
+// 最后一个指涉到该对象的std::weak_ptr在此被析构，
+// 控制块和对象所占用的同---内存块在此得到释放
 
 …
 
@@ -182,18 +183,21 @@ auto pBigObj =                        // 通过 std::make_shared
 而若直接使用 `new` 表达式，则 `ReallyBigType` 对象的内存可以在最后一个指涉到它的 `std::shared_ptr` 析构时就被释放：
 
 ```cpp
-class ReallyBigType { … };  // 同前
+class ReallyBigType {
+  …
+};  // 同前
 
-std::shared_ptr<ReallyBigType> pBigObj(new ReallyBigType);  // 通过new表达式创建颇大的对象
-                                                            // 同前，创建指涉到大对象的
-                                                            // 多个 std::shared_ptr 和 std::weak_ptr,
-                                                            // 并使用这些智能指针来操作该对象
-                                                            // 最后.-个指涉到该对象的std::shared_ptr 在此被析构，
-                                                            // 但指涉到该对象的若干std::weak_ptr仍然存在，
-                                                            // 前述大对象所占用的内存在此被回收
-                                                            // 在此阶段，仅控制块所占用的内存仍处于分配未回收状态
-                                                            // 最后.--个指涉到该对象的std::weak_ptr在此被析构，
-                                                            // 控制块所占用的内存在此得到释放
+std::shared_ptr<ReallyBigType> pBigObj(
+    new ReallyBigType);  // 通过new表达式创建颇大的对象
+                         // 同前，创建指涉到大对象的
+                         // 多个 std::shared_ptr 和 std::weak_ptr,
+                         // 并使用这些智能指针来操作该对象
+                         // 最后.-个指涉到该对象的std::shared_ptr 在此被析构，
+                         // 但指涉到该对象的若干std::weak_ptr仍然存在，
+                         // 前述大对象所占用的内存在此被回收
+                         // 在此阶段，仅控制块所占用的内存仍处于分配未回收状态
+                         // 最后.--个指涉到该对象的std::weak_ptr在此被析构，
+                         // 控制块所占用的内存在此得到释放
 
 …
 
@@ -210,17 +214,17 @@ std::shared_ptr<ReallyBigType> pBigObj(new ReallyBigType);  // 通过new表达�
 
 ```cpp
 void processWidget(std::shared_ptr<Widget> spw,  // 同前
-                   int priority);
+                   int                     priority);
 
-void cusDel(Widget *ptr);                        // 自定义析构器
+void cusDel(Widget* ptr);  // 自定义析构器
 ```
 
 下面就是那条非异常安全的调用语句，根据这次修订作了相应调整：
 
 ```cpp
-processWidget(                                  // 同前
-  std::shared_ptr<Widget>(new Widget, cusDel),  // 潜在的
-  computePriority()                             // 资源泄漏！
+processWidget(                                    // 同前
+    std::shared_ptr<Widget>(new Widget, cusDel),  // 潜在的
+    computePriority()                             // 资源泄漏！
 );
 ```
 
@@ -239,10 +243,8 @@ processWidget(spw, computePriority());  // 正确，但并非最优化，见下
 这里存在一处小小的性能隐患：在非异常安全的调用语句中，传递给 `processWidget` 的是个右值：
 
 ```cpp
-processWidget(
-  std::shared_ptr<Widget>(new Widget, cusDel),  // 实参是个右值
-  computePriority()
-);
+processWidget(std::shared_ptr<Widget>(new Widget, cusDel),  // 实参是个右值
+              computePriority());
 ```
 
 而在异常安全的调用语句中，传递的则是个左值：

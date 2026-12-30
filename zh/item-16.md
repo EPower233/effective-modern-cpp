@@ -5,15 +5,14 @@
 ```cpp
 class Polynomial {
 public:
-  using RootsType =       // 持有值的数据结构
-    std::vector<double>;  // 这些值使得多项式求值结果为零
-                          // （using关键字参见条款9)
+  using RootsType =         // 持有值的数据结构
+      std::vector<double>;  // 这些值使得多项式求值结果为零
+                            // （using关键字参见条款9)
   …
 
   RootsType roots() const;
 
   …
-
 };
 ```
 
@@ -24,20 +23,19 @@ class Polynomial {
 public:
   using RootsType = std::vector<double>;
 
-  RootsType roots() const
-  {
-    if (!rootsAreValid) {               // 如果缓存无效
+  RootsType roots() const {
+    if (!rootsAreValid) {  // 如果缓存无效
 
       …
-      rootsAreValid = true;             // 则计算根，并将其存人rootVals
+      rootsAreValid = true;  // 则计算根，并将其存人rootVals
     }
 
     return rootVals;
   }
 
 private:
-  mutable bool rootsAreValid{ false };  // 关于初始化的信息
-  mutable RootsType rootVals{};         // 参见条款7
+  mutable bool      rootsAreValid{false};  // 关于初始化的信息
+  mutable RootsType rootVals{};            // 参见条款7
 };
 ```
 
@@ -49,9 +47,10 @@ private:
 Polynomial p;
 ...
 
-/*----- 线程 1 -----*/          /*------- 线程 2 -------*/
+/*----- 线程 1 -----*/ /*------- 线程 2 -------*/
 
-auto rootsOfP = p.roots();      auto valsGivingZero = p.roots();
+auto rootsOfP       = p.roots();
+auto valsGivingZero = p.roots();
 ```
 
 这段用户代码完全合理。`roots` 是一个 `const` 成员函数，这意味着它代表的是一个读操作。多个线程在没有同步的条件下执行读操作是安全的，至少会被认为是安全的。在本例中，却并不安全。因为在 `roots` 内部，这些线程中的一个或两个可能企图更改数据成员 `rootsAreValid` 和 `rootVals`，这就意味着这段代码可能有不同的多个线程在没有同步的情况下读写同一块内存，而这就是数据竞险（`data` race）。这段代码存在未定义行为。
@@ -65,11 +64,10 @@ class Polynomial {
 public:
   using RootsType = std::vector<double>;
 
-  RootsType roots() const
-  {
-    std::lock_guard<std::mutex> g(m);          // 加上互斥量
+  RootsType roots() const {
+    std::lock_guard<std::mutex> g(m);  // 加上互斥量
 
-    if (!rootsAreValid) {                      // 若缓存无效则计算/存储 roots
+    if (!rootsAreValid) {  // 若缓存无效则计算/存储 roots
 
       ...
 
@@ -77,12 +75,12 @@ public:
     }
 
     return rootVals;
-  }                                   // 解除互斥量
+  }  // 解除互斥量
 
 private:
   mutable std::mutex m;
-  mutable bool rootsAreValid{ false };
-  mutable RootsType rootVals{};
+  mutable bool       rootsAreValid{false};
+  mutable RootsType  rootVals{};
 };
 ```
 
@@ -93,21 +91,20 @@ private:
 就一些特定情况而言，引入互斥量是杀鸡用牛刀之举。例如，如果要计算一个成员函数被调用的次数，使用 `std::atomic` 型别的计数器（可以确保其他线程可以以不加分割的方式观察到其操作发生，参见[条款 40](./item-40.md)）将会是一种成本较低的途径（是否真的成本较低，则取决于硬件以及互斥量在你使用标准库中的实现）。以下代码演示了如何使用 `std::atomic` 型别的对象来计算调用次数：
 
 ```cpp
-class Point {                                 // 表示2D点
+class Point {  // 表示2D点
 public:
   …
 
   double distanceFromOrigin() const noexcept  // noexcept的信息参见条款14
   {
-
-    ++callCount;                              // 带原子性的自增操作
+    ++callCount;  // 带原子性的自增操作
 
     return std::sqrt((x * x) + (y * y));
   }
 
 private:
-  mutable std::atomic<unsigned> callCount{ 0 };
-  double x, y;
+  mutable std::atomic<unsigned> callCount{0};
+  double                        x, y;
 };
 ```
 
@@ -120,21 +117,20 @@ class Widget {
 public:
   …
 
-  int magicValue() const
-  {
+  int magicValue() const {
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
+      auto val1   = expensiveComputation1();
+      auto val2   = expensiveComputation2();
       cachedValue = val1 + val2;  // 第一部分
-      cacheValid = true;          // 第二部分
+      cacheValid  = true;         // 第二部分
       return cachedValue;
     }
   }
 
 private:
-  mutable std::atomic<bool> cacheValid{ false };
-  mutable std::atomic<int> cachedValue;
+  mutable std::atomic<bool> cacheValid{false};
+  mutable std::atomic<int>  cachedValue;
 };
 ```
 
@@ -149,19 +145,17 @@ private:
 ```cpp
 class Widget {
 public:
-  int magicValue() const
-  {
+  int magicValue() const {
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
-      cacheValid = true;                 // 第一部分
+      auto val1          = expensiveComputation1();
+      auto val2          = expensiveComputation2();
+      cacheValid         = true;         // 第一部分
       return cachedValue = val1 + val2;  // 第二部分
     }
   }
 
   …
-
 };
 ```
 
@@ -178,25 +172,24 @@ class Widget {
 public:
   ...
 
-  int magicValue() const
-  {
-    std::lock_guard<std::mutex> guard(m);      // 给 m 加上互斥量
+  int magicValue() const {
+    std::lock_guard<std::mutex> guard(m);  // 给 m 加上互斥量
 
     if (cacheValid) return cachedValue;
     else {
-      auto val1 = expensiveComputation1();
-      auto val2 = expensiveComputation2();
+      auto val1   = expensiveComputation1();
+      auto val2   = expensiveComputation2();
       cachedValue = val1 + val2;
-      cacheValid = true;
+      cacheValid  = true;
       return cachedValue;
     }
-  }                                           // 为 m 解除互斥量
+  }  // 为 m 解除互斥量
   ...
 
 private:
   mutable std::mutex m;
-  mutable int cachedValue;                    // 不再具备原子性
-  mutable bool cacheValid{ false };           // 不再具备原子性
+  mutable int        cachedValue;        // 不再具备原子性
+  mutable bool       cacheValid{false};  // 不再具备原子性
 };
 ```
 

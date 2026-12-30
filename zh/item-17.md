@@ -10,7 +10,7 @@
 class Widget {
 public:
   ...
-  Widget(Widget&& rhs);             // 移动构造函数
+  Widget(Widget&& rhs);  // 移动构造函数
 
   Widget& operator=(Widget&& rhs);  // 移动赋值运算符
   …
@@ -50,13 +50,13 @@ public:
 ```cpp
 class Widget {
 public:
-  ~Widget();                             // 用户定义的析构函数
+  ~Widget();  // 用户定义的析构函数
 
   …
-  Widget(const Widget&) = default;       // 默认复制构造函数的行为是正确的
+  Widget(const Widget&) = default;  // 默认复制构造函数的行为是正确的
 
-  Widget&                                // 默认复制赋值运算符的行为
-    operator=(const Widget&) = default;  // 是正确的
+  Widget&                              // 默认复制赋值运算符的行为
+  operator=(const Widget&) = default;  // 是正确的
   …
 };
 ```
@@ -66,15 +66,14 @@ public:
 ```cpp
 class Base {
 public:
-  virtual ~Base() = default;    // 使析构函数成为虚的
-  Base(Base&&) = default;       // 提供移动操作的支持
+  virtual ~Base()         = default;  // 使析构函数成为虚的
+  Base(Base&&)            = default;  // 提供移动操作的支持
   Base& operator=(Base&&) = default;
 
-  Base(const Base&) = default;  // 提供复制操作的支持
+  Base(const Base&)            = default;  // 提供复制操作的支持
   Base& operator=(const Base&) = default;
 
   …
-
 };
 ```
 
@@ -99,16 +98,17 @@ private:
 ```cpp
 class StringTable {
 public:
-  StringTable()
-  { makeLogEntry("Creating StringTable object"); }    // 这是后加的
+  StringTable() { makeLogEntry("Creating StringTable object"); }  // 这是后加的
 
-  ~StringTable()
-  { makeLogEntry("Destroying StringTable object"); }  // 这也是后加的
-                                                      // 其他函数不变
+  ~StringTable() {
+    makeLogEntry("Destroying StringTable object");
+  }  // 这也是后加的
+     // 其他函数不变
 
   …
+
 private:
-  std::map<int, std::string> values;                  // 数据成员也不变
+  std::map<int, std::string> values;  // 数据成员也不变
 };
 ```
 
@@ -132,10 +132,10 @@ private:
 
 ```cpp
 class Widget {
-  template<typename T>
-  Widget(const T& rhs);             // 以任意型别构造Widget
+  template <typename T>
+  Widget(const T& rhs);  // 以任意型别构造Widget
 
-  template<typename T>
+  template <typename T>
   Widget& operator=(const T& rhs);  // 以任意型别对Widget赋值
   …
 };

@@ -30,8 +30,8 @@ A useful heuristic to determine whether an expression is an lvalue is to ask if 
 ```cpp
 class Widget {
 public:
-  Widget(Widget&& rhs);    // rhs is an lvalue, though it has
-  …                        // an rvalue reference type
+  Widget(Widget&& rhs);  // rhs is an lvalue, though it has
+  …                    // an rvalue reference type
 };
 ```
 
@@ -54,12 +54,12 @@ It’s no surprise, I hope, that `lhs` stands for “left-hand side.”
 - I use “`…`” to indicate “other code could go here.” This narrow ellipsis is different from the wide ellipsis (“`...`”) that’s used in the source code for C++11’s variadic templates. That sounds confusing, but it’s not. For example:
 
 ```cpp
-template<typename... Ts>                // these are C++
-void processVals(const Ts&... params)   // source code
-{                                       // ellipses
+template <typename... Ts>              // these are C++
+void processVals(const Ts&... params)  // source code
+{                                      // ellipses
 
-  …                                     // this means "some
-                                        // code goes here"
+  …  // this means "some
+       // code goes here"
 }
 ```
 
@@ -68,18 +68,18 @@ The declaration of `processVals` shows that I use `typename` when declaring type
 When an object is initialized with another object of the same type, the new object is said to be a *copy* of the initializing object, even if the copy was created via the move constructor. Regrettably, there’s no terminology in C++ that distinguishes between an object that’s a copy-constructed copy and one that’s a move-constructed copy:
 
 ```cpp
-void someFunc(Widget w);        // someFunc's parameter w
-                                // is passed by value
+void someFunc(Widget w);  // someFunc's parameter w
+                          // is passed by value
 
-Widget wid;                     // wid is some Widget
+Widget wid;  // wid is some Widget
 
-someFunc(wid);                  // in this call to someFunc,
-                                // w is a copy of wid that's
-                                // created via copy construction
+someFunc(wid);  // in this call to someFunc,
+                // w is a copy of wid that's
+                // created via copy construction
 
-someFunc(std::move(wid));       // in this call to SomeFunc,
-                                // w is a copy of wid that's
-                                // created via move construction
+someFunc(std::move(wid));  // in this call to SomeFunc,
+                           // w is a copy of wid that's
+                           // created via move construction
 ```
 
 Copies of rvalues are generally move constructed, while copies of lvalues are usually copy constructed. An implication is that if you know only that an object is a copy of another object, it’s not possible to say how expensive it was to construct the copy. In the code above, for example, there’s no way to say how expensive it is to create the parameter `w` without knowing whether rvalues or lvalues are passed to `someFunc`. (You’d also have to know the cost of moving and copying `Widget`s.)
@@ -95,30 +95,30 @@ Function objects created through lambda expressions are known as *closures*. It�
 Many things in C++ can be both declared and defined. *Declarations* introduce names and types without giving details, such as where storage is located or how things are implemented:
 
 ```cpp
-extern int x;                       // object declaration
+extern int x;  // object declaration
 
-class Widget;                       // class declaration
+class Widget;  // class declaration
 
-bool func(const Widget& w);         // function declaration
+bool func(const Widget& w);  // function declaration
 
-enum class Color;                   // scoped enum declaration
-                                    // (see Item 10)
+enum class Color;  // scoped enum declaration
+                   // (see Item 10)
 ```
 
 *Definitions* provide the storage locations or implementation details:
 
 ```cpp
-int x;                              // object definition
+int x;  // object definition
 
-class Widget {                      // class definition
+class Widget {  // class definition
   …
 };
 
-bool func(const Widget& w)
-{ return w.size() < 10; }           // function definition
+bool func(const Widget& w) {
+  return w.size() < 10;
+}  // function definition
 
-enum class Color
-{ Yellow, Red, Blue };              // scoped enum definition
+enum class Color { Yellow, Red, Blue };  // scoped enum definition
 ```
 
 A definition also qualifies as a declaration, so unless it’s really important that something is a definition, I tend to refer to declarations.

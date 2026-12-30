@@ -15,9 +15,9 @@ public:
   …
 
 private:
-  basic_ios(const basic_ios& );            // not defined
+  basic_ios(const basic_ios&);             // not defined
   basic_ios& operator=(const basic_ios&);  // not defined
-};                                         // ；译注1
+};  // ；译注1
 ```
 
 通过将这些函数声明为 `private`，就阻止了客户去调用它们。而故意不去定义它们，就意味着如果一段代码仍然可以访问它们（如成员函数，或类的友元）并使用了它们，链接阶段就会由于缺少函数定义而告失败。
@@ -28,7 +28,7 @@ private:
 template <class charT, class traits = char_traits<charT> >
 class basic_ios : public ios_base {
 public:
-  basic_ios(const basic_ios& ) = delete;
+  basic_ios(const basic_ios&)            = delete;
   basic_ios& operator=(const basic_ios&) = delete;
   …
 };
@@ -49,11 +49,12 @@ bool isLucky(int number);
 C++ 的 C 渊源决定了把可以凑合看作是数值的型别，都可以隐式转型到 `int`，但有些调用尽管可以编译，但语义上却了无意义：
 
 ```cpp
-if (isLucky('a')) …   // ‘a’是个幸运数吗？
+if (isLucky('a'))
+…  // ‘a’是个幸运数吗？
 
-if (isLucky(true)) …  // “true”又如何？
+    if (isLucky(true)) …  // “true”又如何？
 
-if (isLucky(3.5)) …   // 是不是应该先截断为3再检查是否为幸运数？
+    if (isLucky(3.5)) …  // 是不是应该先截断为3再检查是否为幸运数？
 ```
 
 如果幸运数真的必须是整数，我们会想要阻止上面这样的调用通过编译。
@@ -61,11 +62,11 @@ if (isLucky(3.5)) …   // 是不是应该先截断为3再检查是否为幸运�
 而有一个办法就是为我们想要滤掉的型别创建删除重载版本：
 
 ```cpp
-bool isLucky(int number);       // 原始版本
+bool isLucky(int number);  // 原始版本
 
-bool isLucky(char) = delete;    // 拒绝char型别
+bool isLucky(char) = delete;  // 拒绝char型别
 
-bool isLucky(bool) = delete;    // 拒绝bool型别
+bool isLucky(bool) = delete;  // 拒绝bool型别
 
 bool isLucky(double) = delete;  // 拒绝double和float型别
 ```
@@ -75,16 +76,17 @@ bool isLucky(double) = delete;  // 拒绝double和float型别
 尽管删除函数不可被使用，但它们还是程序的一部分。因此，它们在重载决议时还是会纳入考量。也正因此，如果删除函数按如上定义，对 `isLucky` 不可取的调用都会被拒绝编译：
 
 ```cpp
-if (isLucky('a')) …   // 错误！调用了删除函数
-if (isLucky(true)) …  // 错误！
+if (isLucky('a'))
+…                         // 错误！调用了删除函数
+    if (isLucky(true)) …  // 错误！
 
-if (isLucky(3.5f)) …  // 错误！
+    if (isLucky(3.5f)) …  // 错误！
 ```
 
 还有个妙处是删除函数能做到而 `private` 成员函数做不到的，那就是阻止那些不应该进行的模板具现。举例来说，假设你需要一个和内建指针协作的模板（这里暂时不去理会第 4 章中有关优先选用智能指针，而非裸指针的建议）：
 
 ```cpp
-template<typename T>
+template <typename T>
 void processPointer(T* ptr);
 ```
 
@@ -93,19 +95,19 @@ void processPointer(T* ptr);
 这个原则很好贯彻，只需删除这些具现：
 
 ```cpp
-template<>
+template <>
 void processPointer<void>(void*) = delete;
 
-template<>
+template <>
 void processPointer<char>(char*) = delete;
 ```
 
 那么，如果使用 `void`&#42;和 `char`&#42;来调用 `processPointer` 是非法的，那么很可能使用 `const` `void`&#42;和 `const` `char`&#42;来调用 `processPointer` 也是非法的，所以基本上这些具现也该删除：
 
 ```cpp
-template<>
+template <>
 void processPointer<const void>(const void*) = delete;
-template<>
+template <>
 void processPointer<const char>(const char*) = delete;
 ```
 
@@ -117,14 +119,14 @@ void processPointer<const char>(const char*) = delete;
 class Widget {
 public:
   …
-  template<typename T>
-  void processPointer(T* ptr)
-  { … }
+  template <typename T>
+  void processPointer(T* ptr) {
+    …
+  }
 
 private:
-  template<>  // 错误！
+  template <>  // 错误！
   void processPointer<void>(void*);
-
 };
 ```
 

@@ -9,29 +9,27 @@ std::vector<int> values;
 
 …
 
-std::vector<int>::iterator it =
-  std::find(values.begin(),values.end(), 1983);
+std::vector<int>::iterator it = std::find(values.begin(), values.end(), 1983);
 values.insert(it, 1998);
 ```
 
 But `iterator`s aren’t really the proper choice here, because this code never modifies what an `iterator` points to. Revising the code to use `const_iterator`s should be trivial, but in C++98, it was anything but. Here’s one approach that’s conceptually sound, though still not correct:
 
 ```cpp
-typedef std::vector<int>::iterator IterT;             // type-
+typedef std::vector<int>::iterator       IterT;       // type-
 typedef std::vector<int>::const_iterator ConstIterT;  // defs
 
 std::vector<int> values;
 
 …
 
-ConstIterT ci =
-  std::find(static_cast<ConstIterT>(values.begin()),  // cast
-            static_cast<ConstIterT>(values.end()),    // cast
-            1983);
+ConstIterT ci = std::find(static_cast<ConstIterT>(values.begin()),  // cast
+                          static_cast<ConstIterT>(values.end()),    // cast
+                          1983);
 
-values.insert(static_cast<IterT>(ci), 1998);    // may not
-                                                // compile; see
-                                                // below
+values.insert(static_cast<IterT>(ci), 1998);  // may not
+                                              // compile; see
+                                              // below
 ```
 
 The `typedef`s aren’t required, of course, but they make the casts in the code easier to write. (If you’re wondering why I’m showing `typedef`s instead of following the advice of [Item 9](./item-09.md) to use alias declarations, it’s because this example shows C++98 code, and alias declarations are a feature new to C++11.)
@@ -45,12 +43,12 @@ To be honest, the code I’ve shown might not compile, either, because there’s
 All that changed in C++11. Now `const_iterator`s are both easy to get and easy to use. The container member functions `cbegin` and `cend` produce `const_iterator`s, even for non-`const` containers, and STL member functions that use iterators to identify positions (e.g., `insert` and `erase`) actually use `const_iterator`s. Revising the original C++98 code that uses `iterator`s to use `const_iterator`s in C++11 is truly trivial:
 
 ```cpp
-std::vector<int> values;                           // as before
+std::vector<int> values;  // as before
 
 …
 
-auto it =                                          // use cbegin
-  std::find(values.cbegin(),values.cend(), 1983);  // and cend
+auto it =                                             // use cbegin
+    std::find(values.cbegin(), values.cend(), 1983);  // and cend
 
 values.insert(it, 1998);
 ```
@@ -62,12 +60,12 @@ About the only situation in which C++11’s support for `const_iterator`s comes 
 For example, we could generalize the code we’ve been working with into a `findAndInsert` template as follows:
 
 ```cpp
-template<typename C, typename V>
-void findAndInsert(C& container,          // in container, find
-                   const V& targetVal,    // first occurrence
-                   const V& insertVal)    // of targetVal, then
-{                                         // insert insertVal
-  using std::cbegin;                      // there
+template <typename C, typename V>
+void findAndInsert(C&       container,  // in container, find
+                   const V& targetVal,  // first occurrence
+                   const V& insertVal)  // of targetVal, then
+{                                       // insert insertVal
+  using std::cbegin;                    // there
   using std::cend;
 
   auto it = std::find(cbegin(container),  // non-member cbegin
@@ -84,9 +82,8 @@ If you’re using C++11, you want to write maximally generic code, and none of t
 
 ```cpp
 template <class C>
-auto cbegin(const C& container)->decltype(std::begin(container))
-{
-  return std::begin(container);         // see explanation below
+auto cbegin(const C& container) -> decltype(std::begin(container)) {
+  return std::begin(container);  // see explanation below
 }
 ```
 

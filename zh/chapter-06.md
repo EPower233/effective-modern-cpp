@@ -9,8 +9,9 @@
 `lambda` 表达式，顾名思义，是表达式的一种。它是源代码组成部分，比如在下面这段代码中高亮部分就是 `lambda` 式：
 
 ```cpp
-std::find_if(container.begin(), container.end(),
-             [](int val) { return 0 < val && val < 10; });
+std::find_if(container.begin(), container.end(), [](int val) {
+  return 0 < val && val < 10;
+});
 ```
 
 闭包是 `lambda` 式创建的运行期对象，根据不同的捕获模式，闭包会持有数据的副本或引用。在上面这个对 `std::find_if` 的调用中，闭包就是作为第三个实参在运行期传递给 `std::find_if` 的对象。
@@ -21,19 +22,17 @@ std::find_if(container.begin(), container.end(),
 
 ```cpp
 {
-
-  int x;         // ×是个局部变量
+  int x;  // ×是个局部变量
   …
 
-  auto c1 =      // c1是lambda产生的闭包的副本
-    [x](int y) { return x * y > 55; };
+  auto c1 =  // c1是lambda产生的闭包的副本
+      [x](int y) { return x * y > 55; };
 
   auto c2 = c1;  // c2是c1的副本
 
   auto c3 = c2;  // c3是c2的副本
 
   …
-
 }
 ```
 

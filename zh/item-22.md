@@ -3,14 +3,15 @@
 假如曾经有过和过长构建时间的抗争经历，你就应该熟悉 Pimpl 习惯用法（“Pimpl"意为“pointer to implementation”，即指涉到实现的指针）。这种技巧就是把某类的数据成员用一个指涉到某实现类（或结构体）的指针替代，尔后把原来在主类中的数据成员放置到实现类中，并通过指针间接访问这些数据成员。例如，考虑某 `Widget` 类如下：
 
 ```cpp
-class Widget {        // 位于头文件“widget.h”内
+class Widget {  // 位于头文件“widget.h”内
 public:
   Widget();
   …
+
 private:
-  std::string name;
+  std::string         name;
   std::vector<double> data;
-  Gadget g1, g2, g3;  // Gadget是某种用户自定义型别
+  Gadget              g1, g2, g3;  // Gadget是某种用户自定义型别
 };
 ```
 
@@ -22,12 +23,12 @@ private:
 class Widget {  // 仍位于头文件“widget.h”内
 public:
   Widget();
-  ~Widget();    // 析构函数变得必要，见下
+  ~Widget();  // 析构函数变得必要，见下
   …
 
 private:
   struct Impl;  // 声明实现结构体
-  Impl *pImpl;  // 以及指涉到它的指针
+  Impl* pImpl;  // 以及指涉到它的指针
 };
 ```
 
@@ -42,18 +43,19 @@ Pimpl 习惯用法的第一部分，是声明一个指针型别的数据成员�
 #include "gadget.h"
 #include <string>
 #include <vector>
-struct Widget::Impl {                  // Widget::Impl 的实现
-  std::string name;                    // 包括此前在 Widget 中的数据成员
+struct Widget::Impl {        // Widget::Impl 的实现
+  std::string         name;  // 包括此前在 Widget 中的数据成员
   std::vector<double> data;
-  Gadget g1, g2, g3;
+  Gadget              g1, g2, g3;
 };
 
-Widget::Widget()               // 为本 Widget 对象分配数据成员所需内存
-: pImpl(new Impl)
-{}
+Widget::Widget()  // 为本 Widget 对象分配数据成员所需内存
+    : pImpl(new Impl) {}
 
-Widget::~Widget()              // 为本 Widget 对象析构数据成员
-{ delete pImpl; }
+Widget::~Widget()  // 为本 Widget 对象析构数据成员
+{
+  delete pImpl;
+}
 ```
 
 这里，我把 #`include` 指令展示出来，是为了说明对 `std::string`、`std::vector` 和 `Gadget` 所对应的头文件的总体依赖仍然存在。然而，这些依赖已经从 widget.h（对 `Widget` 客户可见并由他们使用）转移到了 widget.cpp 中（因而只对 `Widget` 实现者可见并被使用）。我也已经高亮标注了动态分配和回收 `Impl` 对象的代码。由于当 `Widget` 被析构时需要回收该对象，所以就要求 `Widget` 具备一个析构函数。
@@ -79,14 +81,14 @@ private:
 #include "gadget.h"
 #include <string>
 #include <vector>
-struct Widget::Impl {                  // 同前
-  std::string name;
+struct Widget::Impl {  // 同前
+  std::string         name;
   std::vector<double> data;
-  Gadget g1, g2, g3;
+  Gadget              g1, g2, g3;
 };
 
 Widget::Widget()                       // 根据条款 21
-: pImpl(std::make_unique<Impl>())      // 使用 std::make_unique
+    : pImpl(std::make_unique<Impl>())  // 使用 std::make_unique
 {}                                     // 创建 std::unique_ptr
 ```
 
@@ -116,10 +118,10 @@ Widget w;  // 错误!
 class Widget {  // 同前，位于头文件“widget.h”内
 public:
   Widget();
-  ~Widget();    // 仅声明
+  ~Widget();  // 仅声明
   …
 
-private:        // 同前
+private:  // 同前
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -133,17 +135,16 @@ private:        // 同前
 #include <string>
 #include <vector>
 
-struct Widget::Impl {         // 同前，Widget::Impl
-  std::string name;
+struct Widget::Impl {  // 同前，Widget::Impl
+  std::string         name;
   std::vector<double> data;
-  Gadget g1, g2, g3;
+  Gadget              g1, g2, g3;
 };
 
-Widget::Widget()              // 同前
-: pImpl(std::make_unique<Impl>())
-{}
+Widget::Widget()  // 同前
+    : pImpl(std::make_unique<Impl>()) {}
 
-Widget::~Widget()             // ~Widget 的定义
+Widget::~Widget()  // ~Widget 的定义
 {}
 ```
 
@@ -156,17 +157,17 @@ Widget::~Widget() = default;  // 效果同上
 使用了 Pimpl 习惯用法的类，自然支持移动操作，因为编译器生成的移动操作完全符合预期，即针对 `std::unique_ptr` 执行移动操作。可是[条款 17](./item-17.md) 解释过，在 `Widget` 中声明析构函数的举动会阻止编译器产生移动操作，所以假如你需要支持移动操作，就必须自己声明该函数。既然编译器产生的版本是正确的，你很有可能会尝试如下实现：
 
 ```cpp
-class Widget {                                // 仍位干头文件“widget.h”内
+class Widget {  // 仍位干头文件“widget.h”内
 public:
   Widget();
   ~Widget();
 
-  Widget(Widget&& rhs) = default;             // 想法正确
+  Widget(Widget&& rhs)            = default;  // 想法正确
   Widget& operator=(Widget&& rhs) = default;  // 代码错误！
 
   …
 
-private:                                      // 同前
+private:  // 同前
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -177,17 +178,17 @@ private:                                      // 同前
 由于产生原因一如此前，修复手法也是如法炮制，把移动操作的定义移入实现文件里：
 
 ```cpp
-class Widget {              // 仍位于头文件“widget.h”内
+class Widget {  // 仍位于头文件“widget.h”内
 public:
   Widget();
   ~Widget();
 
-  Widget(Widget&& rhs);     // 仅声明
+  Widget(Widget&& rhs);  // 仅声明
   Widget& operator=(Widget&& rhs);
 
   …
 
-private:                    // 同前
+private:  // 同前
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -195,15 +196,16 @@ private:                    // 同前
 #include <string>           // 仍位于实现文件“widget.cpp”内
 …
 
-struct Widget::Impl { … };  // 同前
+struct Widget::Impl {
+  …
+};  // 同前
 
-Widget::Widget()            // 同前
-: pImpl(std::make_unique<Impl>())
-{}
+Widget::Widget()  // 同前
+    : pImpl(std::make_unique<Impl>()) {}
 
-Widget::~Widget() = default;                        // 同前
+Widget::~Widget() = default;  // 同前
 
-Widget::Widget(Widget&& rhs) = default;             // 在这里
+Widget::Widget(Widget&& rhs)            = default;  // 在这里
 Widget& Widget::operator=(Widget&& rhs) = default;  // 放置定义
 ```
 
@@ -212,14 +214,14 @@ Pimpl 习惯用法是一种可以在类实现和类使用者之间减少编译�
 根据目前已经熟悉的规矩，我们在头文件里声明这些函数，并在实现文件里实现它们：
 
 ```cpp
-class Widget {                         // 仍位于头文件 “widget.h” 内
+class Widget {  // 仍位于头文件 “widget.h” 内
 public:
-  …                                    // 其他函数，同前
+  …  // 其他函数，同前
 
-  Widget(const Widget& rhs);           // 仅声明
+  Widget(const Widget& rhs);  // 仅声明
   Widget& operator=(const Widget& rhs);
 
-private:                               // 同前
+private:  // 同前
   struct Impl;
   std::unique_ptr<Impl> pImpl;
 };
@@ -227,15 +229,16 @@ private:                               // 同前
 #include "widget.h"                    // 同前，位于实现文件 “widget.cpp” 内
 …
 
-struct Widget::Impl { ... };           // 同前
+struct Widget::Impl {
+  ...
+};  // 同前
 
-Widget::~Widget() = default;           // 其他函数，同前
+Widget::~Widget() = default;  // 其他函数，同前
 
-Widget::Widget(const Widget& rhs)              // 复制构造函数
-: pImpl(std::make_unique<Impl>(*rhs.pImpl))
-{}
+Widget::Widget(const Widget& rhs)  // 复制构造函数
+    : pImpl(std::make_unique<Impl>(*rhs.pImpl)) {}
 
-Widget& Widget::operator=(const Widget& rhs)   // 复制赋值运算符
+Widget& Widget::operator=(const Widget& rhs)  // 复制赋值运算符
 {
   *pImpl = *rhs.pImpl;
   return *this;
@@ -247,10 +250,11 @@ Widget& Widget::operator=(const Widget& rhs)   // 复制赋值运算符
 为达到实现 pimpl 习惯用法的目的，应该选用的是 `std::unique_ptr` 智能指针，因为在对象内部（例如，在 `Widget` 内部）的 `pImpl` 指针拥有相应的实现对象（例如，`Widget`::`Impl` 对象）的专属所有权。值得指出的是，如果我们在这里使用 `std::shared_ptr` 而非 `std::unique_ptr` 来实现 `pImpl`，则本条款的建议不再适用。在这个前提下，无须在 `Widget` 中声明析构函数。而由于没有用户自定义的析构函数，编译器会很乐意生成移动操作并精确地按我们想要的方式运作。给定 widget.h 中的代码如下：
 
 ```cpp
-class Widget {                  // 位于头文件“widget.h”内
+class Widget {  // 位于头文件“widget.h”内
 public:
-  Widget();                     // 不再有析构函数或移动操作的声明
+  Widget();  // 不再有析构函数或移动操作的声明
   …
+
 private:
   struct Impl;
   std::shared_ptr<Impl> pImpl;  // 使用l std::shared_ptr
@@ -265,7 +269,7 @@ Widget w1;
 
 auto w2(std::move(w1));  // 针对w2实施移动构造
 
-w1 = std::move(w2);      // 针对w2实施移动赋值
+w1 = std::move(w2);  // 针对w2实施移动赋值
 ```
 
 一切编译和运行结果都如所期：`w1` 会被默认构造，其值被移动到 `w2`，然后该值又被移回 `w1`，最后 `w1` 和 `w2` 都被析构（从而导致指涉到的 `Widget`::`Impl` 类对象被析构）。

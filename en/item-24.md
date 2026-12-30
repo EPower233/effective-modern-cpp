@@ -5,17 +5,17 @@ It’s been said that the truth shall set you free, but under the right circumst
 To declare an rvalue reference to some type `T`, you write `T&&`. It thus seems reasonable to assume that if you see “`T&&`” in source code, you’re looking at an rvalue reference. Alas, it’s not quite that simple:
 
 ```cpp
-void f(Widget&& param);             // rvalue reference
+void f(Widget&& param);  // rvalue reference
 
-Widget&& var1 = Widget();           // rvalue reference
+Widget&& var1 = Widget();  // rvalue reference
 
-auto&& var2 = var1;                 // not rvalue reference
+auto&& var2 = var1;  // not rvalue reference
 
-template<typename T>
-void f(std::vector<T>&& param);     // rvalue reference
+template <typename T>
+void f(std::vector<T>&& param);  // rvalue reference
 
-template<typename T>
-void f(T&& param);                  // not rvalue reference
+template <typename T>
+void f(T&& param);  // not rvalue reference
 ```
 
 In fact, “`T&&`” has two different meanings. One is rvalue reference, of course. Such references behave exactly the way you expect: they bind only to rvalues, and their primary *raison d’être* is to identify objects that may be moved from.
@@ -25,44 +25,44 @@ The other meaning for “`T&&`” is *either* rvalue reference *or* lvalue refer
 Universal references arise in two contexts. The most common is function template parameters, such as this example from the sample code above:
 
 ```cpp
-template<typename T>
-void f(T&& param);             // param is a universal reference
+template <typename T>
+void f(T&& param);  // param is a universal reference
 ```
 
 The second context is `auto` declarations, including this one from the sample code above:
 
 ```cpp
-auto&& var2 = var1;            // var2 is a universal reference
+auto&& var2 = var1;  // var2 is a universal reference
 ```
 
 What these contexts have in common is the presence of *type deduction*. In the template `f`, the type of `param` is being deduced, and in the declaration for `var2`, `var2`’s type is being deduced. Compare that with the following examples (also from the sample code above), where type deduction is missing. If you see “`T&&`” without type deduction, you’re looking at an rvalue reference:
 
 ```cpp
-void f(Widget&& param);        // no type deduction;
-                               // param is an rvalue reference
+void f(Widget&& param);  // no type deduction;
+                         // param is an rvalue reference
 
-Widget&& var1 = Widget();      // no type deduction;
-                               // var1 is an rvalue reference
+Widget&& var1 = Widget();  // no type deduction;
+                           // var1 is an rvalue reference
 ```
 
 Because universal references are references, they must be initialized. The initializer for a universal reference determines whether it represents an rvalue reference or an lvalue reference. If the initializer is an rvalue, the universal reference corresponds to an rvalue reference. If the initializer is an lvalue, the universal reference corresponds to an lvalue reference. For universal references that are function parameters, the initializer is provided at the call site:
 
 ```cpp
-template<typename T>
-void f(T&& param);     // param is a universal reference
+template <typename T>
+void f(T&& param);  // param is a universal reference
 
 Widget w;
-f(w);                  // lvalue passed to f; param's type is
-                       // Widget& (i.e., an lvalue reference)
+f(w);  // lvalue passed to f; param's type is
+       // Widget& (i.e., an lvalue reference)
 
-f(std::move(w));       // rvalue passed to f; param's type is
-                       // Widget&& (i.e., an rvalue reference)
+f(std::move(w));  // rvalue passed to f; param's type is
+                  // Widget&& (i.e., an rvalue reference)
 ```
 
 For a reference to be universal, type deduction is necessary, but it’s not sufficient. The *form* of the reference declaration must also be correct, and that form is quite constrained. It must be precisely “`T&&`”. Look again at this example from the sample code we saw earlier:
 
 ```cpp
-template<typename T>
+template <typename T>
 void f(std::vector<T>&& param);  // param is an rvalue reference
 ```
 
@@ -70,22 +70,22 @@ When `f` is invoked, the type `T` will be deduced (unless the caller explicitly 
 
 ```cpp
 std::vector<int> v;
-f(v);                             // error! can't bind lvalue to
-                                  // rvalue reference
+f(v);  // error! can't bind lvalue to
+       // rvalue reference
 ```
 
 Even the simple presence of a `const` qualifier is enough to disqualify a reference from being universal:
 
 ```cpp
-template<typename T>
-void f(const T&& param);         // param is an rvalue reference
+template <typename T>
+void f(const T&& param);  // param is an rvalue reference
 ```
 
 If you’re in a template and you see a function parameter of type “`T&&`”, you might think you can assume that it’s a universal reference. You can’t. That’s because being in a template doesn’t guarantee the presence of type deduction. Consider this `push_back` member function in `std::vector`:
 
 ```cpp
-template<class T, class Allocator = allocator<T>>  // from C++
-class vector {                                     // Standards
+template <class T, class Allocator = allocator<T>>  // from C++
+class vector {                                      // Standards
 public:
   void push_back(T&& x);
   …
@@ -103,7 +103,7 @@ causes the `std::vector` template to be instantiated as follows:
 ```cpp
 class vector<Widget, allocator<Widget>> {
 public:
-  void push_back(Widget&& x);               // rvalue reference
+  void push_back(Widget&& x);  // rvalue reference
   …
 };
 ```
@@ -113,9 +113,9 @@ Now you can see clearly that `push_back` employs no type deduction. This `push_b
 In contrast, the conceptually similar `emplace_back` member function in `std::vector` *does* employ type deduction:
 
 ```cpp
-template<class T, class Allocator = allocator<T>>  // still from
-class vector {                                     // C++
-public:                                            // Standards
+template <class T, class Allocator = allocator<T>>  // still from
+class vector {                                      // C++
+public:                                             // Standards
   template <class... Args>
   void emplace_back(Args&&... args);
   …
@@ -127,8 +127,8 @@ Here, the type parameter `Args` is independent of `vector`’s type parameter `T
 The fact that `emplace_back`’s type parameter is named `Args`, yet it’s still a universal reference, reinforces my earlier comment that it’s the *form* of a universal reference that must be “`T&&`”. There’s no requirement that you use the name `T`. For example, the following template takes a universal reference, because the form (“`type&&`”) is right, and `param`’s type will be deduced (again, excluding the corner case where the caller explicitly specifies the type):
 
 ```cpp
-template<typename MyTemplateType>         // param is a
-void someFunc(MyTemplateType&& param);    // universal reference
+template <typename MyTemplateType>      // param is a
+void someFunc(MyTemplateType&& param);  // universal reference
 ```
 
 I remarked earlier that `auto` variables can also be universal references. To be more precise, variables declared with the type `auto&&` are universal references, because type deduction takes place and they have the correct form (“`T&&`”). `auto` universal references are not as common as universal references used for function template parameters, but they do crop up from time to time in C++11. They crop up a lot more in C++14, because C++14 lambda expressions may declare `auto&&` parameters. For example, if you wanted to write a C++14 lambda to record the time taken in an arbitrary function invocation, you could do this:

@@ -55,7 +55,7 @@ Matrix operator+(const Matrix& lhs, const Matrix& rhs);
 我使用“…”来表示“这里可能有其他代码”，这种全角省略号和 C++11 中变长模板源码中所使用的半角省略号“`...`”是完全不同的。<sup>译注 1</sup> 听上去有点儿容易混淆，其实不然：
 
 ```cpp
-template<typename... Ts>               // 这两行中的省略号
+template <typename... Ts>              // 这两行中的省略号
 void processVals(const Ts&... params)  // 都是源码组成部分
 {                                      // 而这-行中的省略号
                                        // 则表示“这里可能有其他代码”
@@ -71,12 +71,12 @@ void processVals(const Ts&... params)  // 都是源码组成部分
 若某对象是依据同一型别的另一对象初始化出来的，则该新对象称为提供初始化依据的对象的一个副本，即使该副本是由移动构造函数创建的。这样称呼情有可原，因为 C++ 中并无术语用以区分某对象到底是经由复制构造函数创建的副本，还是经由移动构造函数创建的副本。译注 2
 
 ```cpp
-void someFunc(Widget w);   // someFunc的形参w按值传递
+void someFunc(Widget w);  // someFunc的形参w按值传递
 
-Widget wid;                // wid是Widget型别的某个对象
+Widget wid;  // wid是Widget型别的某个对象
 
-someFunc(wid);             // 在这个对someFunc的调用中，
-                           // w是wid经由复制构造函数创建的副本
+someFunc(wid);  // 在这个对someFunc的调用中，
+                // w是wid经由复制构造函数创建的副本
 
 someFunc(std::move(wid));  // 在这个对someFunc的调用中，
                            // w是wid经由移动构造函数创建的副本
@@ -97,29 +97,29 @@ someFunc(std::move(wid));  // 在这个对someFunc的调用中，
 C++ 中有很多事物能够加以声明和定义。声明的作用是引入名字和型别，而不给出细节，如存储位置或具体实现：
 
 ```cpp
-extern int x;                // 对象声明
+extern int x;  // 对象声明
 
-class Widget;                // 类声明
+class Widget;  // 类声明
 
 bool func(const Widget& w);  // 函数声明
 
-enum class Color;            // 限定作用域的枚举声明（参见条款10）
+enum class Color;  // 限定作用域的枚举声明（参见条款10）
 ```
 
 定义则会给出存储位置和具体实现的细节：
 
 ```cpp
-int x;                     // 对象定义
+int x;  // 对象定义
 
-class Widget {             // 类定义
+class Widget {  // 类定义
   …
 };
 
-bool func(const Widget& w)
-{ return w.size() < 10; }  // 函数定义
+bool func(const Widget& w) {
+  return w.size() < 10;
+}  // 函数定义
 
-enum class Color
-{ Yellow, Red, Blue };     // 限定作用域的枚举定义
+enum class Color { Yellow, Red, Blue };  // 限定作用域的枚举定义
 ```
 
 定义同时也可以当声明用。所以，除非某些场合非给出定义不可，我倾向于只使用声明。

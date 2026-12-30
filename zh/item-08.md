@@ -11,9 +11,9 @@ void f(int);  // f的三个重载版本
 void f(bool);
 void f(void*);
 
-f(0);         // 调用的是f（int），而不是f（void*）
+f(0);  // 调用的是f（int），而不是f（void*）
 
-f(NULL);      // 可能通不过编译，但一-般会调用f(int)。从来不会调用f(void*)
+f(NULL);  // 可能通不过编译，但一-般会调用f(int)。从来不会调用f(void*)
 ```
 
 f(`NULL`）的不确定性是 `NULL` 的型别在实现中的余地的一种反映。打个比方，假设 `NULL` 的定义为 oL（即 `long` 型别中的 o），那么这个调用就有多义性了。因为从 `long` 到 `int`、从 `long` 到 `bool`，还有从 oL 到 `void`&#42;的型别转换是被视为同样好的。这个调用有意思的地方在于源代码想要表达的本来意思（“我在调用 f 时传入了 `NULL` 一一空指针”）和它的真实含义（我在调用 f 时传入了某种整型一并不是空指针）之间的矛盾。这种违反直觉的行为导致了对于 C++98 的程序员来说，指导原则是不要在指针型别和整型之间做重载。当然这个原则在 C++11 中仍然成立，因为尽管有本条款的建议，有些程序员还是会继续使用 o 和 `NULL`，尽管 `nullptr` 是更好的选择。
@@ -61,42 +61,38 @@ bool   f3(Widget* pw);
 ```cpp
 std::mutex f1m, f2m, f3m;  // f1、f2和f3对应的信息量
 
-using MuxGuard =           // C++11中的typedef;参见条款9
-  std::lock_guard<std::mutex>;
+using MuxGuard =  // C++11中的typedef;参见条款9
+    std::lock_guard<std::mutex>;
 …
 
 {
-  MuxGuard g(f1m);         // 为f1锁定互斥量
-  auto result = f1(0);     // 向f1传入0作为空指针
-                           // 解锁互斥量
+  MuxGuard g(f1m);          // 为f1锁定互斥量
+  auto     result = f1(0);  // 向f1传入0作为空指针
+                            // 解锁互斥量
 }
 
 …
 
 {
-  MuxGuard g(f2m);         // 为f2锁定互斥量
-  auto result = f2(NULL);  // 向f2传入NULL作为空指针
-}                          // 解锁互斥量
+  MuxGuard g(f2m);             // 为f2锁定互斥量
+  auto     result = f2(NULL);  // 向f2传入NULL作为空指针
+}  // 解锁互斥量
 
 …
 
 {
-  MuxGuard g(f3m);            // 为f3锁定互斥量
-  auto result = f3(nullptr);  // 向f3传入 nullptr作为空指针
-                              // 解锁互斥量
+  MuxGuard g(f3m);                // 为f3锁定互斥量
+  auto     result = f3(nullptr);  // 向f3传入 nullptr作为空指针
+                                  // 解锁互斥量
 }
 ```
 
 在前两个调用中未能使用 `nullptr` 略有遗憾，但这代码还是能够运作的，也算是能交代了。反过来说，调用代码中的重复三部曲（锁定互斥量、调用函数、解锁信号）却是遗憾更大的。简直不忍卒视。这种源代码中的余正是模板这一语言特性设计出来所要避免的，所以我们把这个三部曲给模板化：
 
 ```cpp
-template<typename FuncType,
-         typename MuxType,
-         typename PtrType>
-auto lockAndCall(FuncType func,
-                 MuxType& mutex,
-                 PtrType ptr) -> decltype(func(ptr))
-{
+template <typename FuncType, typename MuxType, typename PtrType>
+auto lockAndCall(FuncType func, MuxType& mutex, PtrType ptr)
+    -> decltype(func(ptr)) {
   MuxGuard g(mutex);
   return func(ptr);
 }
@@ -105,13 +101,12 @@ auto lockAndCall(FuncType func,
 如果这个函数的返回值（`auto`-〉`decltype`(`func`(`ptr`)）让你开始挠头，那么请放过你的头，并翻回[条款 3](./item-03.md)，它解释了这里的写法是什么意思。在那里你还能看到，在 C++14 中，返回值可以简化成为一个 `decltype`(`auto`):
 
 ```cpp
-template<typename FuncType,
-         typename MuxType,
-         typename PtrType>
-decltype(auto) lockAndCall(FuncType func,       // C++14
+template <typename FuncType,
+          typename MuxType,
+          typename PtrType>
+decltype(auto) lockAndCall(FuncType func,  // C++14
                            MuxType& mutex,
-                           PtrType ptr)
-{
+                           PtrType  ptr) {
   MuxGuard g(mutex);
   return func(ptr);
 }
@@ -120,11 +115,11 @@ decltype(auto) lockAndCall(FuncType func,       // C++14
 给定 `lockAndCall` 模板（两个版本任一），则调用者可能会写出下面的代码：
 
 ```cpp
-auto result1 = lockAndCall(f1, f1m, 0);        // 错误！
+auto result1 = lockAndCall(f1, f1m, 0);  // 错误！
 
 …
 
-auto result2 = lockAndCall(f2, f2m, NULL);     // 错误！
+auto result2 = lockAndCall(f2, f2m, NULL);  // 错误！
 
 …
 auto result3 = lockAndCall(f3, f3m, nullptr);  // 没问题

@@ -3,17 +3,17 @@
 取决于你怎么看了，C++11 中进行对象初始化的语法选择带来的或是选择太多的无所适从，或是眼花乱的左右为难。总而言之，指定初始化值的方式包括使用小括号、使用等号，或是使用大括号：
 
 ```cpp
-int x(0);    // 初始化物在小括号内
+int x(0);  // 初始化物在小括号内
 
-int y = 0;   // 初始化物在等号之后
+int y = 0;  // 初始化物在等号之后
 
-int z{ 0 };  // 初始化物在大括号内
+int z{0};  // 初始化物在大括号内
 ```
 
 在很多情况下，使用一个等号和一对大括号也是可以的：
 
 ```cpp
-int z = { 0 };        // 使用等号和大括号来指定初始化物
+int z = {0};  // 使用等号和大括号来指定初始化物
 ```
 
 在本条款其余部分，一般我将忽略这种“等号加大括号”语法，因为 C++ 通常会把它和只有大括号的语法同样处理。
@@ -21,11 +21,11 @@ int z = { 0 };        // 使用等号和大括号来指定初始化物
 “眼花缭乱”派会指出，使用一个等号来书写初始化语句往往会让 C++ 新手误以为这里面会发生一次赋值，但实际上却是没有的。对于像 `int` 这样的内建型别来说，初始化和赋值的区别不过是学术之争，但是对于用户定义的型别，把初始化和赋值彻底分开就不是可有可无了，这是因为两种行为背后调用的乃是不同的函数：
 
 ```cpp
-Widget w1;       // 调用的是默认构造函数
+Widget w1;  // 调用的是默认构造函数
 
 Widget w2 = w1;  // 并非赋值，调用的是复制构造函数
 
-w1 = w2;         // 并非赋值，调用的是复制赋值运算符
+w1 = w2;  // 并非赋值，调用的是复制赋值运算符
 ```
 
 尽管有了那么多初始化语法，但在 C++98 中却仍然没有办法来表达某些想要进行的初始化。比如，之前是没有办法直接指定一个 STL 容器在创建时持有一个特定集合的值的（比如持有 1、3 和 5）。
@@ -35,7 +35,7 @@ w1 = w2;         // 并非赋值，调用的是复制赋值运算符
 大括号初始化可以让你表达此前无法表达之事。使用大括号来指定容器的初始内容非常简单：
 
 ```cpp
-std::vector<int> v{ 1, 3, 5 };  // v的初始内容为1、3、5
+std::vector<int> v{1, 3, 5};  // v的初始内容为1、3、5
 ```
 
 大括号同样可以用来为非静态成员指定默认初始化值，这项能力（在 C++11 中新加入的能力）也可以使用“=”的初始化语法，却不能使用小括号：
@@ -45,19 +45,19 @@ class Widget {
   …
 
 private:
-  int x{ 0 };  // 可行，x的默认值为0
-  int y = 0;   // 也可行
-  int z(0);    // 不可行！
+  int x{0};   // 可行，x的默认值为0
+  int y = 0;  // 也可行
+  int z(0);   // 不可行！
 };
 ```
 
 但话说回来，不可复制的对象（如 `std::atomic` 型别的对象，参见[条款 40](./item-40.md)）可以采用大括号和小括号来进行初始化，却不能使用“=”：
 
 ```cpp
-std::atomic<int> ai1{ 0 };  // 可行
-std::atomic<int> ai2(0);    // 可行
+std::atomic<int> ai1{0};  // 可行
+std::atomic<int> ai2(0);  // 可行
 
-std::atomic<int> ai3 = 0;   // 不可行!
+std::atomic<int> ai3 = 0;  // 不可行!
 ```
 
 这么一来，就很容易理解为何大括号初始化被冠以“统一”之名了。在 C++ 的三种初始化表达式的写法中，只有大括号适用于所有场合。
@@ -69,13 +69,13 @@ double x, y, z;
 
 ...
 
-int sum1{ x + y + z };         // 错误！ double 型别之和可能无法用 int 表达
+int sum1{x + y + z};  // 错误！ double 型别之和可能无法用 int 表达
 ```
 
 而采用小括号和“=”的初始化则不会进行窄化型别转换检查，因为如果那样的话就会破坏太多的遗留代码了：
 
 ```cpp
-int sum2(x + y + z);   // 没问题（表达式的值被截断为int）
+int sum2(x + y + z);  // 没问题（表达式的值被截断为int）
 
 int sum3 = x + y + z;  // 同上
 ```
@@ -113,13 +113,13 @@ public:
   …
 };
 
-Widget w1(10, true);        // 调用的是第一个构造函数
+Widget w1(10, true);  // 调用的是第一个构造函数
 
-Widget w2{10, true};        // 调用的还是第一个构造函数
+Widget w2{10, true};  // 调用的还是第一个构造函数
 
-Widget w3(10, 5.0);         // 调用的是第二个构造函数
+Widget w3(10, 5.0);  // 调用的是第二个构造函数
 
-Widget w4{10, 5.0};         // 调用的还是第二个构造函数
+Widget w4{10, 5.0};  // 调用的还是第二个构造函数
 ```
 
 如果，有一个或多个构造函数声明了任何一个具备 `std::initializer_list` 型别的形参，那么采用了大括号初始化语法的调用语句会强烈地优先选用带有 `std::initializer_list` 型别形参的重载版本。真的非常强烈。编译器只要有任何可能把一个采用了大括号初始化语法的调用语句解读为带有 `std::initializer_list` 型别形参的构造函数，则编译器就会选用这种解释。举个例子，如果上述 `Widget` 类增加了一个带有 `std::initializer_list`&lt;`long` `double`&gt; 型别的形参：
@@ -127,22 +127,22 @@ Widget w4{10, 5.0};         // 调用的还是第二个构造函数
 ```cpp
 class Widget {
 public:
-  Widget(int i, bool b);                              // 同前
-  Widget(int i, double d);                            // 同前
-  Widget(std::initializer_list<long double> il);      // 增加的版本
+  Widget(int i, bool b);                          // 同前
+  Widget(int i, double d);                        // 同前
+  Widget(std::initializer_list<long double> il);  // 增加的版本
 
   ...
 };
 
-Widget w1(10, true);          // 使用小括号，同前，调用的是第一个构造函数
+Widget w1(10, true);  // 使用小括号，同前，调用的是第一个构造函数
 
-Widget w2{10, true};          // 使用大括号，调用的是带有
-                              // std::initializer_list 型别形参的构造函数
-                              // （10 和 true 被强制转换为 long double）
-Widget w3(10, 5.0); // 使用小括号，同前，调用的是第二个构造函数
-Widget w4{10, 5.0};  // 使用大括号，调用的是带有
-                     // std::initializer_list型别形参的构造函数
-                     // （10和5.0被强制转换为long double）
+Widget w2{10, true};  // 使用大括号，调用的是带有
+                      // std::initializer_list 型别形参的构造函数
+                      // （10 和 true 被强制转换为 long double）
+Widget w3(10, 5.0);   // 使用小括号，同前，调用的是第二个构造函数
+Widget w4{10, 5.0};   // 使用大括号，调用的是带有
+                      // std::initializer_list型别形参的构造函数
+                      // （10和5.0被强制转换为long double）
 ```
 
 即使是平常会执行复制或移动的构造函数也可能被带有 `std::initializer_list` 型别形参的构造函数劫持：
@@ -154,22 +154,21 @@ public:
   Widget(int i, double d);                        // 同前
   Widget(std::initializer_list<long double> il);  // s同前
 
-  operator float() const;                         // 强制转换成float型别
+  operator float() const;  // 强制转换成float型别
   …
-
 };
 
-Widget w5(w4);                                    // 使用小括号，调用的是复制构造函数
+Widget w5(w4);  // 使用小括号，调用的是复制构造函数
 
-Widget w6{w4};                                    // 使用大括号，调用的是带有
-                                                  // std：:initializer_list型别形参的构造函数
-                                                  // （w4的返回值被强制转换成foat，随后float又被
-                                                  // 强制转换成longdouble）
-Widget w7(std::move(w4));                         // 使用小括号，调用的是移动构造函数
+Widget w6{w4};             // 使用大括号，调用的是带有
+                           // std：:initializer_list型别形参的构造函数
+                           // （w4的返回值被强制转换成foat，随后float又被
+                           // 强制转换成longdouble）
+Widget w7(std::move(w4));  // 使用小括号，调用的是移动构造函数
 
-Widget w8{std::move(w4)};                         // 使用大括号，调用的是带有
-                                                  // std::initializer_list型别形参的构造函数
-                                                  // (和w6的结果理由相同）
+Widget w8{std::move(w4)};  // 使用大括号，调用的是带有
+                           // std::initializer_list型别形参的构造函数
+                           // (和w6的结果理由相同）
 ```
 
 编译器想要把大括号初始化物匹配带有 `std::initializer_list` 型别形参的构造函数的决心是如此的强烈，以至于最优选的带有 `std::initializer_list` 型别形参的构造函数无法被调用时，这种决心还是会占上风。举个例子：
@@ -177,8 +176,8 @@ Widget w8{std::move(w4)};                         // 使用大括号，调用的
 ```cpp
 class Widget {
 public:
-  Widget(int i, bool b);                   // 同前
-  Widget(int i, double d);                 // 同前
+  Widget(int i, bool b);    // 同前
+  Widget(int i, double d);  // 同前
 
   Widget(std::initializer_list<bool> il);  // 容器元素型别现在是bool了
                                            // 并没有隐式强制型别转换函数
@@ -186,7 +185,7 @@ public:
   …
 };
 
-Widget w{10, 5.0};                         // 错误！要求窄化型别转换
+Widget w{10, 5.0};  // 错误！要求窄化型别转换
 ```
 
 这里，编译器会忽略前两个构造函数（第二个构造函数的形参表和实参表的型别是精确匹配的），转而尝试带有一个 `std::initializer_list`&lt;`bool`&gt; 型别形参的构造函数。
@@ -198,16 +197,16 @@ Widget w{10, 5.0};                         // 错误！要求窄化型别转换
 ```cpp
 class Widget {
 public:
-  Widget(int i, bool b);                          // 同前
-  Widget(int i, double d);                        // 同前
-                                                  // std::initializer_list模板的元素型别现在成为std::string了
+  Widget(int i, bool b);    // 同前
+  Widget(int i, double d);  // 同前
+  // std::initializer_list模板的元素型别现在成为std::string了
 
   Widget(std::initializer_list<std::string> il);  // 并没有隐式强制型别转换函数
   …
 };
 
-Widget w1(10, true);                              // 使用小括号，调用的仍是第-个构造函数
-Widget w2{10, true};// 使用大括号，变成调用第一个构造函数了
+Widget w1(10, true);  // 使用小括号，调用的仍是第-个构造函数
+Widget w2{10, true};  // 使用大括号，变成调用第一个构造函数了
 
 Widget w3(10, 5.0);  // 使用小括号，调用的仍是第二个构造函数
 
@@ -221,13 +220,14 @@ Widget w4{10, 5.0};  // 使用大括号，变成调用第二个构造函数了
 ```cpp
 class Widget {
 public:
-  Widget();                                 // 默认构造函数
+  Widget();  // 默认构造函数
 
-  Widget(std::initializer_list<int> il);    // 带有 std::initializer_list 型别形参的
-                                            // 构造函数
+  Widget(
+      std::initializer_list<int> il);  // 带有 std::initializer_list 型别形参的
+                                       // 构造函数
   …
 };  // 并没有隐式强制型别转换函数
-Widget w1;    // 调用的是默认构造函数
+Widget w1;  // 调用的是默认构造函数
 
 Widget w2{};  // 调用的仍是默认构造函数
 
@@ -237,10 +237,10 @@ Widget w3();  // 最令人苦恼的解析语法现身！变成函数声明语句
 如果你的确想要调用一个带有 `std::initializer_list` 型别形参的构造函数，并传入一个空的 `std::initializer_list` 的话，你可以通过把空大括号对作为构造函数实参的方式实现这个目的，即把一对空大括号放入一对小括号或大括号的方式来清楚地表明你传递的是什么：
 
 ```cpp
-Widget w4({});        // 带有 std::initializer_list 型别形参的构造函数
-                      // 传入一个空的 std::initializer_list
+Widget w4({});  // 带有 std::initializer_list 型别形参的构造函数
+                // 传入一个空的 std::initializer_list
 
-Widget w5{{}};        // 同上
+Widget w5{{}};  // 同上
 ```
 
 话说至此，大括号初始化物、`std::initializer_list`、构造函数重载决议，这些貌似幻术的家伙开始在脑子里汨汨作响之时，你可能会想，这些知识和日常程序设计有什么关系。实际影响比你想象的要大，因为直接受到影响的一个类就是 `std::vector`。`std::vector` 有个形参中没有任何一个具备 `std::initializer_list` 型别的构造函数，它允许你指定容器的初始尺寸，以及一个初始化时让所有元素拥有的值，但它还有个带有一个 `std::initializer_list` 型别形参的构造函数，允许你逐个指定容器中的元素值。如果你要创建一个元素为数值型别的 `std::vector`（比如 `std::vector`&lt;`int`&gt;），并传递了两个实参给构造函数的话，你把这两个实参用小括号还是大括号括起来，结果会大相径庭：

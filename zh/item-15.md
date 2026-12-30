@@ -9,26 +9,26 @@
 在编译阶段就已知的值拥有种种特权。比如，它们可能被放置在只读内存里，尤其对于嵌人式系统开发工程师来说，这可是非常重要的语言特性。更广泛的应用场景里，在编译阶段就已知的常量整型值可以用在 C++ 要求整型常量表达式的语境中。这些语境包括数组的尺寸规格、整型模板实参（包括 `std::array` 型别对象的长度）、枚举量的值、对齐规格等。如果你需要使用一个变量来表示这些值，你当然会想把它们声明为，因为这么一来编译器就能保证它们具备一个编译期的值：
 
 ```cpp
-int sz;                          // 非constexpr变量
+int sz;  // 非constexpr变量
 
 …
 
 constexpr auto arraySize1 = sz;  // 错误！sz的值在编译期未知
 
-std::array<int, sz> data1;       // 错误！一样的问题
+std::array<int, sz> data1;  // 错误！一样的问题
 
-constexpr auto arraySize2 = 10;  // 没问题，10是个编译期常量
-std::array<int, arraySize2> data2; // 没问题，arraySize2 是个 constexpr
+constexpr auto              arraySize2 = 10;  // 没问题，10是个编译期常量
+std::array<int, arraySize2> data2;  // 没问题，arraySize2 是个 constexpr
 ```
 
 请注意，`const` 并未提供和 `constexpr` 同样的保证，因为 `const` 对象不一定经由编译期已知值来初始化：
 
 ```cpp
-int sz;                           // 仍是非constexpr变量
+int sz;  // 仍是非constexpr变量
 
 …
 
-const auto arraySize = sz;        // 没问题，arraySize是sz的一个const副本
+const auto arraySize = sz;  // 没问题，arraySize是sz的一个const副本
 
 std::array<int, arraySize> data;  // 错误！arraySize的值非编译期可知
 ```
@@ -46,13 +46,13 @@ std::array<int, arraySize> data;  // 错误！arraySize的值非编译期可知
 幸运的是，我们可以撰写出所需的 `pow` 函数。后面我会展示如何撰写，但现在我们先来看看它要如何被声明和使用：
 
 ```cpp
-constexpr                                   // pow是个constexpr函数
-int pow(int base, int exp) noexcept         // 且不会抛出异常
-{                                           // 实现见后
+constexpr                                // pow是个constexpr函数
+    int pow(int base, int exp) noexcept  // 且不会抛出异常
+{                                        // 实现见后
   …
 }
 
-constexpr auto numConds = 5;                // 条件数量
+constexpr auto numConds = 5;  // 条件数量
 
 std::array<int, pow(3, numConds)> results;  // results有
                                             // 3^numConds个元素
@@ -61,9 +61,9 @@ std::array<int, pow(3, numConds)> results;  // results有
 回忆一下，`pow` 前面写的那个 `constexpr` 并不表明 `pow` 要返回一个 `const` 值，它表明的是如果 `base` 和 `exp` 是编译期常量，`pow` 的返回结果就可以当一个编译期常量使用；如果 `base` 和 `exp` 中有一个不是编译期常量，则 `pow` 的返回结果就将在执行期计算。这么一来就意味着，`pow` 不仅可以用在诸如编译期计算之物 `std::array` 的尺寸这样的语境，还可以用于执行期语境，例如：
 
 ```cpp
-auto base = readFromDB("base");  // 在执行期取得这些值
-auto exp = readFromDB("exponent");
-auto baseToExp = pow(base, exp); // pow 函数在执行期被调用
+auto base      = readFromDB("base");  // 在执行期取得这些值
+auto exp       = readFromDB("exponent");
+auto baseToExp = pow(base, exp);  // pow 函数在执行期被调用
 ```
 
 由于 `constexpr` 函数必须在传入编译期常量时能够返回编译期结果，它们的实现就必须加以限制。而在 C++11 和 C++14 中，这样的限制还有所不同。
@@ -71,8 +71,7 @@ auto baseToExp = pow(base, exp); // pow 函数在执行期被调用
 在 C++11 中，`constexpr` 函数不得包含多于一个可执行语句，即一条 `return` 语句。这个限制听上去限制极大，但其实没有那么大，因为我们还有两条技巧可以用来拓展 `constexpr` 函数的表达力。首先，条件运算符？：可以用于需要使用 `if`-else 语句；其次，用到循环的地方可以用递归代替。所以，`pow` 可以像下面这样实现：
 
 ```cpp
-constexpr int pow(int base, int exp) noexcept
-{
+constexpr int pow(int base, int exp) noexcept {
   return (exp == 0 ? 1 : base * pow(base, exp - 1));
 }
 ```
@@ -80,7 +79,7 @@ constexpr int pow(int base, int exp) noexcept
 这么写虽然可以运作，但是除非是忠实的函数式程序员，不会有人觉得这样的写法很漂亮。C++14 中，限制条件大大地放宽了，所以下面这样的实现也成为可能了：
 
 ```cpp
-constexpr int pow(int base, int exp) noexcept    // C++14
+constexpr int pow(int base, int exp) noexcept  // C++14
 {
   auto result = 1;
   for (int i = 0; i < exp; ++i) result *= base;
@@ -95,13 +94,12 @@ constexpr int pow(int base, int exp) noexcept    // C++14
 class Point {
 public:
   constexpr Point(double xVal = 0, double yVal = 0) noexcept
-  : x(xVal), y(yVal)
-  {}
+      : x(xVal), y(yVal) {}
 
   constexpr double xValue() const noexcept { return x; }
   constexpr double yValue() const noexcept { return y; }
-  void setX(double newX) noexcept { x = newX; }
-  void setY(double newY) noexcept { y = newY; }
+  void             setX(double newX) noexcept { x = newX; }
+  void             setY(double newY) noexcept { y = newY; }
 
 private:
   double x, y;
@@ -120,15 +118,13 @@ constexpr Point p2(28.8, 5.3);  // 同样没问题
 类似地，访问器 `xValue` 和 `yValue` 也可以声明为 `constexpr`，原因在于，若它们是通过一个在编译期已知其值的 `Point` 对象，即一个 `constexpr` `Point` 对象来调用的话，数据成员 x 和 y 的值就可以在编译期获知。从而，就能够撰写出这样的 `constexpr` 函数，它调用 `Point` 的访问器并使用其返回结果来初始化 `constexpr` 对象：
 
 ```cpp
-constexpr
-Point midpoint(const Point& p1, const Point& p2) noexcept
-{
-  return { (p1.xValue() + p2.xValue()) / 2,    // 调用 constexpr
-           (p1.yValue() + p2.yValue()) / 2 };  // 成员函数
+constexpr Point midpoint(const Point& p1, const Point& p2) noexcept {
+  return {(p1.xValue() + p2.xValue()) / 2,   // 调用 constexpr
+          (p1.yValue() + p2.yValue()) / 2};  // 成员函数
 }
 
-constexpr auto mid = midpoint(p1, p2);         // 使用constexpr函数的结果
-                                               // 来初始化constexpr对象
+constexpr auto mid = midpoint(p1, p2);  // 使用constexpr函数的结果
+                                        // 来初始化constexpr对象
 ```
 
 这很让人激动。这就意味着，对象 `mid`，尽管在其初始化过程中涉及了构造函数、访问器、还有个非成员函数的调用，却仍可以在只读内存中得以创建！这就意味着，你可以将一个诸如 `mid.xValue() * 10` 的表达式运用到模板形参中，或是指定枚举量的表达式中！注 6 这就意味着，传统上那条划在编译期完成的工作和运行期完成的工作之间相当严格的界线已经开始变得模糊。并且，有些传统上会在运行期完成的工作已经可以迁至编译期完成。迁过去的代码越多，你的软件就会运行得越快（不过，编译会用更久）。
@@ -142,14 +138,17 @@ class Point {
 public:
   ...
 
-  constexpr void setX(double newX) noexcept     // C++14
-  { x = newX; }
+  constexpr void setX(double newX) noexcept  // C++14
+  {
+    x = newX;
+  }
 
-  constexpr void setY(double newY) noexcept     // C++14
-  { y = newY; }
+  constexpr void setY(double newY) noexcept  // C++14
+  {
+    y = newY;
+  }
 
   ...
-
 };
 ```
 
@@ -157,14 +156,13 @@ public:
 
 ```cpp
 // 返回p相对于原点的中心对称点（C++14)
-constexpr Point reflection(const Point& p) noexcept
-{
-  Point result;              // 创建---个非const的Point对象
+constexpr Point reflection(const Point& p) noexcept {
+  Point result;  // 创建---个非const的Point对象
 
   result.setX(-p.xValue());  // 设置其x和y成员的值
   result.setY(-p.yValue());
 
-  return result;             // 返回result的副本
+  return result;  // 返回result的副本
 }
 ```
 
@@ -173,11 +171,11 @@ constexpr Point reflection(const Point& p) noexcept
 ```cpp
 constexpr Point p1(9.4, 27.7);  // 同上
 constexpr Point p2(28.8, 5.3);
-constexpr auto mid = midpoint(p1, p2);
+constexpr auto  mid = midpoint(p1, p2);
 
-constexpr auto reflectedMid =   // reflectedMid的值为
-  reflection(mid);              // (-19.1 -16.5),
-                                // 且在编译期就已知
+constexpr auto reflectedMid =  // reflectedMid的值为
+    reflection(mid);           // (-19.1 -16.5),
+                               // 且在编译期就已知
 ```
 
 本条款给出的建议是：只要有可能使用 `constexpr`，就使用它。看到这里，我希望你已经清楚地了解了原因。比起非 `constexpr` 对象或 `constexpr` 函数而言，`constexpr` 对象或是 `constexpr` 函数可以用在一个作用域更广的语境中。通过在所有可能的情况下运用 `constexpr`，你也就将代码中对象和函数能够使用的情景范围拓展至最大了。

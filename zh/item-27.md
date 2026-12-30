@@ -20,9 +20,9 @@
 class Person {
 public:
   explicit Person(std::string n)  // 替换掉T&&型别的构造函数；
-  : name(std::move(n)) {}         // std：：move的用法参见条款41
-  explicit Person(int idx)  // 同前
-  : name(nameFromIdx(idx)) {}
+      : name(std::move(n)) {}     // std：：move的用法参见条款41
+  explicit Person(int idx)        // 同前
+      : name(nameFromIdx(idx)) {}
   …
 
 private:
@@ -41,9 +41,9 @@ private:
 我们对前面 logAndAdd 的例子实施标签分派的改造，这里把代码重列一次，不然你恐怕会翻页走神：
 
 ```cpp
-std::multiset<std::string> names; // 全局数据结构
-template<typename T>      // 制备日志条目
-void logAndAdd(T&& name)  // 将名字添加到数据结构中
+std::multiset<std::string> names;  // 全局数据结构
+template <typename T>              // 制备日志条目
+void logAndAdd(T&& name)           // 将名字添加到数据结构中
 {
   auto now = std::chrono::system_clock::now();
   log(now, "logAndAdd");
@@ -58,9 +58,8 @@ void logAndAdd(T&& name)  // 将名字添加到数据结构中
 我知道，“少废话，上代码！”没问题啊，下面是一个几乎正确的 `logAndAdd` 更新版本：
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
+template <typename T>
+void logAndAdd(T&& name) {
   logAndAddImpl(std::forward<T>(name),
                 std::is_integral<T>());  // 不够正确
 }
@@ -71,13 +70,10 @@ void logAndAdd(T&& name)
 意识到问题所在，也就相当于已经解决了问题。这不是？无比趁手的 C++ 标准库中有个型别特征（参见[条款 9](./item-09.md)），`std::remove_reference`，正如其名，也正如所需：它会移除型别所附的一切引用饰词。因此，正确的 `logAndAdd` 如下：
 
 ```cpp
-template<typename T>
-void logAndAdd(T&& name)
-{
-  logAndAddImpl(
-    std::forward<T>(name),
-    std::is_integral<typename std::remove_reference<T>::type>()
-  );
+template <typename T>
+void logAndAdd(T&& name) {
+  logAndAddImpl(std::forward<T>(name),
+                std::is_integral<typename std::remove_reference<T>::type>());
 }
 ```
 
@@ -86,7 +82,7 @@ void logAndAdd(T&& name)
 完成 `logAndAdd` 以后，就可以把注意力放到被调用的函数 `logAndAddImpl` 上了。它有两个重载版本，第一个是只针对于非整型实施的（亦即，`std::is_integral`&lt;`typename` `std::remove_reference`&lt;T&gt;::type 的结果是“假” ）:
 
 ```cpp
-template<typename T>
+template <typename T>
 void logAndAddImpl(T&& name, std::false_type)  // 非整型实参:
 {                                              // 将名字添加到全局数据结构中
   auto now = std::chrono::system_clock::now();
@@ -100,10 +96,10 @@ void logAndAddImpl(T&& name, std::false_type)  // 非整型实参:
 第二个重载版本则包含了 T 是整型的相反情况。在此，`logAndAddImpl` 仅仅通过传入的索引查找到对应的名字，然后就把该名字传回给 `logAndAdd`:
 
 ```cpp
-std::string nameFromIdx(int idx);            // 同条款26
-void logAndAddImpl(int idx, std::true_type)  // 整型实参：
-{                                            // 查找名字并用它调用
-  logAndAdd(nameFromIdx(idx));               // logAndAdd
+std::string nameFromIdx(int idx);                   // 同条款26
+void        logAndAddImpl(int idx, std::true_type)  // 整型实参：
+{                                                   // 查找名字并用它调用
+  logAndAdd(nameFromIdx(idx));                      // logAndAdd
 }
 ```
 
@@ -130,8 +126,7 @@ void logAndAddImpl(int idx, std::true_type)  // 整型实参：
 ```cpp
 class Person {
 public:
-  template<typename T,
-           typename = typename std::enable_if<condition>::type>
+  template <typename T, typename = typename std::enable_if<condition>::type>
   explicit Person(T&& n);
 
   …
@@ -169,18 +164,13 @@ auto cloneOfP(p);  // 从左值出发进行初始化
 ```cpp
 class Person {
 public:
-  template<
-    typename T,
-    typename = typename std::enable_if<
-                 !std::is_same<Person,
-                               typename std::decay<T>::type
-                              >::value
-               >::type
-  >
+  template <
+      typename T,
+      typename = typename std::enable_if<
+          !std::is_same<Person, typename std::decay<T>::type>::value>::type>
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
@@ -193,17 +183,17 @@ public:
 给定一继承 `Person` 的类，以传统的方式实现其复制和移动构造函数：
 
 ```cpp
-class SpecialPerson: public Person {
+class SpecialPerson : public Person {
 public:
   SpecialPerson(const SpecialPerson& rhs)  // 复制构造函数；
-  : Person(rhs)                            // 调用的是
-  { … }                                    // 基类的完美转发构造函数！
+      : Person(rhs)                        // 调用的是
+        { … }                              // 基类的完美转发构造函数！
 
-  SpecialPerson(SpecialPerson&& rhs)       // 移动构造函数；
-  : Person(std::move(rhs))                 // 调用的是
-  { … }                                    // 基.类的完美转发构造函数！
+        SpecialPerson(SpecialPerson && rhs)  // 移动构造函数；
+      : Person(std::move(rhs))               // 调用的是
+        { … }                                // 基.类的完美转发构造函数！
 
-  …
+        …
 };
 ```
 
@@ -216,38 +206,30 @@ public:
 ```cpp
 class Person {
 public:
-  template<
-    typename T,
-    typename = typename std::enable_if<
-                 !std::is_base_of<Person,
-                                  typename std::decay<T>::type
-                                 >::value
-               >::type
-  >
+  template <
+      typename T,
+      typename = typename std::enable_if<
+          !std::is_base_of<Person, typename std::decay<T>::type>::value>::type>
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
 到这里，才算终于完工了。前提是，我们在使用 C++11 撰写代码。如果在使用的是 C++14，上述代码仍然成立，不过我们可以利用别名模板来去掉 `std::enable_if` 和 `std::decay` 累赘的“`typename`”和“::type”部分，从而产生下面这段更加养眼的代码：
 
 ```cpp
-class Person {                                     // C++14
+class Person {  // C++14
 public:
-  template<
-    typename T,
-    typename = std::enable_if_t<                   // 这里代码量更少
-                 !std::is_base_of<Person,
-                                  std::decay_t<T>  // 还有这里
-                                 >::value
-               >                                   // 还有这里
-  >
+  template <typename T,
+            typename = std::enable_if_t<  // 这里代码量更少
+                !std::is_base_of<Person,
+                                 std::decay_t<T>  // 还有这里
+                                 >::value>        // 还有这里
+            >
   explicit Person(T&& n);
 
   …
-
 };
 ```
 
@@ -295,7 +277,7 @@ private:
 其次是在客户传递了非法形参时，错误信息的可理解性。例如，假设在创建 `Person` 型别的对象时，传递的是个 `char16_t` 型别（C++11 引进的 16 比特字符型别）而非 `char` 型别的字符组成的字符串：
 
 ```cpp
-Person p(u"Konrad Zuse");    // “Konrad Zuse”由 char16_t 型别的字符组成
+Person p(u"Konrad Zuse");  // “Konrad Zuse”由 char16_t 型别的字符组成
 ```
 
 如果是本条款介绍的前三种技术，编译器会发现，可用的构造函数只能接受 `int` 或 `std::string`。所以，它们会产生出多少算是直截了当的错误信息来解释：无法将 `const` `char16_t`&#91;12&#93;强制转型到 `int` 或 `std::string`。

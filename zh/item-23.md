@@ -7,12 +7,10 @@
 要把故事讲得更具体一些的话，请看看下面这个 C++11 中 `std::move` 的示例实现。它不完全符合标准的所有细节，但已经非常接近了：
 
 ```cpp
-template<typename T>  // 位于名字空间std内
-typename remove_reference<T>::type&&
-move(T&& param)
-{
-  using ReturnType =                       // 别名声明
-    typename remove_reference<T>::type&&;  // 参见条款9
+template <typename T>  // 位于名字空间std内
+typename remove_reference<T>::type&& move(T&& param) {
+  using ReturnType =                         // 别名声明
+      typename remove_reference<T>::type&&;  // 参见条款9
 
   return static_cast<ReturnType>(param);
 }
@@ -27,7 +25,7 @@ move(T&& param)
 多说一句，如果采用 C++14，`std::move` 就可以以更简明扼要的方式实现。有了函数返回值型别推导（参见[条款 3](./item-03.md)）和标准库中的别名模板 `std::remove_reference_t`（参见[条款 9](./item-09.md)），`std::move` 就可 L 这样撰写：
 
 ```cpp
-template<typename T>            // C++14实现
+template <typename T>           // C++14实现
 decltype(auto) move(T&& param)  // 仍在名字空间std内
 {
   using ReturnType = remove_reference_t<T>&&;
@@ -68,10 +66,10 @@ public:
 class Annotation {
 public:
   explicit Annotation(const std::string text)
-  : value(std::move(text))  // 将text“移动入”value；
-  { … }                     // 这段代码实际的所作所为和乍看之下有所不同！
+      : value(std::move(text))  // 将text“移动入”value；
+        { … }                   // 这段代码实际的所作所为和乍看之下有所不同！
 
-  …
+        …
 
 private:
   std::string value;
@@ -83,8 +81,8 @@ private:
 考虑一下，当编译器需要决定调用哪一个 `std::string` 的构造函数时，会面临什么情景。选项有两个：
 
 ```cpp
-class string {  // std::string实际上是个 typedef,
-public:         // 代表std::basic_string<char>
+class string {                // std::string实际上是个 typedef,
+public:                       // 代表std::basic_string<char>
   string(const string& rhs);  // 复制构造函数
   string(string&& rhs);       // 移动构造函数
   …
@@ -101,11 +99,11 @@ public:         // 代表std::basic_string<char>
 void process(const Widget& lvalArg);  // 处理左值
 void process(Widget&& rvalArg);       // 处理右值
 
-template<typename T>                  // 把param传递给process
-void logAndProcess(T&& param)         // 的函数模板
+template <typename T>          // 把param传递给process
+void logAndProcess(T&& param)  // 的函数模板
 {
-  auto now =                          // 取得当前时间
-    std::chrono::system_clock::now();
+  auto now =  // 取得当前时间
+      std::chrono::system_clock::now();
 
   makeLogEntry("Calling 'process'", now);
   process(std::forward<T>(param));
@@ -134,14 +132,13 @@ logAndProcess(std::move(w));  // 调用时传入右值
 ```cpp
 class Widget {
 public:
-  Widget(Widget&& rhs)
-  : s(std::move(rhs.s))
-  { ++moveCtorCalls; }
+  Widget(Widget&& rhs) : s(std::move(rhs.s)) { ++moveCtorCalls; }
 
   …
+
 private:
   static std::size_t moveCtorCalls;
-  std::string s;
+  std::string        s;
 };
 ```
 
@@ -150,12 +147,13 @@ private:
 ```cpp
 class Widget {
 public:
-  Widget(Widget&& rhs)                   // 离经叛道
-  : s(std::forward<std::string>(rhs.s))  // 结果错误
-  { ++moveCtorCalls; }                   // 的实现
+  Widget(Widget&& rhs)                       // 离经叛道
+      : s(std::forward<std::string>(rhs.s))  // 结果错误
+  {
+    ++moveCtorCalls;
+  }  // 的实现
 
   …
-
 };
 ```
 

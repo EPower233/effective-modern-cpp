@@ -9,20 +9,20 @@ Before embarking on our epsilon exploration, it’s worthwhile to review what’
 Let’s assume we have some function `f`, and we’d like to write a function (in truth, a function template) that forwards to it. The core of what we need looks like this:
 
 ```cpp
-template<typename T>
-void fwd(T&& param)                  // accept any argument
+template <typename T>
+void fwd(T&& param)  // accept any argument
 {
-  f(std::forward<T>(param));         // forward it to f
+  f(std::forward<T>(param));  // forward it to f
 }
 ```
 
 Forwarding functions are, by their nature, generic. The `fwd` template, for example, accepts any type of argument, and it forwards whatever it gets. A logical extension of this genericity is for forwarding functions to be not just templates, but *variadic* templates, thus accepting any number of arguments. The variadic form for `fwd` looks like this:
 
 ```cpp
-template<typename... Ts>
-void fwd(Ts&&... params)             // accept any arguments
+template <typename... Ts>
+void fwd(Ts&&... params)  // accept any arguments
 {
-  f(std::forward<Ts>(params)...);    // forward them to f
+  f(std::forward<Ts>(params)...);  // forward them to f
 }
 ```
 
@@ -31,9 +31,9 @@ This is the form you’ll see in, among other places, the standard containers’
 Given our target function `f` and our forwarding function `fwd`, perfect forwarding *fails* if calling `f` with a particular argument does one thing, but calling `fwd` with the same argument does something different:
 
 ```cpp
-f( expression );      // if this does one thing,
-fwd( expression );    // but this does something else, fwd fails
-                      // to perfectly forward expression to f
+f(expression);    // if this does one thing,
+fwd(expression);  // but this does something else, fwd fails
+                  // to perfectly forward expression to f
 ```
 
 Several kinds of arguments lead to this kind of failure. Knowing what they are and how to work around them is important, so let’s tour the kinds of arguments that can’t be perfect-forwarded.
@@ -49,14 +49,14 @@ void f(const std::vector<int>& v);
 In that case, calling `f` with a braced initializer compiles,
 
 ```cpp
-f({ 1, 2, 3 });       // fine, "{1, 2, 3}" implicitly
-                      // converted to std::vector<int>
+f({1, 2, 3});  // fine, "{1, 2, 3}" implicitly
+               // converted to std::vector<int>
 ```
 
 but passing the same braced initializer to `fwd` doesn’t compile:
 
 ```cpp
-fwd({ 1, 2, 3 });     // error! doesn't compile
+fwd({1, 2, 3});  // error! doesn't compile
 ```
 
 That’s because the use of a braced initializer is a perfect forwarding failure case.
@@ -74,10 +74,10 @@ In the “`fwd({` `1,` `2,` `3` `})`” call above, the problem is that passing 
 Interestingly, [Item 2](./item-02.md) explains that type deduction succeeds for `auto` variables initialized with a braced initializer. Such variables are deemed to be `std::initializer_list` objects, and this affords a simple workaround for cases where the type the forwarding function should deduce is a `std::initializer_list`—declare a local variable using `auto`, then pass the local variable to the forwarding function:
 
 ```cpp
-auto il = { 1, 2, 3 };     // il's type deduced to be
-                           // std::initializer_list<int>
+auto il = {1, 2, 3};  // il's type deduced to be
+                      // std::initializer_list<int>
 
-fwd(il);                   // fine, perfect-forwards il to f
+fwd(il);  // fine, perfect-forwards il to f
 ```
 
 ## `0` or `NULL` as null pointers
@@ -91,13 +91,13 @@ As a general rule, there’s no need to define integral `static` `const` data me
 ```cpp
 class Widget {
 public:
-  static const std::size_t MinVals = 28; // MinVals' declaration
+  static const std::size_t MinVals = 28;  // MinVals' declaration
   …
 };
-…                                        // no defn. for MinVals
+…  // no defn. for MinVals
 
 std::vector<int> widgetData;
-widgetData.reserve(Widget::MinVals);     // use of MinVals
+widgetData.reserve(Widget::MinVals);  // use of MinVals
 ```
 
 Here, we’re using `Widget::MinVals` (henceforth simply `MinVals`) to specify `widgetData`’s initial capacity, even though `MinVals` lacks a definition. Compilers work around the missing definition (as they are required to do) by plopping the value 28 into all places where `MinVals` is mentioned. The fact that no storage has been set aside for `MinVals`’ value is unproblematic. If `MinVals`’ address were to be taken (e.g., if somebody created a pointer to `MinVals`), then `MinVals` would require storage (so that the pointer had something to point to), and the code above, though it would compile, would fail at link-time until a definition for `MinVals` was provided.
@@ -111,13 +111,13 @@ void f(std::size_t val);
 Calling `f` with `MinVals` is fine, because compilers will just replace `MinVals` with its value:
 
 ```cpp
-f(Widget::MinVals);         // fine, treated as "f(28)"
+f(Widget::MinVals);  // fine, treated as "f(28)"
 ```
 
 Alas, things may not go so smoothly if we try to call `f` through `fwd`:
 
 ```cpp
-fwd(Widget::MinVals);       // error! shouldn't link
+fwd(Widget::MinVals);  // error! shouldn't link
 ```
 
 This code will compile, but it shouldn’t link. If that reminds you of what happens if we write code that takes `MinVals`’ address, that’s good, because the underlying problem is the same.
@@ -129,7 +129,7 @@ But perhaps you noticed the weasel words I sprinkled through the preceding discu
 That’s because I do. According to the Standard, passing `MinVals` by reference requires that it be defined. But not all implementations enforce this requirement. So, depending on your compilers and linkers, you may find that you can perfect-forward integral `static` `const` data members that haven’t been defined. If you do, congratulations, but there is no reason to expect such code to port. To make it portable, simply provide a definition for the integral `static` `const` data member in question. For `MinVals`, that’d look like this:
 
 ```cpp
-const std::size_t Widget::MinVals;     // in Widget's .cpp file
+const std::size_t Widget::MinVals;  // in Widget's .cpp file
 ```
 
 Note that the definition doesn’t repeat the initializer (28, in the case of `MinVals`). Don’t stress over this detail, however. If you forget and provide the initializer in both places, your compilers will complain, thus reminding you to specify it only once.
@@ -139,13 +139,13 @@ Note that the definition doesn’t repeat the initializer (28, in the case of `M
 Suppose our function `f` (the one we keep wanting to forward arguments to via `fwd`) can have its behavior customized by passing it a function that does some of its work. Assuming this function takes and returns `int`s, `f` could be declared like this:
 
 ```cpp
-void f(int (*pf)(int));         // pf = "processing function"
+void f(int (*pf)(int));  // pf = "processing function"
 ```
 
 It’s worth noting that `f` could also be declared using a simpler non-pointer syntax. Such a declaration would look like this, though it’d have the same meaning as the declaration above:
 
 ```cpp
-void f(int pf(int));            // declares same f as above
+void f(int pf(int));  // declares same f as above
 ```
 
 Either way, now suppose we have an overloaded function, `processVal`:
@@ -158,7 +158,7 @@ int processVal(int value, int priority);
 We can pass `processVal` to `f`,
 
 ```cpp
-f(processVal);                  // fine
+f(processVal);  // fine
 ```
 
 but it’s something of a surprise that we can. `f` demands a pointer to a function as its argument, but `processVal` isn’t a function pointer or even a function, it’s the name of two different functions. However, compilers know which `processVal` they need: the one matching `f`’s parameter type. They thus choose the `processVal` taking one `int`, and they pass that function’s address to `f`.
@@ -166,7 +166,7 @@ but it’s something of a surprise that we can. `f` demands a pointer to a funct
 What makes this work is that `f`’s declaration lets compilers figure out which version of `processVal` is required. `fwd`, however, being a function template, doesn’t have any information about what type it needs, and that makes it impossible for compilers to determine which overload should be passed:
 
 ```cpp
-fwd(processVal);            // error! which processVal?
+fwd(processVal);  // error! which processVal?
 ```
 
 `processVal` alone has no type. Without a type, there can be no type deduction, and without type deduction, we’re left with another perfect forwarding failure case.
@@ -174,25 +174,25 @@ fwd(processVal);            // error! which processVal?
 The same problem arises if we try to use a function template instead of (or in addition to) an overloaded function name. A function template doesn’t represent one function, it represents *many* functions:
 
 ```cpp
-template<typename T>
-T workOnVal(T param)        // template for processing values
-{ … }
+template <typename T>
+T workOnVal(T param)  // template for processing values
+    { … }
 
-fwd(workOnVal);             // error! which workOnVal
-                            // instantiation?
+fwd(workOnVal);  // error! which workOnVal
+                 // instantiation?
 ```
 
 The way to get a perfect-forwarding function like `fwd` to accept an overloaded function name or a template name is to manually specify the overload or instantiation you want to have forwarded. For example, you can create a function pointer of the same type as `f`’s parameter, initialize that pointer with `processVal` or `workOnVal` (thus causing the proper version of `processVal` to be selected or the proper instantiation of `workOnVal` to be generated), and pass the pointer to `fwd`:
 
 ```cpp
-using ProcessFuncType =                        // make typedef;
-  int (*)(int);                                // see Item 9
+using ProcessFuncType =  // make typedef;
+    int (*)(int);        // see Item 9
 
-ProcessFuncType processValPtr = processVal;    // specify needed
-                                               // signature for
-                                               // processVal
+ProcessFuncType processValPtr = processVal;  // specify needed
+                                             // signature for
+                                             // processVal
 
-fwd(processValPtr);                            // fine
+fwd(processValPtr);  // fine
 
 fwd(static_cast<ProcessFuncType>(workOnVal));  // also fine
 ```
@@ -205,11 +205,7 @@ The final failure case for perfect forwarding is when a bitfield is used as a fu
 
 ```cpp
 struct IPv4Header {
-  std::uint32_t version:4,
-                IHL:4,
-                DSCP:6,
-                ECN:2,
-                totalLength:16;
+  std::uint32_t version : 4, IHL : 4, DSCP : 6, ECN : 2, totalLength : 16;
   …
 };
 ```
@@ -217,17 +213,17 @@ struct IPv4Header {
 If our long-suffering function `f` (the perennial target of our forwarding function `fwd`) is declared to take a `std::size_t` parameter, calling it with, say, the `totalLength` field of an `IPv4Header` object compiles without fuss:
 
 ```cpp
-void f(std::size_t sz);        // function to call
+void f(std::size_t sz);  // function to call
 
 IPv4Header h;
 …
-f(h.totalLength);              // fine
+f(h.totalLength);  // fine
 ```
 
 Trying to forward `h.totalLength` to `f` via `fwd`, however, is a different story:
 
 ```cpp
-fwd(h.totalLength);            // error!
+fwd(h.totalLength);  // error!
 ```
 
 The problem is that `fwd`’s parameter is a reference, and `h.totalLength` is a non-`const` bitfield. That may not sound so bad, but the C++ Standard condemns the combination in unusually clear prose: “A non-`const` reference shall not be bound to a bit-field.” There’s an excellent reason for the prohibition. Bitfields may consist of arbitrary parts of machine words (e.g., bits 3-5 of a 32-bit `int`), but there’s no way to directly address such things. I mentioned earlier that references and pointers are the same thing at the hardware level, and just as there’s no way to create a pointer to arbitrary bits (C++ dictates that the smallest thing you can point to is a `char`), there’s no way to bind a reference to arbitrary bits, either.
@@ -240,7 +236,7 @@ The key to passing a bitfield into a perfect-forwarding function, then, is to ta
 // copy bitfield value; see Item 6 for info on init. form
 auto length = static_cast<std::uint16_t>(h.totalLength);
 
-fwd(length);                        // forward the copy
+fwd(length);  // forward the copy
 ```
 
 ## Upshot

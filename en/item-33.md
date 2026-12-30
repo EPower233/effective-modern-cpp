@@ -3,7 +3,7 @@
 One of the most exciting features of C++14 is *generic lambdas*—lambdas that use `auto` in their parameter specifications. The implementation of this feature is straightforward: `operator()` in the lambda’s closure class is a template. Given this lambda, for example,
 
 ```cpp
-auto f = [](auto x){ return func(normalize(x)); };
+auto f = [](auto x) { return func(normalize(x)); };
 ```
 
 the closure class’s function call operator looks like this:
@@ -11,12 +11,14 @@ the closure class’s function call operator looks like this:
 ```cpp
 class SomeCompilerGeneratedClassName {
 public:
-  template<typename T>                   // see Item 3 for
-  auto operator()(T x) const             // auto return type
-  { return func(normalize(x)); }
+  template <typename T>       // see Item 3 for
+  auto operator()(T x) const  // auto return type
+  {
+    return func(normalize(x));
+  }
 
-  …                                      // other closure class
-};                                       // functionality
+  …  // other closure class
+};  // functionality
 ```
 
 In this example, the only thing the lambda does with its parameter `x` is forward it to `normalize`. If `normalize` treats lvalues differently from rvalues, this lambda isn’t written properly, because it always passes an lvalue (the parameter `x`) to `normalize`, even if the argument that was passed to the lambda was an rvalue.
@@ -39,8 +41,8 @@ Normally, when you employ perfect forwarding, you’re in a template function ta
 But look at the sample C++14 implementation for `std::forward` from [Item 28](./item-28.md):
 
 ```cpp
-template<typename T>                         // in namespace
-T&& forward(remove_reference_t<T>& param)    // std
+template <typename T>                      // in namespace
+T&& forward(remove_reference_t<T>& param)  // std
 {
   return static_cast<T&&>(param);
 }
@@ -49,30 +51,30 @@ T&& forward(remove_reference_t<T>& param)    // std
 If client code wants to perfect-forward an rvalue of type `Widget`, it normally instantiates `std::forward` with the type `Widget` (i.e, a non-reference type), and the `std::forward` template yields this function:
 
 ```cpp
-Widget&& forward(Widget& param)            // instantiation of
-{                                          // std::forward when
-  return static_cast<Widget&&>(param);     // T is Widget
+Widget&& forward(Widget& param)         // instantiation of
+{                                       // std::forward when
+  return static_cast<Widget&&>(param);  // T is Widget
 }
 ```
 
 But consider what would happen if the client code wanted to perfect-forward the same rvalue of type `Widget`, but instead of following the convention of specifying `T` to be a non-reference type, it specified it to be an rvalue reference. That is, consider what would happen if `T` were specified to be `Widget&&`. After initial instantiation of `std::forward` and application of `std::remove_reference_t`, but before reference collapsing (once again, see [Item 28](./item-28.md)), `std::forward` would look like this:
 
 ```cpp
-Widget&& && forward(Widget& param)         // instantiation of
-{                                          // std::forward when
-  return static_cast<Widget&& &&>(param);  // T is Widget&&
-}                                          // (before reference-
-                                           // collapsing)
+Widget&&&& forward(Widget& param)         // instantiation of
+{                                         // std::forward when
+  return static_cast<Widget&&&&>(param);  // T is Widget&&
+}  // (before reference-
+// collapsing)
 ```
 
 Applying the reference-collapsing rule that an rvalue reference to an rvalue reference becomes a single rvalue reference, this instantiation emerges:
 
 ```cpp
-Widget&& forward(Widget& param)            // instantiation of
-{                                          // std::forward when
-  return static_cast<Widget&&>(param);     // T is Widget&&
-}                                          // (after reference-
-                                           // collapsing)
+Widget&& forward(Widget& param)         // instantiation of
+{                                       // std::forward when
+  return static_cast<Widget&&>(param);  // T is Widget&&
+}  // (after reference-
+// collapsing)
 ```
 
 If you compare this instantiation with the one that results when `std::forward` is called with `T` set to `Widget`, you’ll see that they’re identical. That means that instantiating `std::forward` with an rvalue reference type yields the same result as instantiating it with a non-reference type.
@@ -80,23 +82,17 @@ If you compare this instantiation with the one that results when `std::forward` 
 That’s wonderful news, because `decltype(x)` yields an rvalue reference type when an rvalue is passed as an argument to our lambda’s parameter `x`. We established above that when an lvalue is passed to our lambda, `decltype(x)` yields the customary type to pass to `std::forward`, and now we realize that for rvalues, `decltype(x)` yields a type to pass to `std::forward` that’s not conventional, but that nevertheless yields the same outcome as the conventional type. So for both lvalues and rvalues, passing `decltype(x)` to `std::forward` gives us the result we want. Our perfect-forwarding lambda can therefore be written like this:
 
 ```cpp
-auto f =
-  [](auto&& param)
-  {
-    return
-      func(normalize(std::forward<decltype(param)>(param)));
-  };
+auto f = [](auto&& param) {
+  return func(normalize(std::forward<decltype(param)>(param)));
+};
 ```
 
 From there, it’s just a hop, skip, and six dots to a perfect-forwarding lambda that accepts not just a single parameter, but any number of parameters, because C++14 lambdas can also be variadic:
 
 ```cpp
-auto f =
-  [](auto&&... params)
-  {
-    return
-    func(normalize(std::forward<decltype(params)>(params)...));
-  };
+auto f = [](auto&&... params) {
+  return func(normalize(std::forward<decltype(params)>(params)...));
+};
 ```
 
 ## Things to Remember

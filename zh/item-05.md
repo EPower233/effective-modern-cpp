@@ -11,12 +11,11 @@ int x;
 别烦恼。我们可以再看一个天真无邪的例子，使用迭代器的提领结果来初始化部变量：
 
 ```cpp
-template<typename It>  // dwim（做我所想，dowhatImean）算法
-void dwim(It b, It e)  // 应用范围是从b到e的所有元素
+template <typename It>  // dwim（做我所想，dowhatImean）算法
+void dwim(It b, It e)   // 应用范围是从b到e的所有元素
 {
   while (b != e) {
-    typename std::iterator_traits<It>::value_type
-      currValue = *b;
+    typename std::iterator_traits<It>::value_type currValue = *b;
     …
   }
 }
@@ -31,9 +30,9 @@ void dwim(It b, It e)  // 应用范围是从b到e的所有元素
 好吧，在已过时的旧标准下就是这样水深火热。可是，C++11 中我们迎来了 `auto`，一切烦恼都烟消云散了。用 `auto` 声明的变量，其型别都推导自其初始化物，所以它们必须初始化。所以，当你在现代 C++ 的高速公路上飞驰时，可以向那一系列由未初始化的变量带来的问题挥手告别了：
 
 ```cpp
-int x1;       // 有潜在的未初始化风险
+int x1;  // 有潜在的未初始化风险
 
-auto x2;      // 编译错误！必须有初始化物
+auto x2;  // 编译错误！必须有初始化物
 
 auto x3 = 0;  // 没间题，×的值有着合式定义
 ```
@@ -41,9 +40,8 @@ auto x3 = 0;  // 没间题，×的值有着合式定义
 这条高速公路上可没有使用提领迭代器来声明局部变量时会遇到的那些坑：
 
 ```cpp
-template<typename It>  // 意义同前
-void dwim(It b, It e)
-{
+template <typename It>  // 意义同前
+void dwim(It b, It e) {
   while (b != e) {
     auto currValue = *b;
     …
@@ -54,19 +52,19 @@ void dwim(It b, It e)
 而且，由于 `auto` 使用了型别推导（参见[条款 2](./item-02.md)），就可以用它来表示只有编译器才掌握的型别：
 
 ```cpp
-auto derefUPLess =                             // Widget 对象的比较函数
-  [](const std::unique_ptr<Widget>& p1,
-     const std::unique_ptr<Widget>& p2)        // 使用 std::unique_ptr 来
-  { return *p1 < *p2; };                       // 指涉到形参对象
+auto derefUPLess =  // Widget 对象的比较函数
+    [](const std::unique_ptr<Widget>& p1,
+       const std::unique_ptr<Widget>& p2)  // 使用 std::unique_ptr 来
+{ return *p1 < *p2; };                     // 指涉到形参对象
 ```
 
 这已经很酷了。但在 C++14 中，更是酷毙了，因为连 `lambda` 表达式的形参中都可以使用 `auto`:
 
 ```cpp
-auto derefLess =      // C++14中的比较函数
-  [](const auto& p1,  // 可以应用于任何类似指针之物
-     const auto& p2)  // 指涉到的值
-  { return *p1 < *p2; };
+auto derefLess =        // C++14中的比较函数
+    [](const auto& p1,  // 可以应用于任何类似指针之物
+       const auto& p2)  // 指涉到的值
+{ return *p1 < *p2; };
 ```
 
 撇开这样写有多酷不谈，也许你会感觉我们并不需要声明变量来持有闭包，因为我们可以使用 `std::function` 对象来完成这件事。这种说法是成立的，但是结果未必如你所想。好，你现在可能就在想，“啥是 `std::function` 对象啊？”那我们就先来搞清楚这个问题。
@@ -83,7 +81,8 @@ bool(const std::unique_ptr<Widget>&,  // （++11版本的
 
 ```cpp
 std::function<bool(const std::unique_ptr<Widget>&,
-                   const std::unique_ptr<Widget>&)> func;
+                   const std::unique_ptr<Widget>&)>
+    func;
 ```
 
 因为 `lambda` 表达式可以产生可调物对象，`std::function` 对象中就可以存储闭包。这就意味着，在 C++11 中，不用 `auto` 也可以声明 `derefUPLess` 如下：
@@ -91,9 +90,8 @@ std::function<bool(const std::unique_ptr<Widget>&,
 ```cpp
 std::function<bool(const std::unique_ptr<Widget>&,
                    const std::unique_ptr<Widget>&)>
-  derefUPLess = [](const std::unique_ptr<Widget>& p1,
-                   const std::unique_ptr<Widget>& p2)
-                  { return *p1 < *p2; };
+    derefUPLess = [](const std::unique_ptr<Widget>& p1,
+                     const std::unique_ptr<Widget>& p2) { return *p1 < *p2; };
 ```
 
 值得一说的是，抛开词法上的啰嗦和需要指定重复的形参型别不谈，使用 `std::function` 和使用 `auto` 还是有所不同。使用 `auto` 声明的、存储着一个闭包的变量和该闭包是同一型别，从而它要求的内存量也和该闭包一样。而使用 `std::function` 声明的、存储着一个闭包的变量是 `std::function` 的一个实例，所以不管给定的签名如何，它都占有固定尺寸的内存，而这个尺寸对于其存储的闭包而言并不一定够用。如果是这样的话，`std::function` 的构造函数就会分配堆上的内存来存储该闭包。从结果上看，`std::function` 对象一般都会比使用 `auto` 声明的变量使用更多内存。再有，编译器的实现细节一般都会限制内联。并会产生间接函数调用，把这些因素考虑在内的话，通过 `std::function` 来调用闭包几乎必然会比通过使用 `auto` 声明的变量来调用同一闭包要来得慢。换言之，`std::function` 手法通常比起 `auto` 手法来又大又慢，还可能导致内存耗尽异常。还有，在前述例子中，写一个“`auto`”可比写一整个 `std::function` 实例型别要省事多了。在持有闭包的这场发生在 `auto` 和 `std::function` 之间的较量中，`auto` 可谓大获全胜（如果再来一场较量，在 `auto` 和 `std::function` 之间比较持有 `std::bind` 的调用结果，则比分会是一样的。不过，在[条款 34](./item-34.md) 中，我会竭尽全力地说服你去使用 `lambda` 式而非 `std::bind`，这是后话）。

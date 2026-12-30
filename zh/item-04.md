@@ -26,8 +26,8 @@ IDE 编辑器很可能会显示出，x 的型别推导结果是 `int`，而 y �
 例如，我们想要查看上例中的 x 和 y 推导而得的型别。我们先声明一个类模板，但不去定义它。像这样的代码就能够很好地完成任务：
 
 ```cpp
-template<typename T>  // 只声明 TD而不定义；
-class TD;             // TD是“型别显示类”（TypeDisplayer）的缩写
+template <typename T>  // 只声明 TD而不定义；
+class TD;              // TD是“型别显示类”（TypeDisplayer）的缩写
 ```
 
 只要试图具现该模板，就会诱发一个错误消息，原因是找不到具现模板所需要的定义。如果想查看 x 和 y 的型别，且试用 x 和 y 的型别去具现 `TD` 即可：
@@ -49,8 +49,8 @@ error: aggregate 'TD<const int *> yType' has incomplete type
 另一个编译器给出了同样的信息，只是形式不同：
 
 ```cpp
-error: 'xType' uses undefined class 'TD<int>'
-error: 'yType' uses undefined class 'TD<const int *>'
+error : 'xType' uses undefined class 'TD<int>' error
+    : 'yType' uses   undefined class 'TD<const int *>'
 ```
 
 除了格式各异以外，只要采用了这种手段，所有我测试过的编译器都产生出了包含有用型别信息的错误消息。
@@ -60,8 +60,8 @@ error: 'yType' uses undefined class 'TD<const int *>'
 使用 `printf` 来显示型别信息（我可没有教你用 `printf` 哟），这种方法只有到了运行期才能使用，却可以对于型别输出的格式提供完全的控制。困难之处在于为你关心的型别创立一种适于显示的字符表示。你可能会想，“这有什么难的，不就是 `typeid` 和 `std::type_info::name` 吗？”沿着这个思路下去，查看 x 和 y 的推导型别的任务就落实成了以下代码：
 
 ```cpp
-std::cout << typeid(x).name() << '\n';         // display types for
-std::cout << typeid(y).name() << '\n';         // x and y
+std::cout << typeid(x).name() << '\n';  // display types for
+std::cout << typeid(y).name() << '\n';  // x and y
 ```
 
 这种手段依赖于以下事实：针对某个对象，如 x 和 y 调用 `typeid`，就得到了一个 `std::type_info` 对象，而后者拥有一个成员函数 `name`。该函数产生一个代表型别的 C-style 的字符串（即一个 `const` `char`&#42;）。
@@ -71,15 +71,15 @@ std::cout << typeid(y).name() << '\n';         // x and y
 由于针对 x 和 y 的报告结果都正确，你可能会觉得型别报告的问题已经大功告成。不过且慢，再看一个较为复杂的例子：
 
 ```cpp
-template<typename T>
-void f(const T& param);           // f是打算调用的函数模板
+template <typename T>
+void f(const T& param);  // f是打算调用的函数模板
 
 std::vector<Widget> createVec();  // 工厂函数
 
-const auto vw = createVec();      // 使用工厂函数返回值初始化vW
+const auto vw = createVec();  // 使用工厂函数返回值初始化vW
 
 if (!vw.empty()) {
-  f(&vw[0]);                      // 调用f
+  f(&vw[0]);  // 调用f
   …
 }
 ```
@@ -89,13 +89,12 @@ if (!vw.empty()) {
 在这个问题上放手一搏使用 `typeid`，十分直截了当。只需添加一些代码来显示你想查看的型别即可：
 
 ```cpp
-template<typename T>
-void f(const T& param)
-{
+template <typename T>
+void f(const T& param) {
   using std::cout;
-  cout << "T =     " << typeid(T).name() << '\n';     // 显示 T
+  cout << "T =     " << typeid(T).name() << '\n';  // 显示 T
 
-  cout << "param = " << typeid(param).name() << '\n'; // 显示 param 的型别
+  cout << "param = " << typeid(param).name() << '\n';  // 显示 param 的型别
   ...
 }
 ```
@@ -103,8 +102,7 @@ void f(const T& param)
 GNU 和 Clang 编译器产生的可执行文件会输出以下结果：
 
 ```cpp
-T =     PK6Widget
-param = PK6Widget
+T = PK6Widget param = PK6Widget
 ```
 
 我们已经知道，在这些编译器的输出中，`PK` 的意思是“指涉到常量的指针”，所以唯一神秘的部分就是数字 6 了。其实这个数字的意思是紧随其后的类名（`Widget`）的字符数。所以这个编译器告诉我们，T 和 `param` 的型别都是 `const` `Widget`&#42;。
@@ -112,8 +110,7 @@ param = PK6Widget
 微软编译器的结果也一样：
 
 ```cpp
-T =     class Widget const *
-param = class Widget const *
+T = class Widget const* param = class Widget const*
 ```
 
 三个彼此独立的编译器不约而同地给出了相同结果，这给人以信息正确的印象。不过，再仔细观察一下就会发现问题。在模板 f 中，`param` 被声明成型别 `const T&`。如果是这样，T 和 `param` 居然型别一样，这不奇怪吗？如果 T 是 `int`，那 `param` 的型别就该是 `const` `int`&才是，完全不应该是同一个型别。
@@ -123,15 +120,15 @@ param = class Widget const *
 同样不幸的是，IDE 显示的型别信息也不可靠，至少在实用性方面不可靠。同样是上面这个例子，有一个 IDE 编辑器把 T 的型别显示成这样（我没有做任何修饰）：
 
 ```cpp
-const
-std::_Simple_types<std::_Wrap_alloc<std::_Vec_base_types<Widget,
-std::allocator<Widget> >::_Alloc>::value_type>::value_type *
+const std::_Simple_types<std::_Wrap_alloc<
+    std::_Vec_base_types<Widget, std::allocator<Widget> >::_Alloc>::
+                             value_type>::value_type*
 ```
 
 同一个编辑器把 `param` 的型别显示成这样：
 
 ```cpp
-const std::_Simple_types<...>::value_type *const &
+const std::_Simple_types<...>::value_type* const&
 ```
 
 这个没有 T 的型别看起来那么吓人，但是中间的“..”意义你不会懂，直到有一天你意识到原来 IDE 通过它来表达的意思是“此处略去属于 T 型别的一部分的任何东西”，反正不管怎么样，在处理这样的代码方面，你的开发环境总是做得更出色。
@@ -143,20 +140,16 @@ const std::_Simple_types<...>::value_type *const &
 ```cpp
 #include <boost/type_index.hpp>
 
-template<typename T>
-void f(const T& param)
-{
+template <typename T>
+void f(const T& param) {
   using std::cout;
   using boost::typeindex::type_id_with_cvr;
 
   // 显示 T 的型别
-  cout << "T =     "
-       << type_id_with_cvr<T>().pretty_name()
-       << '\n';
+  cout << "T =     " << type_id_with_cvr<T>().pretty_name() << '\n';
 
   // 显示 param 的型别
-  cout << "param = "
-       << type_id_with_cvr<decltype(param)>().pretty_name()
+  cout << "param = " << type_id_with_cvr<decltype(param)>().pretty_name()
        << '\n';
   ...
 }
@@ -169,10 +162,10 @@ void f(const T& param)
 ```cpp
 std::vector<Widget> createVec();  // I厂函数
 
-const auto vw = createVec();      // 使用工厂函数返回值初始化vw
+const auto vw = createVec();  // 使用工厂函数返回值初始化vw
 
 if (!vw.empty()) {
-  f(&vw[0]);                      // 调用f
+  f(&vw[0]);  // 调用f
   …
 }
 ```
@@ -180,15 +173,13 @@ if (!vw.empty()) {
 在使用 GNU 和 Clang 编译器的情况下，Boost.TypeIndex 产生了以下的（精确）输出：
 
 ```cpp
-T =     Widget const*
-param = Widget const* const&
+T = Widget const* param = Widget const* const&
 ```
 
 微软编译器取得的结果本质上完全相同：
 
 ```cpp
-T =     class Widget const *
-param = class Widget const * const &
+T = class Widget const* param = class Widget const* const&
 ```
 
 这种近似稳定性固然美好，但是重要之处在于，请记住无论是 IDE 编辑器、编译器错误消息，还是像 Boost.TypeIndex 这样的库都仅仅是你弄明白你的编译器推导所得型别的辅助工具。它们都十分有用，但是说到底，理解[条款 1](./item-01.md)～[条款 3](./item-03.md) 的型别推导知识这一点无可替代。

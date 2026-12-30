@@ -7,16 +7,21 @@
 `std::unique_ptr` 的一个常见用法是在对象继承谱系中作为工厂函数的返回型别。假设我们有一个以 `Investment` 为基类的投资型别的继承谱系（例如股票、债券、不动产等）。
 
 ```cpp
-class Investment { … };
+class Investment {
+  …
+};
 
-class Stock :
-  public Investment { … };
+class Stock : public Investment {
+  …
+};
 
-class Bond :
-  public Investment { … };
+class Bond : public Investment {
+  …
+};
 
-class RealEstate :
-  public Investment { … };
+class RealEstate : public Investment {
+  …
+};
 ```
 
 <div id="fig-zh-item-18-investments" class="book-figure">
@@ -28,7 +33,7 @@ class RealEstate :
 这种继承谱系的工厂函数通常会在堆上分配一个对象并且返回一个指涉到它的指针，并当不再需要该对象时，由调用者负责删除之。这堪称 `std::unique_ptr` 的完美匹配，因为调用者需要对工厂函数返回的资源负责（亦即，对该资源拥有专属所有权），而当 `std::unique_ptr` 被析构时，又会自动对其所指涉到的对象实施 `delete`。`Investment` 继承谱系的工厂函数应声明如下：
 
 ```cpp
-template<typename... Ts>     // 返回 std::unique_ptr
+template <typename... Ts>    // 返回 std::unique_ptr
 std::unique_ptr<Investment>  // 指涉到根据指定实参创建的对象
 makeInvestment(Ts&&... params);
 ```
@@ -39,11 +44,10 @@ makeInvestment(Ts&&... params);
 {
   …
   auto pInvestment =              // pInvestment的型别是
-    makeInvestment( arguments );  // std::unique_ptr<Investment>
+      makeInvestment(arguments);  // std::unique_ptr<Investment>
                                   // *pInvestment 在此析构
 
   …
-
 }
 ```
 
@@ -52,29 +56,23 @@ makeInvestment(Ts&&... params);
 默认地，析构通过 `delete` 运算符实现，但是在析构过程中 `std::unique_ptr` 可以被设置为使用自定义析构器（custom deleter）：析构资源时所调用的任意函数（或函数对象，包括那些由 `lambda` 表达式产生的）。如果由 `makeInvestment` 创建的对象不应被直接删除，而是应该先写入一条日志，那么 `makeInvestment` 可以像下面这样实现（代码之后就会附上解释，所以你不必担心看上去有些部分的动机不够明显）。
 
 ```cpp
-auto delInvmt = [](Investment* pInvestment)        // 一个作为自定义析构器的
-                {                                  // lambda表达式
-                  makeLogEntry(pInvestment);
-                  delete pInvestment;
-                };
+auto delInvmt = [](Investment* pInvestment)  // 一个作为自定义析构器的
+{                                            // lambda表达式
+  makeLogEntry(pInvestment);
+  delete pInvestment;
+};
 
-template<typename... Ts>                           // 改进的返回型别
-std::unique_ptr<Investment, decltype(delInvmt)>
-makeInvestment(Ts&&... params)
-{
+template <typename... Ts>  // 改进的返回型别
+std::unique_ptr<Investment, decltype(delInvmt)> makeInvestment(Ts&&... params) {
   std::unique_ptr<Investment, decltype(delInvmt)>  // 待返回的指针
-    pInv(nullptr, delInvmt);
-  if ( /* 应创建一个 Stock 型别的对象 */ )
-  {
+      pInv(nullptr, delInvmt);
+  if (/* 应创建一个 Stock 型别的对象 */) {
     pInv.reset(new Stock(std::forward<Ts>(params)...));
   }
 
-  else if ( /* 应创建一个 Bond 型别的对象 */ )
-  {
+  else if (/* 应创建一个 Bond 型别的对象 */) {
     pInv.reset(new Bond(std::forward<Ts>(params)...));
-  }
-  else if ( /* 应创建一个 RealEstate 型别的对象 */ )
-  {
+  } else if (/* 应创建一个 RealEstate 型别的对象 */) {
     pInv.reset(new RealEstate(std::forward<Ts>(params)...));
   }
 
@@ -112,44 +110,41 @@ public:
 而在 C++14 中，由于有了函数返回型别推导（参见[条款 3](./item-03.md)），就使得 `makeInvestment` 可以通过以下更加简单的、封装性更好的手法实现：
 
 ```cpp
-template<typename... Ts>
-auto makeInvestment(Ts&&... params)                     // C++14
+template <typename... Ts>
+auto makeInvestment(Ts&&... params)  // C++14
 {
-  auto delInvmt = [](Investment* pInvestment)
-                  {                                     // 现在自定义析构器位于
-                    makeLogEntry(pInvestment);          // makeInvestment 内部了
-                    delete pInvestment;
-                  };
+  auto delInvmt = [](Investment* pInvestment) {  // 现在自定义析构器位于
+    makeLogEntry(pInvestment);                   // makeInvestment 内部了
+    delete pInvestment;
+  };
 
-  std::unique_ptr<Investment, decltype(delInvmt)>
-    pInv(nullptr, delInvmt);                            // 同前
+  std::unique_ptr<Investment, decltype(delInvmt)> pInv(nullptr,
+                                                       delInvmt);  // 同前
 
-  if ( … )                                              // 同前
+  if ( … )  // 同前
   {
     pInv.reset(new Stock(std::forward<Ts>(params)...));
-  }
-  else if ( … )                                         // 同前
+  } else if ( … )  // 同前
   {
     pInv.reset(new Bond(std::forward<Ts>(params)...));
-  }
-  else if ( … )                                         // 同前
+  } else if ( … )  // 同前
   {
     pInv.reset(new RealEstate(std::forward<Ts>(params)...));
   }
-  return pInv;                                          // 同前
+  return pInv;  // 同前
 }
 ```
 
 我之前介绍过，在使用默认析构器（即 `delete` 运算符）的前提下，你可以合理地认为 `std::unique_ptr` 和裸指针尺寸相同。自定义析构器现身以后，情况便有所不同了。若析构器是函数指针，那么 `std::unique_ptr` 的尺寸一般会增加一到两个字长（word）。而若析构器是函数对象，则带来的尺寸变化取决于该函数对象中存储了多少状态。无状态的函数对象（例如，无捕获的 `lambda` 表达式）不会浪费任何存储尺寸。这意味着当一个自定义析构器既可以用函数，又可以用无捕获的 `lambda` 表达式来实现时，`lambda` 表达式是更好的选择：
 
 ```cpp
-auto delInvmt1 = [](Investment* pInvestment)            // 使用无状态 lambda 表达式
-                 {                                      // 作为自定义析构器
-                   makeLogEntry(pInvestment);
-                   delete pInvestment;
-                 };
+auto delInvmt1 = [](Investment* pInvestment)  // 使用无状态 lambda 表达式
+{                                             // 作为自定义析构器
+  makeLogEntry(pInvestment);
+  delete pInvestment;
+};
 
-template<typename... Ts>                          // 返回值尺寸
+template <typename... Ts>                         // 返回值尺寸
 std::unique_ptr<Investment, decltype(delInvmt1)>  // 与Investment*相同
 makeInvestment(Ts&&... args);
 void delInvmt2(Investment* pInvestment)  // 使用函数
@@ -159,7 +154,7 @@ void delInvmt2(Investment* pInvestment)  // 使用函数
   delete pInvestment;
 }
 
-template<typename... Ts>  // 返回值尺寸等于
+template <typename... Ts>               // 返回值尺寸等于
 std::unique_ptr<Investment,             // Investment*的尺寸
                 void (*)(Investment*)>  // 加上至少函数指针的尺寸！
 makeInvestment(Ts&&... params);
@@ -177,7 +172,7 @@ makeInvestment(Ts&&... params);
 
 ```cpp
 std::shared_ptr<Investment> sp =  // 将std::unique_ptr型别的对象
-  makeInvestment( arguments );    // 转换为std::shared_ptr型别
+    makeInvestment(arguments);    // 转换为std::shared_ptr型别
 ```
 
 正是这一特性使得 `std::unique_ptr` 如此适合作为工厂函数的返回型别。工厂函数并不知道调用者是对其返回的对象采取专属所有权语义好，还是共享所有权（例如，`std::shared_ptr`）更合适。通过返回一个 `std::unique_ptr`，工厂函数就向调用者提供了最高效的智能指针，但它也不会阻止调用者把返回值转换成更具弹性的其他兄弟型别的智能指针（关于 `std::shared_ptr`，请参考[条款 19](./item-19.md)）。

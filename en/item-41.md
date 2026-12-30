@@ -5,13 +5,17 @@ Some function parameters are intended to be copied.[1] For example, a member fun
 ```cpp
 class Widget {
 public:
-  void addName(const std::string& newName)    // take lvalue;
-  { names.push_back(newName); }               // copy it
+  void addName(const std::string& newName)  // take lvalue;
+  {
+    names.push_back(newName);
+  }  // copy it
 
-  void addName(std::string&& newName)         // take rvalue;
-  { names.push_back(std::move(newName)); }    // move it; see
-  …                                           // Item 25 for use
-                                              // of std::move
+  void addName(std::string&& newName)  // take rvalue;
+  {
+    names.push_back(std::move(newName));
+  }    // move it; see
+  …  // Item 25 for use
+       // of std::move
 private:
   std::vector<std::string> names;
 };
@@ -26,14 +30,13 @@ An alternative approach is to make `addName` a function template taking a univer
 ```cpp
 class Widget {
 public:
-  template<typename T>                          // take lvalues
+  template <typename T>                         // take lvalues
   void addName(T&& newName)                     // and rvalues;
   {                                             // copy lvalues,
     names.push_back(std::forward<T>(newName));  // move rvalues;
-  }                                             // see Item 25
-                                                // for use of
-  …                                             // std::forward
-
+  }  // see Item 25
+  // for use of
+  …  // std::forward
 };
 ```
 
@@ -46,11 +49,12 @@ Before we discuss why pass-by-value may be a good fit for `newName` and `addName
 ```cpp
 class Widget {
 public:
-  void addName(std::string newName)           // take lvalue or
-  { names.push_back(std::move(newName)); }    // rvalue; move it
+  void addName(std::string newName)  // take lvalue or
+  {
+    names.push_back(std::move(newName));
+  }  // rvalue; move it
 
   …
-
 };
 ```
 
@@ -67,12 +71,12 @@ Widget w;
 
 std::string name("Bart");
 
-w.addName(name);                 // call addName with lvalue
+w.addName(name);  // call addName with lvalue
 
 …
 
-w.addName(name + "Jenne");       // call addName with rvalue
-                                 // (see below)
+w.addName(name + "Jenne");  // call addName with rvalue
+                            // (see below)
 ```
 
 In the first call to `addName` (when `name` is passed), the parameter `newName` is initialized with an lvalue. `newName` is thus copy constructed, just like it would be in C++98. In the second call, `newName` is initialized with the `std::string` object resulting from a call to `operator+` for `std::string` (i.e., the append operation). That object is an rvalue, and `newName` is therefore move constructed.
@@ -82,31 +86,32 @@ Lvalues are thus copied, and rvalues are moved, just like we want. Neat, huh?
 It is neat, but there are some caveats you need to keep in mind. Doing that will be easier if we recap the three versions of `addName` we’ve considered:
 
 ```cpp
-class Widget {                                  // Approach 1:
-public:                                         // overload for
-  void addName(const std::string& newName)      // lvalues and
-  { names.push_back(newName); }                 // rvalues
+class Widget {                              // Approach 1:
+public:                                     // overload for
+  void addName(const std::string& newName)  // lvalues and
+  {
+    names.push_back(newName);
+  }  // rvalues
 
-  void addName(std::string&& newName)
-  { names.push_back(std::move(newName)); }
+  void addName(std::string&& newName) { names.push_back(std::move(newName)); }
   …
 
 private:
   std::vector<std::string> names;
 };
 
-class Widget {                                  // Approach 2:
-public:                                         // use universal
-  template<typename T>                          // reference
-  void addName(T&& newName)
-  { names.push_back(std::forward<T>(newName)); }
+class Widget {           // Approach 2:
+public:                  // use universal
+  template <typename T>  // reference
+  void addName(T&& newName) {
+    names.push_back(std::forward<T>(newName));
+  }
   …
 };
 
-class Widget {                                  // Approach 3:
-public:                                         // pass by value
-  void addName(std::string newName)
-  { names.push_back(std::move(newName)); }
+class Widget {  // Approach 3:
+public:         // pass by value
+  void addName(std::string newName) { names.push_back(std::move(newName)); }
   …
 };
 ```
@@ -120,9 +125,9 @@ Widget w;
 …
 std::string name("Bart");
 
-w.addName(name);                       // pass lvalue
+w.addName(name);  // pass lvalue
 …
-w.addName(name + "Jenne");             // pass rvalue
+w.addName(name + "Jenne");  // pass rvalue
 ```
 
 Now consider the cost, in terms of copy and move operations, of adding a name to a `Widget` for the two calling scenarios and each of the three `addName` implementations we’ve discussed. The accounting will largely ignore the possibility of compilers optimizing copy and move operations away, because such optimizations are context- and compiler-dependent and, in practice, don’t change the essence of the analysis.
@@ -151,8 +156,7 @@ Consider a class with a `std::unique_ptr<std::string>` data member and a setter 
 class Widget {
 public:
   …
-  void setPtr(std::unique_ptr<std::string>&& ptr)
-  { p = std::move(ptr); }
+  void setPtr(std::unique_ptr<std::string>&& ptr) { p = std::move(ptr); }
 
 private:
   std::unique_ptr<std::string> p;
@@ -177,8 +181,7 @@ class Widget {
 public:
   …
 
-  void setPtr(std::unique_ptr<std::string> ptr)
-  { p = std::move(ptr); }
+  void setPtr(std::unique_ptr<std::string> ptr) { p = std::move(ptr); }
 
   …
 };
@@ -193,13 +196,10 @@ the same call would move construct the parameter `ptr`, and `ptr` would then be 
 ```cpp
 class Widget {
 public:
-  void addName(std::string newName)
-  {
-    if ((newName.length() >= minLen) &&
-        (newName.length() <= maxLen))
-      {
-        names.push_back(std::move(newName));
-      }
+  void addName(std::string newName) {
+    if ((newName.length() >= minLen) && (newName.length() <= maxLen)) {
+      names.push_back(std::move(newName));
+    }
   }
   …
 
@@ -217,16 +217,18 @@ When a parameter is copied using assignment, the situation is more complicated. 
 ```cpp
 class Password {
 public:
-  explicit Password(std::string pwd)     // pass by value
-  : text(std::move(pwd)) {}              // construct text
+  explicit Password(std::string pwd)  // pass by value
+      : text(std::move(pwd)) {}       // construct text
 
-  void changeTo(std::string newPwd)      // pass by value
-  { text = std::move(newPwd); }          // assign text
+  void changeTo(std::string newPwd)  // pass by value
+  {
+    text = std::move(newPwd);
+  }  // assign text
 
   …
 
 private:
-  std::string text;                      // text of password
+  std::string text;  // text of password
 };
 ```
 
@@ -259,16 +261,17 @@ class Password {
 public:
   …
 
-  void changeTo(const std::string& newPwd)      // the overload
-  {                                             // for lvalues
+  void changeTo(const std::string& newPwd)  // the overload
+  {                                         // for lvalues
 
-    text = newPwd;           // can reuse text's memory if
-                             // text.capacity() >= newPwd.size()
+    text = newPwd;  // can reuse text's memory if
+                    // text.capacity() >= newPwd.size()
   }
 
   …
+
 private:
-  std::string text;                             // as above
+  std::string text;  // as above
 };
 ```
 
@@ -287,20 +290,24 @@ Now, for software that must be as fast as possible, pass by value may not be a v
 An issue unrelated to performance, but still worth keeping in mind, is that pass by value, unlike pass by reference, is susceptible to *the slicing problem*. This is well-trod C++98 ground, so I won’t dwell on it, but if you have a function that is designed to accept a parameter of a base class type *or any type derived from it*, you don’t want to declare a pass-by-value parameter of that type, because you’ll “slice off” the derived-class characteristics of any derived type object that may be passed in:
 
 ```cpp
-class Widget { … };                          // base class
+class Widget {
+  …
+};  // base class
 
-class SpecialWidget: public Widget { … };    // derived class
+class SpecialWidget : public Widget {
+  …
+};  // derived class
 
-void processWidget(Widget w);   // func for any kind of Widget,
-                                // including derived types;
-…                               // suffers from slicing problem
+void processWidget(Widget w);  // func for any kind of Widget,
+                               // including derived types;
+…                            // suffers from slicing problem
 
 SpecialWidget sw;
 
 …
 
-processWidget(sw);              // processWidget sees a
-                                // Widget, not a SpecialWidget!
+processWidget(sw);  // processWidget sees a
+                    // Widget, not a SpecialWidget!
 ```
 
 If you’re not familiar with the slicing problem, search engines and the Internet are your friends; there’s lots of information available. You’ll find that the existence of the slicing problem is another reason (on top of the efficiency hit) why pass by value has a shady reputation in C++98. There are good reasons why one of the first things you probably learned about C++ programming was to avoid passing objects of user-defined types by value.

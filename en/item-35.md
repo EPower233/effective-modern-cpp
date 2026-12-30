@@ -11,7 +11,7 @@ std::thread t(doAsyncWork);
 Or you can pass `doAsyncWork` to `std::async`, a strategy known as *task-based*:
 
 ```cpp
-auto fut = std::async(doAsyncWork);        // "fut" for "future"
+auto fut = std::async(doAsyncWork);  // "fut" for "future"
 ```
 
 In such calls, the function object passed to `std::async` (e.g., `doAsyncWork`) is considered a *task*.
@@ -29,14 +29,14 @@ A more fundamental difference between thread-based and task-based programming is
 Software threads are a limited resource. If you try to create more than the system can provide, a `std::system_error` exception is thrown. This is true even if the function you want to run can’t throw. For example, even if `doAsyncWork` is `noexcept`,
 
 ```cpp
-int doAsyncWork() noexcept;          // see Item 14 for noexcept
+int doAsyncWork() noexcept;  // see Item 14 for noexcept
 ```
 
 this statement could result in an exception:
 
 ```cpp
-std::thread t(doAsyncWork);          // throws if no more
-                                     // threads are available
+std::thread t(doAsyncWork);  // throws if no more
+                             // threads are available
 ```
 
 Well-written software must somehow deal with this possibility, but how? One approach is to run `doAsyncWork` on the current thread, but that could lead to unbalanced loads and, if the current thread is a GUI thread, responsiveness issues. Another option is to wait for some existing software threads to complete and then try to create a new `std::thread` again, but it’s possible that the existing threads are waiting for an action that `doAsyncWork` is supposed to perform (e.g., produce a result or notify a condition variable).
@@ -48,9 +48,9 @@ Avoiding oversubscription is difficult, because the optimal ratio of software to
 Your life will be easier if you dump these problems on somebody else, and using `std::async` does exactly that:
 
 ```cpp
-auto fut = std::async(doAsyncWork);   // onus of thread mgmt is
-                                      // on implementer of
-                                      // the Standard Library
+auto fut = std::async(doAsyncWork);  // onus of thread mgmt is
+                                     // on implementer of
+                                     // the Standard Library
 ```
 
 This call shifts the thread management responsibility to the implementer of the C++ Standard Library. For example, the likelihood of receiving an out-of-threads exception is significantly reduced, because this call will probably never yield one. “How can that be?” you might wonder. “If I ask for more software threads than the system can provide, why does it matter whether I do it by creating `std::thread`s or by calling `std::async`?” It matters, because `std::async`, when called in this form (i.e., with the default launch policy—see [Item 36](./item-36.md)), doesn’t guarantee that it will create a new software thread. Rather, it permits the scheduler to arrange for the specified function (in this example, `doAsyncWork`) to be run on the thread requesting `doAsyncWork`’s result (i.e., on the thread calling `get` or `wait` on `fut`), and reasonable schedulers take advantage of that freedom if the system is oversubscribed or is out of threads.

@@ -10,9 +10,9 @@ As of C++11, the special member functions club has two more inductees: the move 
 class Widget {
 public:
   …
-  Widget(Widget&& rhs);              // move constructor
+  Widget(Widget&& rhs);  // move constructor
 
-  Widget& operator=(Widget&& rhs);   // move assignment operator
+  Widget& operator=(Widget&& rhs);  // move assignment operator
   …
 };
 ```
@@ -51,13 +51,13 @@ At some point, analogous rules may be extended to the copy operations, because C
 class Widget {
 public:
   …
-  ~Widget();                             // user-declared dtor
+  ~Widget();  // user-declared dtor
 
-  …                                      // default copy ctor
-  Widget(const Widget&) = default;       // behavior is OK
+  …                               // default copy ctor
+  Widget(const Widget&) = default;  // behavior is OK
 
-  Widget&                                // default copy assign
-    operator=(const Widget&) = default;  // behavior is OK
+  Widget&                              // default copy assign
+  operator=(const Widget&) = default;  // behavior is OK
   …
 };
 ```
@@ -67,15 +67,14 @@ This approach is often useful in polymorphic base classes, i.e., classes definin
 ```cpp
 class Base {
 public:
-  virtual ~Base() = default;                // make dtor virtual
-  Base(Base&&) = default;                   // support moving
+  virtual ~Base()         = default;  // make dtor virtual
+  Base(Base&&)            = default;  // support moving
   Base& operator=(Base&&) = default;
 
-  Base(const Base&) = default;              // support copying
+  Base(const Base&)            = default;  // support copying
   Base& operator=(const Base&) = default;
 
   …
-
 };
 ```
 
@@ -85,8 +84,8 @@ In fact, even if you have a class where compilers are willing to generate the co
 class StringTable {
 public:
   StringTable() {}
-  …                 // functions for insertion, erasure, lookup,
-                    // etc., but no copy/move/dtor functionality
+  …  // functions for insertion, erasure, lookup,
+       // etc., but no copy/move/dtor functionality
 
 private:
   std::map<int, std::string> values;
@@ -100,15 +99,16 @@ But suppose that sometime later, it’s decided that logging the default constru
 ```cpp
 class StringTable {
 public:
-  StringTable()
-  { makeLogEntry("Creating StringTable object"); }     // added
+  StringTable() { makeLogEntry("Creating StringTable object"); }  // added
 
-  ~StringTable()                                       // also
-  { makeLogEntry("Destroying StringTable object"); }   // added
+  ~StringTable()  // also
+  {
+    makeLogEntry("Destroying StringTable object");
+  }  // added
 
-  …                                     // other funcs as before
+  …  // other funcs as before
 private:
-  std::map<int, std::string> values;    // as before
+  std::map<int, std::string> values;  // as before
 };
 ```
 
@@ -133,11 +133,11 @@ Note that there’s nothing in the rules about the existence of a member functio
 ```cpp
 class Widget {
   …
-  template<typename T>                // construct Widget
-  Widget(const T& rhs);               // from anything
+  template <typename T>  // construct Widget
+  Widget(const T& rhs);  // from anything
 
-  template<typename T>                // assign Widget
-  Widget& operator=(const T& rhs);    // from anything
+  template <typename T>             // assign Widget
+  Widget& operator=(const T& rhs);  // from anything
   …
 };
 ```

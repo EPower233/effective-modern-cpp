@@ -21,26 +21,28 @@ Move construction, that’s why. Move-constructing a `std::shared_ptr` from anot
 Like `std::unique_ptr` (see [Item 18](./item-18.md)), `std::shared_ptr` uses `delete` as its default resource-destruction mechanism, but it also supports custom deleters. The design of this support differs from that for `std::unique_ptr`, however. For `std::unique_ptr`, the type of the deleter is part of the type of the smart pointer. For `std::shared_ptr`, it’s not:
 
 ```cpp
-auto loggingDel = [](Widget *pw)        // custom deleter
-                  {                     // (as in Item 18)
-                    makeLogEntry(pw);
-                    delete pw;
-                  };
+auto loggingDel = [](Widget* pw)  // custom deleter
+{                                 // (as in Item 18)
+  makeLogEntry(pw);
+  delete pw;
+};
 
-std::unique_ptr<                        // deleter type is
-  Widget, decltype(loggingDel)          // part of ptr type
-  > upw(new Widget, loggingDel);
+std::unique_ptr<  // deleter type is
+    Widget,
+    decltype(loggingDel)  // part of ptr type
+    >
+    upw(new Widget, loggingDel);
 
-std::shared_ptr<Widget>                 // deleter type is not
-  spw(new Widget, loggingDel);          // part of ptr type
+std::shared_ptr<Widget>           // deleter type is not
+    spw(new Widget, loggingDel);  // part of ptr type
 ```
 
 The `std::shared_ptr` design is more flexible. Consider two `std::shared_ptr<Widget>`s, each with a custom deleter of a different type (e.g., because the custom deleters are specified via lambda expressions):
 
 ```cpp
-auto customDeleter1 = [](Widget *pw) { … };    // custom deleters,
-auto customDeleter2 = [](Widget *pw) { … };    // each with a
-                                               // different type
+auto customDeleter1 = [](Widget* pw) { … };  // custom deleters,
+auto customDeleter2 = [](Widget* pw) { … };  // each with a
+                                             // different type
 
 std::shared_ptr<Widget> pw1(new Widget, customDeleter1);
 std::shared_ptr<Widget> pw2(new Widget, customDeleter2);
@@ -49,7 +51,7 @@ std::shared_ptr<Widget> pw2(new Widget, customDeleter2);
 Because `pw1` and `pw2` have the same type, they can be placed in a container of objects of that type:
 
 ```cpp
-std::vector<std::shared_ptr<Widget>> vpw{ pw1, pw2 };
+std::vector<std::shared_ptr<Widget>> vpw{pw1, pw2};
 ```
 
 They could also be assigned to one another, and they could each be passed to a function taking a parameter of type `std::shared_ptr<Widget>`. None of these things can be done with `std::unique_ptr`s that differ in the types of their custom deleters, because the type of the custom deleter would affect the type of the `std::unique_ptr`.
@@ -75,7 +77,7 @@ An object’s control block is set up by the function creating the first `std::s
 A consequence of these rules is that constructing more than one `std::shared_ptr` from a single raw pointer gives you a complimentary ride on the particle accelerator of undefined behavior, because the pointed-to object will have multiple control blocks. Multiple control blocks means multiple reference counts, and multiple reference counts means the object will be destroyed multiple times (once for each reference count). That means that code like this is bad, bad, bad:
 
 ```cpp
-auto pw = new Widget;                          // pw is raw ptr
+auto pw = new Widget;  // pw is raw ptr
 
 …
 
@@ -95,15 +97,15 @@ Now, the constructor for `spw1` is called with a raw pointer, so it creates a co
 There are at least two lessons regarding `std::shared_ptr` use here. First, try to avoid passing raw pointers to a `std::shared_ptr` constructor. The usual alternative is to use `std::make_shared` (see [Item 21](./item-21.md)), but in the example above, we’re using custom deleters, and that’s not possible with `std::make_shared`. Second, if you must pass a raw pointer to a `std::shared_ptr` constructor, pass the result of `new` directly instead of going through a raw pointer variable. If the first part of the code above were rewritten like this,
 
 ```cpp
-std::shared_ptr<Widget> spw1(new Widget,    // direct use of new
+std::shared_ptr<Widget> spw1(new Widget,  // direct use of new
                              loggingDel);
 ```
 
 it’d be a lot less tempting to create a second `std::shared_ptr` from the same raw pointer. Instead, the author of the code creating `spw2` would naturally use `spw1` as an initialization argument (i.e., would call the `std::shared_ptr` copy constructor), and that would pose no problem whatsoever:
 
 ```cpp
-std::shared_ptr<Widget> spw2(spw1);     // spw2 uses same
-                                        // control block as spw1
+std::shared_ptr<Widget> spw2(spw1);  // spw2 uses same
+                                     // control block as spw1
 ```
 
 An especially surprising way that using raw pointer variables as `std::shared_ptr` constructor arguments can lead to multiple control blocks involves the `this` pointer. Suppose our program uses `std::shared_ptr`s to manage `Widget` objects, and we have a data structure that keeps track of `Widget`s that have been processed:
@@ -126,13 +128,12 @@ public:
 Here’s a reasonable-looking approach for `Widget::process`:
 
 ```cpp
-void Widget::process()
-{
-  …                                       // process the Widget
+void Widget::process() {
+  …  // process the Widget
 
-  processedWidgets.emplace_back(this);    // add it to list of
-}                                         // processed Widgets;
-                                          // this is wrong!
+  processedWidgets.emplace_back(this);  // add it to list of
+}  // processed Widgets;
+// this is wrong!
 ```
 
 The comment about this being wrong says it all—or at least most of it. (The part that’s wrong is the passing of `this`, not the use of `emplace_back`. If you’re not familiar with `emplace_back`, see [Item 42](./item-42.md).) This code will compile, but it’s passing a raw pointer (`this`) to a container of `std::shared_ptr`s. The `std::shared_ptr` thus constructed will create a new control block for the pointed-to `Widget` (`*this`). That doesn’t sound harmful until you realize that if there are `std::shared_ptr`s outside the member function that already point to that `Widget`, it’s game, set, and match for undefined behavior.
@@ -140,7 +141,7 @@ The comment about this being wrong says it all—or at least most of it. (The pa
 The `std::shared_ptr` API includes a facility for just this kind of situation. It has probably the oddest of all names in the Standard C++ Library: `std::enable_shared_from_this`. That’s a template for a base class you inherit from if you want a class managed by `std::shared_ptr`s to be able to safely create a `std::shared_ptr` from a `this` pointer. In our example, `Widget` would inherit from `std::enable_shared_from_this` as follows:
 
 ```cpp
-class Widget: public std::enable_shared_from_this<Widget> {
+class Widget : public std::enable_shared_from_this<Widget> {
 public:
   …
   void process();
@@ -153,8 +154,7 @@ As I said, `std::enable_shared_from_this` is a base class template. Its type par
 `std::enable_shared_from_this` defines a member function that creates a `std::shared_ptr` to the current object, but it does it without duplicating control blocks. The member function is `shared_from_this`, and you use it in member functions whenever you want a `std::shared_ptr` that points to the same object as the `this` pointer. Here’s a safe implementation of `Widget::process`:
 
 ```cpp
-void Widget::process()
-{
+void Widget::process() {
   // as before, process the Widget
   …
 
@@ -168,19 +168,19 @@ Internally, `shared_from_this` looks up the control block for the current object
 To prevent clients from calling member functions that invoke `shared_from_this` before a `std::shared_ptr` points to the object, classes inheriting from `std::enable_shared_from_this` often declare their constructors `private` and have clients create objects by calling factory functions that return `std::shared_ptr`s. `Widget`, for example, could look like this:
 
 ```cpp
-class Widget: public std::enable_shared_from_this<Widget> {
+class Widget : public std::enable_shared_from_this<Widget> {
 public:
   // factory function that perfect-forwards args
   // to a private ctor
-  template<typename... Ts>
+  template <typename... Ts>
   static std::shared_ptr<Widget> create(Ts&&... params);
 
   …
-  void process();             // as before
+  void process();  // as before
   …
 
 private:
-  …                           // ctors
+  …  // ctors
 };
 ```
 

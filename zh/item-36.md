@@ -13,11 +13,11 @@
 也许有点出人意料啦，`std::async` 的默认启动策略，也就是你如果不积极指定一个的话，它采用的并非以上两者中的一者。相反地，它采用的是对二者进行或运算的结果。下面两个调用有着完全相同的意义：
 
 ```cpp
-auto fut1 = std::async(f);                     // 采用默认启动策略运行 f
+auto fut1 = std::async(f);  // 采用默认启动策略运行 f
 
-auto fut2 = std::async(std::launch::async |    // 采用或者异步
-                       std::launch::deferred,  // 或者推迟的方式
-                       f);                     // 运行 f
+auto fut2 = std::async(std::launch::async |        // 采用或者异步
+                           std::launch::deferred,  // 或者推迟的方式
+                       f);                         // 运行 f
 ```
 
 这么一来，默认启动策略就允许 f 以异步或同步的方式运行皆可，正如[条款 35](./item-35.md) 所指出的那在，这种弹性使得 `std::async` 与标准库的线程管理组件能够承担得起线程的创建和销毁、避免超订，以及负载均衡的责任。这也是使用 `std::async` 来做并发程序设计如此方便的诸多因素中的一部分。
@@ -46,13 +46,13 @@ auto fut = std::async(f);  // f的TLS可能是和--个独立线程相关，
 它也会影响那些基于 `wait` 的循环中以超时为条件者，因为对任务（参见[条款 35](./item-35.md)）调用 `wait_for` 或者 `wait_until` 会产生 `std::launch::deferred` 一值。这意味着以下循环虽然貌似会最终停止，但是，实际上，可能会永远运行下去：
 
 ```cpp
-using namespace std::literals; // 关于 C++14 持续时长后缀，参见条款 34
-void f()                           // f睡眠1秒后返回
+using namespace std::literals;  // 关于 C++14 持续时长后缀，参见条款 34
+void f()                        // f睡眠1秒后返回
 {
   std::this_thread::sleep_for(1s);
 }
 
-auto fut = std::async(f);          // 以异步方式运行f（说说而已）
+auto fut = std::async(f);  // 以异步方式运行f（说说而已）
 
 while (fut.wait_for(100ms) !=      // 循环至
        std::future_status::ready)  // f完成运行··
@@ -69,11 +69,11 @@ while (fut.wait_for(100ms) !=      // 循环至
 修正这个缺陷并不难：校验 `std::async` 返回的期值，确定任务是否被推迟，然后如果确实被推迟了，则避免进入基于超时的循环。不幸的是，没有直接的办法来询问期值任务是否被推迟了。作为替代手法，必须先调用一个基于超时的函数，例如 `wait_for`。在此情况下，你其实并不是要等待任何事情，而只是要查看返回值是否为 `std::future_status::deferred`，所以请搁置你的怀疑，径自调用一个超时为零的 `wait_for` 即可：
 
 ```cpp
-auto fut = std::async(f);              // 同上
+auto fut = std::async(f);  // 同上
 
-if (fut.wait_for(0s) ==                // 如果任务
-    std::future_status::deferred)      // 被推迟了.··
-                                       // ....则使用fut的wait或get以异步方式调用f
+if (fut.wait_for(0s) ==            // 如果任务
+    std::future_status::deferred)  // 被推迟了.··
+                                   // ....则使用fut的wait或get以异步方式调用f
 {
   …
 
@@ -109,10 +109,10 @@ auto fut = std::async(std::launch::async, f);  // 以异步方式启动f
 其实，如果有个函数能像 `std::async` 那样运作，只是它会自动使用 `std::launch::async` 作为启动策略，那将是个趁手的工具，而且很不错的是撰写这个函数一点不难。这是 C++11 版本：
 
 ```cpp
-template<typename F, typename... Ts>
-inline
-std::future<typename std::result_of<F(Ts...)>::type>
-reallyAsync(F&& f, Ts&&... params)       // 返回异步所需的期值
+template <typename F, typename... Ts>
+inline std::future<typename std::result_of<F(Ts...)>::type> reallyAsync(
+    F&& f,
+    Ts&&... params)  // 返回异步所需的期值
 {
   return std::async(std::launch::async,  // 调用 f(params...)
                     std::forward<F>(f),
@@ -133,11 +133,9 @@ auto fut = reallyAsync(f);  // 以异步方式运行f
 在 C++14 中，对 `reallyAsync` 返回值进行推导型别的能力使函数声明得以简化：
 
 ```cpp
-template<typename F, typename... Ts>
-inline
-auto                                           // C++14
-reallyAsync(F&& f, Ts&&... params)
-{
+template <typename F, typename... Ts>
+inline auto  // C++14
+reallyAsync(F&& f, Ts&&... params) {
   return std::async(std::launch::async,
                     std::forward<F>(f),
                     std::forward<Ts>(params)...);

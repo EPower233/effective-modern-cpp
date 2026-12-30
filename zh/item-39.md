@@ -7,7 +7,7 @@
 ```cpp
 std::condition_variable cv;  // 事件的条件变量
 
-std::mutex m;                // 在运用cv时给它加的互厅量
+std::mutex m;  // 在运用cv时给它加的互厅量
 ```
 
 检测任务的代码可谓简单到不能再简单了：
@@ -29,20 +29,18 @@ cv.notify_one();  // 通知反应任务
 …
 
 {
-
   std::unique_lock<std::mutex> lk(m);  // 为互斥量加锁
 
-  cv.wait(lk);                         // 等待通知到来
-                                       // 这里会出错！
-                                       // 针对事件作出反应
-                                       // (m被锁定）
-                                       // 临界区域结束
-                                       // 通过1k的析构函数为m解锁
-                                       // 继续等待反应
-                                       // (m已解锁）
+  cv.wait(lk);  // 等待通知到来
+                // 这里会出错！
+                // 针对事件作出反应
+                // (m被锁定）
+                // 临界区域结束
+                // 通过1k的析构函数为m解锁
+                // 继续等待反应
+                // (m已解锁）
 
   …
-
 }
 
 …
@@ -73,7 +71,7 @@ std::atomic<bool> flag(false);  // 共享的布尔标志位
                                 // 检测事件
 
 …
-flag = true;                    // 通知反应任务
+flag = true;  // 通知反应任务
 ```
 
 在这一途径中，反应线程只是会轮询标志位。一旦看到该标志被设置时，就知道它正在等待的事件已经发生了。
@@ -95,21 +93,21 @@ while (!flag);  // 等待事件
 常用的手法是结合条件变量和基于标志位的设计。标志位表示是否发生了有意义的事件，但是访问该标志要通过互斥量加以同步。因为互斥锁会阻止并发访问该标志位，所以，如[条款 40](./item-40.md) 所说，不需要该标志位采用 `std::atomic` 型别对象来实现，一个平凡的布尔量足矣。这么一来，检测任务会长成这样：
 
 ```cpp
-std::condition_variable cv;          // 同前
-std::mutex m;
+std::condition_variable cv;  // 同前
+std::mutex              m;
 
-bool flag(false);                    // 非std：:atomic型别对象
-                                     // 检测事件
+bool flag(false);  // 非std：:atomic型别对象
+                   // 检测事件
 
 …
 
 {
   std::lock_guard<std::mutex> g(m);  // 经由g的构造函数锁定m
 
-  flag = true;                       // 通知反应任务（第一部分）
+  flag = true;  // 通知反应任务（第一部分）
 
-}                                    // 经由g的析构函数为m解锁
-cv.notify_one();                     // 通知反应任务（第二部分）
+}  // 经由g的析构函数为m解锁
+cv.notify_one();  // 通知反应任务（第二部分）
 ```
 
 以下是反应任务的实现：
@@ -122,11 +120,11 @@ cv.notify_one();                     // 通知反应任务（第二部分）
 {
   std::unique_lock<std::mutex> lk(m);  // 同前
 
-  cv.wait(lk, [] { return flag; });    // 使用lambda式应对虚假唤醒
-                                       // 针对事件作出反应
-                                       // (m被锁定）
-                                       // 继续等待反应
-                                       // （m已解锁）
+  cv.wait(lk, [] { return flag; });  // 使用lambda式应对虚假唤醒
+                                     // 针对事件作出反应
+                                     // (m被锁定）
+                                     // 继续等待反应
+                                     // （m已解锁）
 
   …
 }
@@ -151,7 +149,7 @@ std::promise<void> p;  // 信道的约值
 检测任务的代码是平凡的：
 
 ```cpp
-...                                    // 检测事件
+...             // 检测事件
 p.set_value();  // 通知反应任务
 ```
 
@@ -180,44 +178,41 @@ p.get_future().wait();  // 等待p对应的期值
 ```cpp
 std::promise<void> p;
 
-void react();                             // 反应任务的函数
+void react();  // 反应任务的函数
 
-void detect()                             // 检测任务的函数
+void detect()  // 检测任务的函数
 {
-  std::thread t([]                        // 创建线程
+  std::thread t([]  // 创建线程
                 {
                   p.get_future().wait();  // 暂停t
                   react();                // 直至其期值被设置
-                });                       // 在这里t处于暂停状态，在调用react之前
+                });  // 在这里t处于暂停状态，在调用react之前
   …
 
-  p.set_value();                          // 取消暂停t（调用react）
-                                          // 做其他工作
+  p.set_value();  // 取消暂停t（调用react）
+                  // 做其他工作
   …
 
-  t.join();                               // 置t于不可联结状态（参见条款37）
+  t.join();  // 置t于不可联结状态（参见条款37）
 }
 ```
 
 因为使 t 在所有 detect 的出向路径上都置为不可联结这件事情很重要，所以使用[条款 37](./item-37.md) 中像 `ThreadRAII` 那样的 RAII 类应该是可取的。于是，你可能会脑补出这么一段代码来：
 
 ```cpp
-void detect()
-{
-  ThreadRAII tr(                  // 使用RAII对象
-    std::thread([]
-                {
-                  p.get_future().wait();
-                  react();
-                }),
-    ThreadRAII::DtorAction::join  // 这里有风险！（见下）
-  );                              // tr内的线程在此处被暂停
+void detect() {
+  ThreadRAII tr(  // 使用RAII对象
+      std::thread([] {
+        p.get_future().wait();
+        react();
+      }),
+      ThreadRAII::DtorAction::join  // 这里有风险！（见下）
+  );                                // tr内的线程在此处被暂停
 
   …
 
-  p.set_value();                  // tr内的线程在此处被取消暂停
+  p.set_value();  // tr内的线程在此处被取消暂停
   …
-
 }
 ```
 
@@ -226,27 +221,28 @@ void detect()
 有多种方法可以解决该问题，但我将它留给读者作为一个宝贵的练习机会。<sup>注 5</sup> 在这里，我想展示如何将原始代码（即，不使用 `ThreadRAII`）加以扩充，使之可以针对不止一个，可以是很多个反应任务实施先暂停再取消暂停的功能。这个拓展不难，因为关键之处在于在 `react` 的代码中中使用 `std::shared_futures` 而非 `std::future`。一旦你了解到，`std::future` 的 `share` 成员函数是把共享状态的所有权转移给了由 `share` 生成的 `std::shared_future` 型别对象，代码也就自己呼之欲出了。唯一的微妙之处就是，每个反应线程都需要自己的那份 `std::shared_future` 副本去指涉到共享状态，所以，从 `share` 中获取的 `std::shared_future` 被运行在反应线程上的 `lambda` 式按值捕获：
 
 ```cpp
-std::promise<void> p;                // 同前
+std::promise<void> p;  // 同前
 
-void detect()                        // 现在可以处理多个反应任务了
+void detect()  // 现在可以处理多个反应任务了
 {
-
   auto sf = p.get_future().share();  // sf的型别是
                                      // std::shared_future<void>
-  std::vector<std::thread> vt;  // 反应任务的容器
+  std::vector<std::thread> vt;       // 反应任务的容器
   for (int i = 0; i < threadsToRun; ++i) {
-    vt.emplace_back([sf]{ sf.wait();   // sf 局部副本之上的 wait
-                          react(); }); // 关于 emplace_back，参见条款 42
+    vt.emplace_back([sf] {
+      sf.wait();  // sf 局部副本之上的 wait
+      react();
+    });  // 关于 emplace_back，参见条款 42
   }
 
-  ...                                  // 若此 “...” 抛出异常，则 detect 会失去响应！
+  ...  // 若此 “...” 抛出异常，则 detect 会失去响应！
 
-  p.set_value();                       // 让所有线程取消暂停
+  p.set_value();  // 让所有线程取消暂停
 
   ...
 
-  for (auto& t : vt) {          // 把所有线程置为不可联结状态
-    t.join();                   // 欲知 “auto&” 详情，参见条款 2
+  for (auto& t : vt) {  // 把所有线程置为不可联结状态
+    t.join();           // 欲知 “auto&” 详情，参见条款 2
   }
 }
 ```

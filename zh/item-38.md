@@ -56,11 +56,11 @@
 // 该容器的析构函数可能会在其析构函数中阻塞，
 //  因为它所持有的期值中可能会有一个或多个
 // 指涉到经由 std::async 启动未推迟任务所产生的共享状态
-std::vector<std::future<void>> futs;           // 关于 std::future<void>
-                                               // 参见条款 39
+std::vector<std::future<void>> futs;  // 关于 std::future<void>
+                                      // 参见条款 39
 
-class Widget {                                 // Widget 型别对象可能
-public:                                        // 会在其析构函数中阻塞
+class Widget {  // Widget 型别对象可能
+public:         // 会在其析构函数中阻塞
   ...
 
 private:
@@ -71,10 +71,10 @@ private:
 当然，如果有办法判定给定的期值不满足触发特殊析构行为的条件（例如，通过分析程序逻辑），即可断定该期值不会阻塞在其析构函数中。例如，只有因 `std::async` 调用而出现的共享状态才够格去展示特别行为，但是还有其他方法可以创建出共享状态。其中一个方法就是运用 `std::packaged_task`，`std::packaged_task` 型别对象会准备一个函数（或其他可调用的对象）以供异步执行，手法是将它加上一层包装，把其结果置入共享状态。而指涉到该共享状态的期值则可以经由 `std::packaged_task` 的 `get_future` 函数得到：
 
 ```cpp
-int calcValue();             // 待运行函数
+int calcValue();  // 待运行函数
 
-std::packaged_task<int()>    // 给calcValue加.上包装
-  pt(calcValue);             // 使之能以异步方式运行
+std::packaged_task<int()>  // 给calcValue加.上包装
+    pt(calcValue);         // 使之能以异步方式运行
 
 auto fut = pt.get_future();  // 取得pt的期值
 ```
@@ -94,16 +94,13 @@ std::thread t(std::move(pt));  // 在t之上运行pt
 ```cpp
 // 代码块开始
 {
+  std::packaged_task<int()> pt(calcValue);
 
-  std::packaged_task<int()>
-    pt(calcValue);
-
-  auto fut = pt.get_future();
+  auto        fut = pt.get_future();
   std::thread t(std::move(pt));  // 见下
                                  // 代码块结束
 
   …
-
 }
 ```
 

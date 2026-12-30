@@ -15,7 +15,7 @@
 以下是如何使用初始化捕获将 `std::unique_ptr` 移动到闭包内：
 
 ```cpp
-class Widget {                          // 些有用的型别
+class Widget {  // 些有用的型别
 public:
   …
 
@@ -26,15 +26,17 @@ public:
 private:
   …
 };
-auto pw = std::make_unique<Widget>();   // 创建Widget
-                                        // 关于std：:make_unique，参见条款21
-                                        // 配置*pw
+auto pw = std::make_unique<Widget>();  // 创建Widget
+                                       // 关于std：:make_unique，参见条款21
+                                       // 配置*pw
 
 …
 
-auto func = [pw = std::move(pw)]        // 采用std::move(pw)
-            { return pw->isValidated()  // 初始化闭包类的数据成员
-                     && pw->isArchived(); };
+auto func = [pw = std::move(pw)]  // 采用std::move(pw)
+{
+  return pw->isValidated()  // 初始化闭包类的数据成员
+         && pw->isArchived();
+};
 ```
 
 突出标示的那段代码就是初始化捕获，位于“=”左侧的，是你所指定的闭包类成员变量的名字，而位于其右侧的则是其初始化表达式。可圈可点之处在于，“=”的左右两侧处于不同的作用域。左侧作用域就是闭包类的作用域，而右侧的作用域则与 `lambda` 式加以定义之处的作用域相同。在上述例子中，“=”左侧的名字 `pw` 指涉的是闭包类的成员变量，而右侧的名字 `pw` 指涉的则在是在 `lambda` 式上面一行声明的对象，即经由调用 `make_unique` 所初始化的对象。所以，“`pw`=`std::move`(`pw`)”表达了“在闭包中创建一个成员变量 `pw`，然后使用针对局部变量 `pw` 实施 `std::move` 的结果来初始化该成员变量。”
@@ -45,8 +47,10 @@ auto func = [pw = std::move(pw)]        // 采用std::move(pw)
 
 ```cpp
 auto func = [pw = std::make_unique<Widget>()]  // 径以make_unique的调用结果
-            { return pw->isValidated()         // 初始化闭包类的成员
-                     && pw->isArchived(); };
+{
+  return pw->isValidated()  // 初始化闭包类的成员
+         && pw->isArchived();
+};
 ```
 
 这里，应该已经昭明，C++11 的“捕获”概念在 C++14 中得到了显著的泛化，因为在 C++11 中不可能捕获一个表达式的结果。因此，初始化捕获还有另一美名，称为广义 `lambda` 捕获（generalized `lambda` capture）。
@@ -56,15 +60,14 @@ auto func = [pw = std::make_unique<Widget>()]  // 径以make_unique的调用结�
 回想一下，一个 `lambda` 表达式不过是生成一个类并且创建一个该类的对象的手法罢了。并不存在 `lambda` 能做，而你手工做不到的事情。以上面所见的 C++14 示例代码为例，就可以如下用 C++11 写作：
 
 ```cpp
-class IsValAndArch {                     // 表示“已校验并已归档”
+class IsValAndArch {  // 表示“已校验并已归档”
 public:
   using DataType = std::unique_ptr<Widget>;
 
   explicit IsValAndArch(DataType&& ptr)  // 条款25解释过
-  : pw(std::move(ptr)) {}                // std：:move的用法
+      : pw(std::move(ptr)) {}            // std：:move的用法
 
-  bool operator()() const
-  { return pw->isValidated() && pw->isArchived(); }
+  bool operator()() const { return pw->isValidated() && pw->isArchived(); }
 
 private:
   DataType pw;
@@ -86,25 +89,23 @@ auto func = IsValAndArch(std::make_unique<Widget>());
 假如你想要创建一个局部的 `std::vector` 对象，向其放入适合的一组值，然后将其移入闭包。在 C++14，这是举手之劳：
 
 ```cpp
-std::vector<double> data; // 欲移入闭包的对象
+std::vector<double> data;  // 欲移入闭包的对象
 // 灌入数据
 auto func = [data = std::move(data)]  // C++14的初始化捕获
-            { /* 对数据加以运用 */ };
+{ /* 对数据加以运用 */ };
 ```
 
 代码的关键部分已加以突显：欲移动的对象的型别（`std::vector`&lt;`double`&gt;）和该对象的名字（`data`），还为初始化捕获而准备的初始化表达式（`std::move`（`data`））。使用 C++11 撰写的等价代码如下，我也把同样的关键部分加以突显：
 
 ```cpp
-std::vector<double> data;                      // 同前
+std::vector<double> data;  // 同前
 
-...                                            // 同前
+...  // 同前
 
-auto func =
-  std::bind(                                   // C++11 中
-    [](const std::vector<double>& data)        // 模拟初始化捕获的部分
+auto func = std::bind(                   // C++11 中
+    [](const std::vector<double>& data)  // 模拟初始化捕获的部分
     { /* 对数据加以运用 */ },
-    std::move(data)
-);
+    std::move(data));
 ```
 
 和 `lambda` 表达式类似地，`std::bind` 也生成函数对象。我称 `std::bind` 返回的函数对象为绑定对象（`bind` object）。`std::bind` 的第一个实参是个可调用对象，接下来的所有实参表示传给该对象的值。
@@ -118,12 +119,10 @@ auto func =
 默认情况下，`lambda` 生成的闭包类中的 `operator()`成员函数会带有 `const` 饰词。结果，闭包里的所有成员变量在 `lambda` 式的函数体内都会带有 `const` 饰词。但是，绑定对象里移动构造得到的 `data` 副本却并不带有 `const` 饰词。所以，为了防止该 `data` 的副本在 `lambda` 式内被意外修改，`lambda` 的形参就声明为常量引用。但如果 `lambda` 式的声明带有 `mutable` 饰词，闭包里的 `operator()`函数就不会在声明时带有 `const` 饰词，相应的适当做法，就是在 `lambda` 声明中略去 `const`:
 
 ```cpp
-auto func =
-  std::bind(                                   // C++11 中针对可变 lambda 式
-    [](std::vector<double>& data) mutable      // 模拟初始化捕获的部分
+auto func = std::bind(                     // C++11 中针对可变 lambda 式
+    [](std::vector<double>& data) mutable  // 模拟初始化捕获的部分
     { /* 对数据加以运用 */ },
-    std::move(data)
-  );
+    std::move(data));
 ```
 
 因为绑定对象存储着传递给 `std::bind` 所有实参的副本，在本例中的绑定对象就包含一份由作为 `std::bind` 的第一个实参的 `lambda` 式产生的闭包的副本。这么一来，该闭包的生命期和绑定对象就是相同的。这一点很重要，因为这意味着只要闭包还存在，则绑定对象内的伪移动捕获对象也存在。
@@ -140,19 +139,20 @@ auto func =
 
 ```cpp
 auto func = [pw = std::make_unique<Widget>()]  // 同前，
-            { return pw->isValidated()         // 在闭包内创建 pw
-                     && pw->isArchived(); };
+{
+  return pw->isValidated()  // 在闭包内创建 pw
+         && pw->isArchived();
+};
 ```
 
 以下是使用 C++11 撰写的模拟代码：
 
 ```cpp
 auto func = std::bind(
-              [](const std::unique_ptr<Widget>& pw)
-              { return pw->isValidated()
-                     && pw->isArchived(); },
-              std::make_unique<Widget>()
-            );
+    [](const std::unique_ptr<Widget>& pw) {
+      return pw->isValidated() && pw->isArchived();
+    },
+    std::make_unique<Widget>());
 ```
 
 我在这里展示的是如何使用 `std::bind` 来绕开 C++11 中 `lambda` 式语法的限制，这不免有些讽刺，因为在[条款 34](./item-34.md) 中，我又在提倡优先选用 `lambda` 式，而非 `std::bind`。不过，那个条款也解释说，C++11 中有一些情况下，`std::bind` 可能会是有用的，而以上就是这些情况之一（在 C++14 中，像初始化捕获和 `auto` 形参这些特性可以消除那些情况）。

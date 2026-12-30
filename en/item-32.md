@@ -15,7 +15,7 @@ Using an init capture makes it possible for you to specify
 Here’s how you can use init capture to move a `std::unique_ptr` into a closure:
 
 ```cpp
-class Widget {                          // some useful type
+class Widget {  // some useful type
 public:
   …
 
@@ -26,15 +26,17 @@ public:
 private:
   …
 };
-auto pw = std::make_unique<Widget>();   // create Widget; see
-                                        // Item 21 for info on
-                                        // std::make_unique
+auto pw = std::make_unique<Widget>();  // create Widget; see
+                                       // Item 21 for info on
+                                       // std::make_unique
 
-…                                       // configure *pw
+…  // configure *pw
 
-auto func = [pw = std::move(pw)]               // init data mbr
-            { return pw->isValidated()         // in closure w/
-                     && pw->isArchived(); };   // std::move(pw)
+auto func = [pw = std::move(pw)]  // init data mbr
+{
+  return pw->isValidated()  // in closure w/
+         && pw->isArchived();
+};  // std::move(pw)
 ```
 
 The highlighted text comprises the init capture. To the left of the “`=`” is the name of the data member in the closure class you’re specifying, and to the right is the initializing expression. Interestingly, the scope on the left of the “`=`” is different from the scope on the right. The scope on the left is that of the closure class. The scope on the right is the same as where the lambda is being defined. In the example above, the name `pw` on the left of the “`=`” refers to a data member in the closure class, while the name `pw` on the right refers to the object declared above the lambda, i.e., the variable initialized by the call to `std::make_uniqu`e. So “`pw` `=` `std::move(pw)`” means “create a data member `pw` in the closure, and initialize that data member with the result of applying `std::move` to the local variable `pw`.”
@@ -45,9 +47,11 @@ The comment “configure `*pw`” in this example indicates that after the `Widg
 
 ```cpp
 auto func = [pw = std::make_unique<Widget>()]  // init data mbr
-            { return pw->isValidated()         // in closure w/
-                     && pw->isArchived(); };   // result of call
-                                               // to make_unique
+{
+  return pw->isValidated()  // in closure w/
+         && pw->isArchived();
+};  // result of call
+    // to make_unique
 ```
 
 This should make clear that the C++14 notion of “capture” is considerably generalized from C++11, because in C++11, it’s not possible to capture the result of an expression. As a result, another name for init capture is *generalized lambda capture*.
@@ -57,15 +61,14 @@ But what if one or more of the compilers you use lacks support for C++14’s ini
 Remember that a lambda expression is simply a way to cause a class to be generated and an object of that type to be created. There is nothing you can do with a lambda that you can’t do by hand. The example C++14 code we just saw, for example, can be written in C++11 like this:
 
 ```cpp
-class IsValAndArch {                         // "is validated
-public:                                      // and archived"
+class IsValAndArch {  // "is validated
+public:               // and archived"
   using DataType = std::unique_ptr<Widget>;
 
-  explicit IsValAndArch(DataType&& ptr)      // Item 25 explains
-  : pw(std::move(ptr)) {}                    // use of std::move
+  explicit IsValAndArch(DataType&& ptr)  // Item 25 explains
+      : pw(std::move(ptr)) {}            // use of std::move
 
-  bool operator()() const
-  { return pw->isValidated() && pw->isArchived(); }
+  bool operator()() const { return pw->isValidated() && pw->isArchived(); }
 
 private:
   DataType pw;
@@ -87,28 +90,26 @@ If you’re familiar with `std::bind`, the code is pretty straightforward. If yo
 Suppose you’d like to create a local `std::vector`, put an appropriate set of values into it, then move it into a closure. In C++14, this is easy:
 
 ```cpp
-std::vector<double> data;                 // object to be moved
-                                          // into closure
+std::vector<double> data;  // object to be moved
+                           // into closure
 
-…                                         // populate data
+…  // populate data
 
-auto func = [data = std::move(data)]      // C++14 init capture
-            { /* uses of data */ };
+auto func = [data = std::move(data)]  // C++14 init capture
+{ /* uses of data */ };
 ```
 
 I’ve highlighted key parts of this code: the type of object you want to move (`std::vector<double>`), the name of that object (`data`), and the initializing expression for the init capture (`std::move(data)`). The C++11 equivalent is as follows, where I’ve highlighted the same key things:
 
 ```cpp
-std::vector<double> data;                 // as above
+std::vector<double> data;  // as above
 
-…                                         // as above
+…  // as above
 
-auto func =
-  std::bind(                              // C++11 emulation
-    [](const std::vector<double>& data)   // of init capture
+auto func = std::bind(                   // C++11 emulation
+    [](const std::vector<double>& data)  // of init capture
     { /* uses of data */ },
-    std::move(data)
-  );
+    std::move(data));
 ```
 
 Like lambda expressions, `std::bind` produces function objects. I call function objects returned by `std::bind` *bind objects*. The first argument to `std::bind` is a callable object. Subsequent arguments represent values to be passed to that object.
@@ -122,12 +123,10 @@ This lambda is the same as the lambda we’d use in C++14, except a parameter, `
 By default, the `operator()` member function inside the closure class generated from a lambda is `const`. That has the effect of rendering all data members in the closure `const` within the body of the lambda. The move-constructed copy of `data` inside the bind object is not `const`, however, so to prevent that copy of `data` from being modified inside the lambda, the lambda’s parameter is declared reference-to-`const`. If the lambda were declared `mutable`, `operator()` in its closure class would not be declared `const`, and it would be appropriate to omit `const` in the lambda’s parameter declaration:
 
 ```cpp
-auto func =
-  std::bind(                               // C++11 emulation
+auto func = std::bind(                     // C++11 emulation
     [](std::vector<double>& data) mutable  // of init capture
     { /* uses of data */ },                // for mutable lambda
-    std::move(data)
-  );
+    std::move(data));
 ```
 
 Because a bind object stores copies of all the arguments passed to `std::bind`, the bind object in our example contains a copy of the closure produced by the lambda that is its first argument. The lifetime of the closure is therefore the same as the lifetime of the bind object. That’s important, because it means that as long as the closure exists, the bind object containing the pseudo-move-captured object exists, too.
@@ -143,20 +142,21 @@ If this is your first exposure to `std::bind`, you may need to consult your favo
 As a second example of using `std::bind` to emulate move capture, here’s the C++14 code we saw earlier to create a `std::unique_ptr` in a closure:
 
 ```cpp
-auto func = [pw = std::make_unique<Widget>()]    // as before,
-            { return pw->isValidated()           // create pw
-                     && pw->isArchived(); };     // in closure
+auto func = [pw = std::make_unique<Widget>()]  // as before,
+{
+  return pw->isValidated()  // create pw
+         && pw->isArchived();
+};  // in closure
 ```
 
 And here’s the C++11 emulation:
 
 ```cpp
 auto func = std::bind(
-              [](const std::unique_ptr<Widget>& pw)
-              { return pw->isValidated()
-                     && pw->isArchived(); },
-              std::make_unique<Widget>()
-            );
+    [](const std::unique_ptr<Widget>& pw) {
+      return pw->isValidated() && pw->isArchived();
+    },
+    std::make_unique<Widget>());
 ```
 
 It’s ironic that I’m showing how to use `std::bind` to work around limitations in C++11 lambdas, because in [Item 34](./item-34.md), I advocate the use of lambdas over `std::bind`. However, that Item explains that there are some cases in C++11 where `std::bind` can be useful, and this is one of them. (In C++14, features such as init capture and `auto` parameters eliminate those cases.)
